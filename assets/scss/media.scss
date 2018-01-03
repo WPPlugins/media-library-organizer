@@ -1,45 +1,20 @@
 /**
- * Feather Icons
- */
-.media-library-organizer-feather-image {
-	background: url(../../_modules/dashboard/assets/feather/image.svg) transparent no-repeat scroll 0 0;
-    background-size: 16px 16px;
-	width: 16px;
-    height: 16px;
-    display: inline-block;
-    vertical-align: text-top;
-}
-
-/**
-* Selectize
-*/
-div.selectize-control {
-	display: inline-block;
-	min-width: 160px;
-	vertical-align: middle;
-	line-height: 1;
-}
-
-/**
 * Attachment Editor / Selection
 */
 form.compat-item {
 	table.compat-attachment-fields {
-		p.help {
-			margin: 0;
-		}
-		tr {
+		tr.compat-field-mlo-category {
 			/**
 			* Header
 			*/
 			th {
-				display: block;
+				clear: both;
+				float: left;
 				width: 100%;
 				margin: 5px 0 0 0;
 				padding: 5px 0 0 0;
-				border: none; /* Overide Theme styles on Frontend Page Builders */
 				border-top: 1px solid #ddd;
-				
+
 				label {
 					span {
 						text-align: left;
@@ -47,7 +22,7 @@ form.compat-item {
 					}
 				}
 			}
-		
+
 			/**
 			* Taxonomy Terms
 			*/
@@ -56,58 +31,33 @@ form.compat-item {
 				float: left;
 				width: 100%;
 				margin: 0;
-				border: none; /* Overide Theme styles on Frontend Page Builders */
 
-				div.categorydiv {
+				/**
+				* Tabs
+				*/
+				ul#mlo-category-tabs {
+					
 					/**
-					 * Style Taxonomy selectors when WordPress media-views CSS isn't loaded
-					 * for e.g. frontend Page Builders
-					 */
-					div.tabs-panel {
-						margin-top: -2px;
-						min-height: 42px;
-					    max-height: 200px;
-					    overflow: auto;
-					    padding: 0 .9em;
-					    border: solid 1px #ddd;
-					    background-color: #fdfdfd;
-
-					    ul.categorychecklist {
-					    	list-style: none;
-					    	margin: 15px 0;
-					    	padding: 0;
-
-					    	li {
-					    		line-height: 1.7;
-					    	}
-
-					    	ul {
-					    		margin-left: 18px;
-					    	}
-					    }
-					}
-
-					/**
-					 * Add New Taxonomy Term
-					 */
-					#mlo-taxonomy-term-add {
-						.mlo-taxonomy-term-add-fields {
-							display: grid;
-							grid-gap: 10px;
-							grid-template-columns: 4fr 1fr;
-
-							&.hidden {
-								display: none;
-							}
+					* Hide Full Taxonomy Name
+					*/
+					li {
+						span.name {
+							display: none;
 						}
 					}
+				}
+				div#mlo-category-all {
+					margin-top: -2px;
+				}
+				div#mlo-category-pop {
+					margin-top: -2px;
+				}
 
-					/**
-					* Checkboxes
-					*/
-					input[type="checkbox"] {
-						margin: 0 3px 0 0;
-					}
+				/**
+				* Checkboxes
+				*/
+				input[type="checkbox"] {
+					margin: 0 3px 0 0;
 				}
 			}
 		}
@@ -115,204 +65,78 @@ form.compat-item {
 }
 
 /**
- * List View
- * - Ensure Quick Action fills table column on smaller resolutions / when Tree View enabled
- */
-table.media {
-	.column-title {
-		.has-media-icon~.row-actions {
-			clear: both;
-			margin-left: 0;
-		}
-	}
-}
-
-/**
- * List and Grid View: Improve layout of Search Box
- */
-#posts-filter .search-form,
-.media-frame-content .attachments-browser .media-toolbar-primary.search-form,
-.media-modal-content .attachments-browser .media-toolbar-primary.search-form {
-	display: grid;
-	column-gap: 10px;
-	row-gap: 10px;
-	box-sizing: border-box;
-	margin: 10px 0;
-
-	max-width: 33%;
-	width: 33%;
-	grid-template-columns: 1fr 4fr;
-	grid-template-rows: 32px;
-	grid-template-areas: 
-		"searchlabel search";
-
-	label.media-search-input-label {
-		position: static !important;
-		line-height: 32px;
-		text-align: right;
-		grid-area: searchlabel;
-	}
-	input#media-search-input {
-		grid-area: search;
-		width: 100% !important;
-		margin: 0;
-		height: 32px;
-		line-height: 32px;
-	}
-}
-
-/**
- * Grid View: Add padding below filters
- */
-.media-frame-content .attachments-browser .media-toolbar-secondary,
-.media-modal-content .attachments-browser .media-toolbar-secondary {
-	padding-bottom: 10px;
-}
-
-/**
- * Grid View: Modal
- * - Adjust widths of items so that all filters display
- * - Increase the height of the Media Toolbar, to accommodate additional filters
- */
+* Filters
+* - Adjust widths of items so that all filters display
+* - Increase the height of the Media Toolbar, to accommodate additional filters
+*/
 .media-modal-content {
-	/**
-	 * Prevent Themes from overriding WordPress media-views styling
-	 * for a better user experience
-	 */
-	.media-frame-title {
-		h1 {
-			&:before {
-				content: "";
-				margin: 0;
-			}
-		}
-	}
-	.media-attachments-filter-heading {
-		&:before {
-			content: "";
-			margin: 0;
-		}
-	}
-
 	/**
 	 * Set <select> widths to auto, so we can add as many
 	 * filters as we like
 	 */
 	.media-frame {
-		.media-toolbar {
-			select.attachment-filters {
-				width: auto !important;
-			}
+		select.attachment-filters {
+			width: auto;
 		}
 	}
 
-	/**
-	 * Attachments Browser
-	 */
 	.attachments-browser {
 		.media-toolbar {
-			height: auto;
+			height: 90px;
 			background-color: #f3f3f3;
 			border-bottom: 1px solid #ddd;
 		}
 
+		.attachments {
+			top: 90px;
+		}
+
 		/**
-		 * Toolbar Widths
+		 * Dropdown filters
+		 * - Force width
 		 */
 		.media-toolbar-secondary {
 			max-width: 66%;
 			width: 66%;
-
-			h2 {
-				display: none;
-			}
-
-			select {
-				margin-top: 10px;
-			}
-		}
-	}
-
-	/**
-	 * Backbone Modal: Blank Content + Sidebar Layout
-	 */
-	.media-content {
-		position: absolute;
-		left: 0;
-		padding: 20px;
-
-		&.has-sidebar {
-			right: 300px;
 		}
 
 		/**
-		 * Form Fields
+		 * Search box
+		 * - Forceh width and increase height, so search box is easier to use
 		 */
-		.media-library-organizer-modal-content-field {
-			padding: 0 0 20px 0;
+		.media-toolbar-primary {
+			max-width: 33%;
+			width: 33%;
 
-			&.columns {
-				display: grid;
-				grid-gap: 10px;
-			}
-			&.columns-2 {
-				grid-template-columns: repeat(2, 50%);
-			}
-			&.columns-3 {
-				grid-template-columns: repeat(3, 33%);
-			}
-			&.columns-4 {
-				grid-template-columns: repeat(4, 25%);
-			}
-
-			label {
-				display: block;
-				font-size: 15px;
-				margin: 0 0 5px 0;
-			}
-			input, select {
-				font-size: 15px;
+			input#media-search-input {
+				height: 28px;
 			}
 		}
-	} 
-}
-
-/**
- * Grid and List View: Search Filters: On smaller screens, make primary and secondary
- * toolbars full width
- */
-@media only screen and (max-width: 1000px) {
-	#posts-filter .search-form,
-	.media-frame-content .attachments-browser .media-toolbar-primary.search-form,
-	.media-modal-content .attachments-browser .media-toolbar-primary.search-form {
-		max-width: 100%;
-		width: 100%;
-		grid-template-columns: 50px auto;
-		grid-template-rows: 32px;
-		grid-template-areas: 
-			"searchlabel search"
-	}
-	.media-frame-content .attachments-browser .media-toolbar-secondary,
-	.media-modal-content .attachments-browser .media-toolbar-secondary {
-		max-width: 100%;
-		width: 100%;
-		height: auto;
 	}
 }
+@media only screen and (max-width: 1215px) {
+	.media-modal-content {
+		.attachments-browser {
+			.media-toolbar {
+				height: 140px;
+			}
 
-/**
-* Selectize
-*/
-@media only screen and (max-width: 782px) {
-	div.media-library-organizer-selectize,
-	div.media-library-organizer-selectize-search {
-		width: 200px;
+			.attachments {
+				top: 140px;
+			}
+		}
+	}
+}
+@media only screen and (max-width: 900px) {
+	.media-modal-content {
+		.attachments-browser {
+			.media-toolbar {
+				height: 120px;
+			}
 
-		.selectize-input {
-			min-height: 40px;
-			font-size: 16px;
-			line-height: 1.625;
-			padding: 5px 24px 5px 8px;
+			.attachments {
+				top: 120px;
+			}
 		}
 	}
 }
