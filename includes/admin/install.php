@@ -75,7 +75,7 @@ class Media_Library_Organizer_Install {
         update_option( $instance->plugin->name . '-version', $instance->plugin->version ); 
 
         // Flush rewrite rules at the end of this request
-        add_action( 'shutdown', array( $this, 'install_shutdown' ) );
+        add_action( 'shutdown', array( $this, 'shutdown' ) );
 
     }
 
@@ -103,7 +103,7 @@ class Media_Library_Organizer_Install {
         update_option( $instance->plugin->name . '-version', $instance->plugin->version );  
 
         // Flush rewrite rules at the end of this request
-        add_action( 'shutdown', array( $this, 'install_shutdown' ) );
+        add_action( 'shutdown', array( $this, 'shutdown' ) );
 
     }
 
@@ -115,7 +115,7 @@ class Media_Library_Organizer_Install {
     public function uninstall() {
 
         // Flush rewrite rules at the end of this request
-        add_action( 'shutdown', array( $this, 'install_shutdown' ) );
+        add_action( 'shutdown', array( $this, 'shutdown' ) );
 
     }
 

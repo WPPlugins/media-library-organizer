@@ -3,7 +3,7 @@ Contributors: wpmedialibrary
 Donate link: https://wpmedialibrary.com
 Tags: media categories, media organizer, media search, media library
 Requires at least: 4.5
-Tested up to: 4.9.1
+Tested up to: 5.0.1
 Requires PHP: 5.2
 Stable tag: trunk
 License: GPLv2 or later
@@ -89,6 +89,11 @@ at a later date.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.0.2 =
+* Fix: PHP Warning: call_user_func_array() expects parameter 1 to be a valid callback, class 'Media_Library_Organizer_Install' does not have a method 'install_shutdown' 
+* Fix: PHP Notice: Undefined index: post_type in /wp-content/plugins/media-library-organizer/includes/admin/media.php on line 313
+* Fix: PHP Notice: Trying to get property of non-object in /wp-content/plugins/media-library-organizer/includes/admin/media.php on line 414
 
 = 1.0.1 =
 * Added: Review Helper

@@ -309,6 +309,11 @@ class Media_Library_Organizer_Media {
         $taxonomy       = Media_Library_Organizer_Taxonomy::get_instance();
         $user_options   = Media_Library_Organizer_User_Option::get_instance();
 
+        // Don't filter the query if we're unable to determine the post type
+        if ( ! isset( $query->query['post_type'] ) ) {
+            return $query;
+        }
+
         // Don't filter the query if we're not querying for attachments
         if ( is_array( $query->query['post_type'] ) && ! in_array( 'attachment', $query->query['post_type'] ) ) {
             return $query;
@@ -411,7 +416,7 @@ class Media_Library_Organizer_Media {
 
         // Bail if we're on the attachment post screen, as this screen outputs
         // the taxonomy correctly.
-        if ( $screen->base == 'post' ) {
+        if ( isset( $screen->base ) && $screen->base == 'post' ) {
             return $form_fields;
         }
 
