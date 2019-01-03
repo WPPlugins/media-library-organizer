@@ -94,9 +94,9 @@ class Licensing_Update_Manager {
 
         if ( is_admin() ) {
             // Register admin CSS and JS
+            add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
             add_action( 'admin_enqueue_scripts', array( $this, 'register_admin_scripts_css' ) );
 
-          
             // Hook the Addons screen and Licensing functionality
             add_action( 'wp_loaded', array( $this, 'save_license_key' ), 1 );
             add_action( 'init', array( $this, 'manage_addons' ), 2 );
@@ -120,6 +120,84 @@ class Licensing_Update_Manager {
     }
 
     /**
+     * Adds the WP Zinc CSS class to the <body> tag when we're in the WordPress Admin interface
+     * and viewing a Plugin Screen
+     *
+     * This allows us to then override some WordPress layout styling on e.g. #wpcontent, without
+     * affecting other screens, Plugins etc.
+     *
+     * @since   1.0.0
+     *
+     * @param   string   $classes    CSS Classes
+     * @return  string               CSS Classes
+     */
+    public function admin_body_class( $classes ) {
+
+        // Define a list of strings that determine whether we're viewing a Plugin Screen
+        $screens = array(
+            $this->plugin->name,
+        );
+
+        // Allow the Plugin to add more strings to this
+        $screens = apply_filters( 'wpzinc_admin_body_class', $screens, $classes );
+        
+        // Determine whether we're on a Plugin Screen
+        $is_plugin_screen = $this->is_plugin_screen( $screens );
+
+        // Bail if we're not a Plugin screen
+        if ( ! $is_plugin_screen ) {
+            return $classes;
+        }
+
+        // Add the WP Zinc class and plugin name
+        $classes  .= ' wpzinc ' . $this->plugin->name;
+
+        // Return
+        return trim( $classes );
+
+    }
+
+    /**
+     * Determines whether we're viewing this Plugin's screen in the WordPress Administration
+     * interface
+     *
+     * @since   1.0.0
+     *
+     * @param   array   $screens    Screens
+     * @return  bool                Is Plugin Screen
+     */
+    private function is_plugin_screen( $screens ) {
+
+        // Bail if the current screen can't be obtained
+        if ( ! function_exists( 'get_current_screen' ) ) {
+            return false;
+        }
+
+        // Bail if no screen names were specified to search for
+        if ( empty( $screens ) || count( $screens ) == 0 ) {
+            return false;
+        }
+
+        // Get screen
+        $screen = get_current_screen();
+
+   
+        // Itera
+        foreach ( $screens as $screen_name ) {
+            if ( strpos( $screen->id, $screen_name ) === false ) {
+                continue;
+            }
+
+            // We're on a Plugin Screen
+            return true;
+        }
+
+        // If here, we're not on a Plugin Screen
+        return false;
+
+    } 
+
+    /**
      * Register JS scripts, which Plugins may optionally load via wp_enqueue_script()
      * Enqueues CSS
      *
@@ -132,18 +210,20 @@ class Licensing_Update_Manager {
         $file = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG === true ) ? '' : '-min';
 
         // JS
-        wp_register_script( 'lum-admin-conditional',        $this->licensing_url . 'assets/js/' . $path . 'jquery.form-conditionals' . $file . '.js', array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin',                    $this->licensing_url . 'assets/js/' . $path . 'admin' . $file . '.js',                    array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-clipboard',          $this->licensing_url . 'assets/js/' . $path . 'clipboard' . $file . '.js',                array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-conditional',        $this->licensing_url . 'assets/js/' . $path . 'jquery.form-conditionals' . $file . '.js', array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-inline-search',      $this->licensing_url . 'assets/js/' . $path . 'inline-search' . $file . '.js',            array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-media-library',      $this->licensing_url . 'assets/js/' . $path . 'media-library' . $file . '.js',            array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-modal',              $this->licensing_url . 'assets/js/' . $path . 'modal' . $file . '.js',                    array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-selectize',          $this->licensing_url . 'assets/js/' . $path . 'selectize' . $file . '.js',                    array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-synchronous-ajax',   $this->licensing_url . 'assets/js/' . $path . 'synchronous-ajax' . $file . '.js',         array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-tabs',               $this->licensing_url . 'assets/js/' . $path . 'tabs' . $file . '.js',                     array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-tags',               $this->licensing_url . 'assets/js/' . $path . 'tags' . $file . '.js',                     array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin',                    $this->licensing_url . 'assets/js/' . $path . 'admin' . $file . '.js',                    array( 'jquery' ), $this->plugin->version, true );
            
         // CSS
         // Always enqueue, so the Addons screen can use it
-        wp_enqueue_style( 'lum-admin',                 $this->licensing_url . 'assets/css/admin.css' ); 
+        wp_enqueue_style( 'lum-admin',                      $this->licensing_url . 'assets/css/admin.css' ); 
         ?>
         <style type="text/css">
             li#menu-posts-<?php echo $this->plugin->name; ?> ul.wp-submenu li:last-child a { color: #74bf84; }
@@ -483,7 +563,7 @@ class Licensing_Update_Manager {
         $license_key = $this->get_license_key();
 
         // Build endpoint
-        $url = $this->endpoint . "/wp-content/plugins/lum/index.php?request=validate_license_key&params[]=" . $license_key . '&params[]=' . $this->plugin->name . '&params[]=' . urlencode( $site_url ) . '&params[]=' . $is_multisite;
+        $url = $this->endpoint . "/wp-content/plugins/lum/index.php?request=validate_license_key&params[]=" . $license_key . '&params[]=' . $this->plugin->name . '&params[]=' . urlencode( $site_url ) . '&params[]=' . $is_multisite . '&params[]=' . $this->plugin->version . '&params[]=' . get_bloginfo( 'version' );
 
         // Send license key check
         // Set user agent to beat aggressive caching
@@ -803,7 +883,7 @@ class Licensing_Update_Manager {
 
             // Add the data to the response or no_update objects, depending on whether this Addon's version
             // is newer than the currently installed version.
-            if ( $addon->attributes->version != $addon->attributes->installed_version ) {
+            if ( $addon->attributes->version > $addon->attributes->installed_version ) {
                 // Add to list of updates
                 $transient->response[ $addon->attributes->name . '/' . $addon->attributes->name . '.php' ] = $update;   
             } else {

@@ -53,6 +53,8 @@ class Media_Library_Organizer_Admin {
         // Actions
         add_action( 'admin_enqueue_scripts', array( $this, 'scripts_css' ) );
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
+        add_action( 'media_library_organizer_admin_scripts_css_general', array( $this, 'enqueue_css_settings' ) );
+        add_action( 'media_library_organizer_admin_scripts_css_import-export', array( $this, 'enqueue_css_settings' ) );
 
         // Screens
         add_filter( 'media_library_organizer_admin_get_current_screen_import-export', array( $this, 'get_current_screen_import_export' ), 10, 2 );
@@ -160,7 +162,7 @@ class Media_Library_Organizer_Admin {
     /**
      * Enqueues scripts and CSS
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
      * @param   string      $plugin_screen_name     Plugin Screen Name (general|import-export|media)
      * @param   WP_Screen   $screen                 Current WordPress Screen object
@@ -180,12 +182,25 @@ class Media_Library_Organizer_Admin {
         wp_enqueue_script( 'lum-admin-conditional' );
         wp_enqueue_script( 'lum-admin' );
 
+        
         // Allow devs to load their JS / CSS now
         do_action( 'media_library_organizer_admin_scripts_js', $screen, $screens, $mode );
         do_action( 'media_library_organizer_admin_scripts_js_' . $plugin_screen_name, $screen, $screens, $mode );
         
         do_action( 'media_library_organizer_admin_scripts_css', $screen, $screens, $mode );
         do_action( 'media_library_organizer_admin_scripts_css_' . $plugin_screen_name, $screen, $screens, $mode );
+
+    }
+
+    /**
+     * Enqueues CSS for the Settings screen
+     *
+     * @since   1.0.3
+     */
+    public function enqueue_css_settings() {
+
+        // Enqueue CSS
+        wp_enqueue_style( $this->base->plugin->name . '-admin', $this->base->plugin->url . '/assets/css/admin.css' );
 
     }
     
@@ -412,10 +427,14 @@ class Media_Library_Organizer_Admin {
                     'settings' => array(
                         'name'          => 'general',
                         'label'         => __( 'General', 'media-library-organizer' ),
+                        'documentation' => $this->base->plugin->support_url,
+                        'menu_icon'     => 'filter',
                     ),
                     'user-options' => array(
                         'name'          => 'user-options',
                         'label'         => __( 'User Options', 'media-library-organizer' ),
+                        'documentation' => $this->base->plugin->support_url,
+                        'menu_icon'     => 'user',
                     ),
                 );
                 break;
@@ -430,6 +449,7 @@ class Media_Library_Organizer_Admin {
                         'name'          => 'import',
                         'label'         => sprintf( __( 'Import from %s', 'media-library-organizer' ), $this->base->plugin->displayName ),
                         'documentation' => 'https://wpmedialibrary.com/documentation/import-wp-media-library-pro/',
+                        'menu_icon'     => 'minimize-2',
                     ),
                 );
 
@@ -442,6 +462,7 @@ class Media_Library_Organizer_Admin {
                             'name'          => 'import-' . $import_source['name'],
                             'label'         => sprintf( __( 'Import from %s', 'media-library-organizer' ), $import_source['label'] ),
                             'documentation' => $import_source['documentation'],
+                            'menu_icon'     => 'minimize-2',
                         );
                     }
                 }
@@ -451,6 +472,7 @@ class Media_Library_Organizer_Admin {
                     'name'          => 'export',
                     'label'         => __( 'Export', 'media-library-organizer' ),
                     'documentation' => 'https://wpmedialibrary.com/documentation/export-configuration/',
+                    'menu_icon'     => 'maximize-2',
                 );
 
                 break;

@@ -11,18 +11,18 @@ class Media_Library_Organizer_Install {
     /**
      * Holds the class object.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @var object
+     * @var     object
      */
     public static $instance;
 
     /**
      * Called when the plugin is activated. Deliberately cast as a static function.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @param bool $network_wide Network Wide activation
+     * @param   bool    $network_wide   Network Wide activation
      */
     static public function activate( $network_wide = false ) {
 
@@ -51,7 +51,7 @@ class Media_Library_Organizer_Install {
      * We run this because a new WPMU site may be added after the plugin is activated
      * so will need necessary database tables
      *
-     * @since 1.0.0
+     * @since   1.0.0
      */
     static public function activate_wpmu_site( $blog_id ) {
 
@@ -64,7 +64,7 @@ class Media_Library_Organizer_Install {
     /**
      * Runs the installation routine on the currently active site
      *
-     * @since 1.0.0
+     * @since   1.0.0
      */
     public function install() {
 
@@ -82,7 +82,7 @@ class Media_Library_Organizer_Install {
     /**
      * Runs migration routines when the plugin is updated
      *
-     * @since 1.0.0
+     * @since   1.0.0
      */
     public function upgrade() {
 
@@ -110,7 +110,7 @@ class Media_Library_Organizer_Install {
     /**
      * Runs the uninstallation routine on the currently active site
      *
-     * @since 1.0.0
+     * @since   1.0.0
      */
     public function uninstall() {
 
@@ -134,9 +134,9 @@ class Media_Library_Organizer_Install {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @return object Class.
+     * @return  object Class.
      */
     public static function get_instance() {
 

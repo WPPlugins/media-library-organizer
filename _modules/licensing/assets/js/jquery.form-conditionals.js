@@ -49,6 +49,8 @@
 				value = $( this ).data( settings.value );
 				if ( typeof value === 'undefined' ) {
 					value = '';
+				} else {
+					value = String( value ).split( ',' );
 				}
 
 				// By default, don't display elements
@@ -66,14 +68,14 @@
 
 					default:
 						if ( displayOnEnabled ) {
-							if ( value !== '' ) {
-								displayElements = ( ( String($( this ).val()) !== String(value) ) ? false : true );
+							if ( value.length > 0 ) {
+								displayElements = ( ( value.indexOf( String( $( this ).val() ) ) == -1 ) ? false : true );
 							} else {
 								displayElements = ( ( $( this ).val() === '' || $( this ).val() === '0' ) ? false : true );	
 							}
 						} else {
-							if ( value !== '' ) {
-								displayElements = ( ( $( this ).val() !== value ) ? true : false );
+							if ( value.length > 0 ) {
+								displayElements = ( ( value.indexOf( String( $( this ).val() ) ) == -1 ) ? true : false );
 							} else {
 								displayElements = ( ( $( this ).val() === '' || $( this ).val() === '0' ) ? true : false );
 							}

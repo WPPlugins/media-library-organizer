@@ -1,139 +1,120 @@
 <div class="wrap">
-    <h2>
-    	<span class="dashicons dashicons-admin-media"></span>
-    	<?php echo $this->base->plugin->displayName; ?> 
-    	&raquo; 
-    	<?php echo $screen['label']; ?>
-    </h2>
+    <h1 class="wp-heading-inline dashicons-before dashicons-admin-media">
+        <?php echo $this->base->plugin->displayName; ?> 
+
+        <span>
+            <?php echo $screen['label']; ?>
+        </span>
+    </h1>
 
     <?php
     // Notices
     foreach ( $this->notices as $type => $notices_type ) {
-    	if ( count( $notices_type ) == 0 ) {
-    		continue;
-    	}
-    	?>
-    	<div class="<?php echo ( ( $type == 'success' ) ? 'updated' : $type ); ?> notice is-dismissible">
-	    	<?php
-	    	foreach ( $notices_type as $notice ) {
-	    		?>
-	    		<p><?php echo $notice; ?></p>
-	    		<?php
-	    	}
-	    	?>
-	    </div>
-	    <?php
-    }
-
-    // Description
-    if ( isset( $screen['description'] ) && ! empty( $screen['description'] ) ) {
-    	?>
-    	<p class="description">
-    		<?php echo $screen['description']; ?>
-	    </p>
-    	<?php
+        if ( count( $notices_type ) == 0 ) {
+            continue;
+        }
+        ?>
+        <div class="<?php echo ( ( $type == 'success' ) ? 'updated' : $type ); ?> notice">
+            <?php
+            foreach ( $notices_type as $notice ) {
+                ?>
+                <p><?php echo $notice; ?></p>
+                <?php
+            }
+            ?>
+        </div>
+        <?php
     }
     ?>
 
-    <!-- Tabs -->
-	<h2 class="nav-tab-wrapper needs-js" data-panel="panel" data-form="#<?php echo $this->base->plugin->name; ?>">
+	<div class="wrap-inner">
 		<?php
-		// Iterate through this screen's tabs
-		foreach ( (array) $tabs as $tab_item ) {
-			// Check if an icon needs to be displayed
-			$icon = '';
-    		if ( ! empty( $tab_item['menu_icon'] ) ) {
-    			$icon = 'dashicons ' . $tab_item['menu_icon'];
-    		}
-    		?>
-    		<a href="#<?php echo $tab_item['name']; ?>" id="<?php echo $tab_item['name']; ?>" class="nav-tab<?php echo ( $tab_item['name'] == $tab['name'] ? ' nav-tab-active' : '' ); ?>"<?php echo ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
-    			<?php
-    			if ( ! empty( $icon ) ) {
-    				?>
-    				<span class="<?php echo $icon; ?>"></span>
-    				<?php
-    			}
-    			
-    			echo $tab_item['label'];
-    			?>
-    		</a>
-			<?php
-		}
-
-		// Add a Documentation Tab, if a Documentation link exists
+		// Description
+	    if ( isset( $screen['description'] ) && ! empty( $screen['description'] ) ) {
+	    	?>
+	    	<p class="description">
+	    		<?php echo $screen['description']; ?>
+		    </p>
+	    	<?php
+	    }
+	    
+	    // Add a Documentation Tab, if a Documentation link exists
 		if ( isset( $screen['documentation'] ) && ! empty( $screen['documentation'] ) ) {
 			?>
-			<a href="<?php echo $screen['documentation']; ?>" class="nav-tab last documentation" target="_blank">
-    			<?php _e( 'Documentation', 'media-library-organizer' ); ?>
-    			<span class="dashicons dashicons-admin-page"></span>
-    		</a>
+		    <!-- Tabs -->
+			<h2 class="nav-tab-wrapper">
+				<a href="<?php echo $screen['documentation']; ?>" class="nav-tab last documentation" target="_blank">
+	    			<?php _e( 'Documentation', 'media-library-organizer' ); ?>
+	    			<span class="dashicons dashicons-admin-page"></span>
+	    		</a>
+			</h2>
 			<?php
 		}
 		?>
-	</h2>
-	  
-    <div id="poststuff">
-    	<div id="post-body" class="metabox-holder columns-<?php echo $screen['columns']; ?>">
-    		<!-- Content -->
-    		<div id="post-body-content">
-	            <div id="normal-sortables" class="meta-box-sortables ui-sortable publishing-defaults">  
-	            	<form name="post" method="post" action="<?php echo $_SERVER['REQUEST_URI']; ?>" id="<?php echo $this->base->plugin->name; ?>" enctype="multipart/form-data">
-		            	<?php
-		            	// Load sub view
-		            	require_once( $screen['view'] );
-		            	
-		            	// Load nonce field
-		            	wp_nonce_field( $this->base->plugin->name . '_' . $screen['name'], $this->base->plugin->name . '_nonce' ); 
-		            	?>
-	            	</form>
-				</div>
-				<!-- /normal-sortables -->
-    		</div>
-    		<!-- /post-body-content -->
 
-    		<!-- Sidebar -->
-    		<?php
-        	if ( $screen['name'] == 'settings' ) {
-        		?>
-        		<div id="postbox-container-1" class="postbox-container">
-	        		<div class="postbox">
-				        <h3 class="hndle"><?php _e( 'Notifications', 'media-library-organizer' ); ?></h3>
+		<div id="poststuff">
+	    	<div id="post-body" class="metabox-holder columns-<?php echo $screen['columns']; ?>">
+	    		<!-- Content -->
+	    		<div id="post-body-content">
+		            <div id="normal-sortables" class="meta-box-sortables ui-sortable publishing-defaults">  
+		            	<form name="post" method="post" action="<?php echo $_SERVER['REQUEST_URI']; ?>" id="<?php echo $this->base->plugin->name; ?>" enctype="multipart/form-data">
+			            	<?php
+			            	// Load sub view
+			            	require_once( $screen['view'] );
+			            	
+			            	// Load nonce field
+			            	wp_nonce_field( $this->base->plugin->name . '_' . $screen['name'], $this->base->plugin->name . '_nonce' ); 
+			            	?>
+		            	</form>
+					</div>
+					<!-- /normal-sortables -->
+	    		</div>
+	    		<!-- /post-body-content -->
 
-				        <div class="option">
-				            <p class="description">
-				            	<?php _e( 'Subscribe to our newsletter and receive updates on Media Library Organizer', 'media-library-organizer' ); ?>
-				            </p>
-				        </div>
+	    		<!-- Sidebar -->
+	    		<?php
+	        	if ( $screen['name'] == 'settings' ) {
+	        		?>
+	        		<div id="postbox-container-1" class="postbox-container">
+		        		<div class="postbox">
+					        <h3 class="hndle"><?php _e( 'Notifications', 'media-library-organizer' ); ?></h3>
 
-				        <form action="https://n7studios.createsend.com/t/r/s/ujlrvu/" method="post" id="subForm" target="_blank">
-				        	<div class="option">
-				        		<div class="left">
-				        			<strong><?php _e( 'Your Name', 'media-library-organizer' ); ?></strong>
-				        		</div>
-				        		<div class="right">
-				        			<input id="fieldName" name="cm-name" type="text" class="widefat" />
-				        		</div>
-				        	</div>
+					        <div class="option">
+					            <p class="description">
+					            	<?php _e( 'Subscribe to our newsletter and receive updates on Media Library Organizer', 'media-library-organizer' ); ?>
+					            </p>
+					        </div>
 
-				        	<div class="option">
-				        		<div class="left">
-				        			<strong><?php _e( 'Your Email', 'media-library-organizer' ); ?></strong>
-				        		</div>
-				        		<div class="right">
-				        			<input id="fieldEmail" name="cm-ujlrvu-ujlrvu" type="email" class="widefat" required />
-				        		</div>
-				        	</div>
+					        <form action="https://n7studios.createsend.com/t/r/s/ujlrvu/" method="post" id="subForm" target="_blank">
+					        	<div class="option">
+					        		<div class="left">
+					        			<strong><?php _e( 'Your Name', 'media-library-organizer' ); ?></strong>
+					        		</div>
+					        		<div class="right">
+					        			<input id="fieldName" name="cm-name" type="text" class="widefat" />
+					        		</div>
+					        	</div>
 
-				        	<div class="option">
-				        		<input type="submit" value="<?php _e( 'Subscribe', 'media-library-organizer' ); ?>" class="button button-primary" />
-				        	</div>
-				        </form>
+					        	<div class="option">
+					        		<div class="left">
+					        			<strong><?php _e( 'Your Email', 'media-library-organizer' ); ?></strong>
+					        		</div>
+					        		<div class="right">
+					        			<input id="fieldEmail" name="cm-ujlrvu-ujlrvu" type="email" class="widefat" required />
+					        		</div>
+					        	</div>
+
+					        	<div class="option">
+					        		<input type="submit" value="<?php _e( 'Subscribe', 'media-library-organizer' ); ?>" class="button button-primary" />
+					        	</div>
+					        </form>
+					    </div>
 				    </div>
-			    </div>
-				<?php
-        	}
-        	?>
-    	</div>
-	</div> 
-	<!-- /poststuff -->         
+					<?php
+	        	}
+	        	?>
+	    	</div>
+		</div> 
+		<!-- /poststuff -->
+	</div><!-- ./wrap-inner -->       
 </div>

@@ -30,7 +30,7 @@ jQuery( document ).ready( function( $ ) {
  *
  * @since 	1.0.0
  */
-( function() {
+( function( $, _ ) {
 
 	var MediaLibraryOrganizerAttachmentCompat = wp.media.view.AttachmentCompat.extend( {
 
@@ -277,4 +277,100 @@ jQuery( document ).ready( function( $ ) {
 		}
 
 	} );
-} ) ()
+
+	/**
+	 * Extend and override wp.media.model.Query to disable query caching, which prevents
+	 * sparodic instances where 'No items found' appears when adding media within Gutenberg.
+	 */
+	var Query = wp.media.model.Query;
+	_.extend( Query, {
+
+		get: (function(){
+			/**
+			 * @static
+			 * @type Array
+			 */
+			var queries = [];
+
+			/**
+			 * @returns {Query}
+			 */
+			return function( props, options ) {
+
+				var args     = {},
+					orderby  = Query.orderby,
+					defaults = Query.defaultProps,
+					query,
+					cache    = false; // Always disable query
+
+				// Remove the `query` property. This isn't linked to a query,
+				// this *is* the query.
+				delete props.query;
+				delete props.cache;
+
+				// Fill default args.
+				_.defaults( props, defaults );
+
+				// Normalize the order.
+				props.order = props.order.toUpperCase();
+				if ( 'DESC' !== props.order && 'ASC' !== props.order ) {
+					props.order = defaults.order.toUpperCase();
+				}
+
+				// Ensure we have a valid orderby value.
+				if ( ! _.contains( orderby.allowed, props.orderby ) ) {
+					props.orderby = defaults.orderby;
+				}
+
+				_.each( [ 'include', 'exclude' ], function( prop ) {
+					if ( props[ prop ] && ! _.isArray( props[ prop ] ) ) {
+						props[ prop ] = [ props[ prop ] ];
+					}
+				} );
+
+				// Generate the query `args` object.
+				// Correct any differing property names.
+				_.each( props, function( value, prop ) {
+					if ( _.isNull( value ) ) {
+						return;
+					}
+
+					args[ Query.propmap[ prop ] || prop ] = value;
+				});
+
+				// Fill any other default query args.
+				_.defaults( args, Query.defaultArgs );
+
+				// `props.orderby` does not always map directly to `args.orderby`.
+				// Substitute exceptions specified in orderby.keymap.
+				args.orderby = orderby.valuemap[ props.orderby ] || props.orderby;
+
+				// Disable query caching
+				cache = false;
+
+				// Search the query cache for a matching query.
+				if ( cache ) {
+					query = _.find( queries, function( query ) {
+						return _.isEqual( query.args, args );
+					});
+				} else {
+					queries = [];
+				}
+
+				// Otherwise, create a new query and add it to the cache.
+				if ( ! query ) {
+					query = new Query( [], _.extend( options || {}, {
+						props: props,
+						args:  args
+					} ) );
+					queries.push( query );
+				}
+
+				return query;
+			};
+		}())
+
+        
+    } );
+
+} ) ( jQuery, _ );

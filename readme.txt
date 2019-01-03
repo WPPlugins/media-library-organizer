@@ -3,7 +3,7 @@ Contributors: wpmedialibrary
 Donate link: https://wpmedialibrary.com
 Tags: media categories, media organizer, media search, media library
 Requires at least: 4.5
-Tested up to: 5.0.1
+Tested up to: 5.0.2
 Requires PHP: 5.2
 Stable tag: trunk
 License: GPLv2 or later
@@ -89,6 +89,11 @@ at a later date.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.0.3 =
+* Added: Settings: UI Enhancements to allow for a larger number of setting tabs
+* Added: Import & Export: UI Enhancements to allow for a larger number of setting tabs
+* Fix: Gutenberg: Select or Upload Media: Sparodic issue where cached media queries would produce no results
 
 = 1.0.2 =
 * Fix: PHP Warning: call_user_func_array() expects parameter 1 to be a valid callback, class 'Media_Library_Organizer_Install' does not have a method 'install_shutdown' 

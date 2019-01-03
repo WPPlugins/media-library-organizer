@@ -65,9 +65,9 @@ class Media_Library_Organizer_Export {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @return object Class.
+     * @return  object Class.
      */
     public static function get_instance() {
 

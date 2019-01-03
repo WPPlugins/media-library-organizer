@@ -1,100 +1,122 @@
-<!-- General -->
-<div class="panel general-panel">
-    <div class="postbox">
-        <h3 class="hndle"><?php _e( 'Filter Settings', 'media-library-organizer' ); ?></h3>
+<div class="postbox wpzinc-vertical-tabbed-ui">
+    <!-- Second level tabs -->
+    <ul class="wpzinc-nav-tabs" data-panel="wpzinc-nav-tabs-panel" data-active="wpzinc-nav-tab-active">
+        <?php
+        // Iterate through this screen's tabs
+        foreach ( (array) $tabs as $tab_item ) {
+            ?>
+            <li class="wpzinc-nav-tab <?php echo ( isset( $tab_item['menu_icon'] ) ? $tab_item['menu_icon'] : 'default' ); ?>">
+                <a href="#<?php echo $tab_item['name']; ?>"<?php echo ( $tab_item['name'] == $tab['name'] ? ' class="wpzinc-nav-tab-active"' : '' ) . ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
+                    <?php
+                    echo $tab_item['label'];
+                    ?>
+                </a>
+            </li>
+            <?php
+        }
+        ?>
+    </ul>
 
-        <div class="option">
-            <p class="description">
-                <?php _e( 'Determines which filters should be displayed on list and grid Media Library views.', 'media-library-organizer' ); ?>
-            </p>
+    <!-- Content -->
+    <div class="wpzinc-nav-tabs-content no-padding">
+
+        <!-- General -->
+        <div id="general-panel" class="wpzinc-nav-tabs-panel">
+            <div class="postbox panel">
+                <header>
+                    <h3><?php _e( 'Filter Settings', 'media-library-organizer' ); ?></h3>
+                    <p class="description">
+                        <?php _e( 'Determines which filters should be displayed on list and grid Media Library views.', 'media-library-organizer' ); ?>
+                    </p>
+                </header>
+
+                <div class="option">
+                    <div class="left">
+                        <strong><?php _e( 'Media Categories', 'media-library-organizer' ); ?></strong>
+                    </div>
+                    <div class="right">
+                        <select name="general[taxonomy_enabled]" size="1">
+                            <option value="1"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
+                            <option value="0"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="option">
+                    <div class="left">
+                        <strong><?php _e( 'Sorting', 'media-library-organizer' ); ?></strong>
+                    </div>
+                    <div class="right">
+                        <select name="general[orderby_enabled]" size="1">
+                            <option value="1"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
+                            <option value="0"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="option">
+                    <div class="left">
+                        <strong><?php _e( 'Sort Order', 'media-library-organizer' ); ?></strong>
+                    </div>
+                    <div class="right">
+                        <select name="general[order_enabled]" size="1">
+                            <option value="1"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
+                            <option value="0"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="option">
-            <div class="left">
-                <strong><?php _e( 'Media Categories', 'media-library-organizer' ); ?></strong>
-            </div>
-            <div class="right">
-                <select name="general[taxonomy_enabled]" size="1">
-                    <option value="1"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
-                    <option value="0"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
-                </select>
+        <!-- User Options -->
+        <div id="user-options-panel" class="wpzinc-nav-tabs-panel">
+            <div class="postbox panel">
+                <header>
+                    <h3><?php _e( 'User Settings', 'media-library-organizer' ); ?></h3>
+                    <p class="description">
+                        <?php _e( 'Determines which filter settings should persist across different screens for the logged in WordPress User.', 'media-library-organizer' ); ?>
+                    </p>
+                </header>
+
+                <div class="option">
+                    <div class="left">
+                        <strong><?php _e( 'Sorting', 'media-library-organizer' ); ?></strong>
+                    </div>
+                    <div class="right">
+                        <select name="user-options[orderby_enabled]" size="1">
+                            <option value="1"<?php selected( $this->get_setting( 'user-options', 'orderby_enabled' ), 1 ); ?>><?php _e( 'Remember', 'media-library-organizer' ); ?></option>
+                            <option value="0"<?php selected( $this->get_setting( 'user-options', 'orderby_enabled' ), 0 ); ?>><?php _e( 'Don\'t Remember', 'media-library-organizer' ); ?></option>
+                        </select>
+
+                        <p class="description">
+                            <?php _e( 'When set to Remembered, the User\'s last chosen Order By filter option will be remembered across all Media Views.  When set to Don\'t Remember, the filters will reset when switching between WordPress Administration screens.', 'media-library-organizer' ); ?>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="option">
+                    <div class="left">
+                        <strong><?php _e( 'Sort Order', 'media-library-organizer' ); ?></strong>
+                    </div>
+                    <div class="right">
+                        <select name="user-options[order_enabled]" size="1">
+                            <option value="1"<?php selected( $this->get_setting( 'user-options', 'order_enabled' ), 1 ); ?>><?php _e( 'Remember', 'media-library-organizer' ); ?></option>
+                            <option value="0"<?php selected( $this->get_setting( 'user-options', 'order_enabled' ), 0 ); ?>><?php _e( 'Don\'t Remember', 'media-library-organizer' ); ?></option>
+                        </select>
+
+                        <p class="description">
+                            <?php _e( 'When set to Remembered, the User\'s last chosen Order filter option will be remembered across all Media Views.  When set to Don\'t Remember, the filters will reset when switching between WordPress Administration screens.', 'media-library-organizer' ); ?>
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="option">
-            <div class="left">
-                <strong><?php _e( 'Sorting', 'media-library-organizer' ); ?></strong>
-            </div>
-            <div class="right">
-                <select name="general[orderby_enabled]" size="1">
-                    <option value="1"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
-                    <option value="0"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
-                </select>
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="left">
-                <strong><?php _e( 'Sort Order', 'media-library-organizer' ); ?></strong>
-            </div>
-            <div class="right">
-                <select name="general[order_enabled]" size="1">
-                    <option value="1"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
-                    <option value="0"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
-                </select>
-            </div>
-        </div>
+        <?php
+        do_action( 'media_library_organizer_admin_output_settings_panels' );
+        ?>
     </div>
 </div>
-
-<!-- User Options -->
-<div class="panel user-options-panel">
-    <div class="postbox">
-        <h3 class="hndle"><?php _e( 'User Settings', 'media-library-organizer' ); ?></h3>
-
-        <div class="option">
-            <p class="description">
-                <?php _e( 'Determines which filter settings should persist across different screens for the logged in WordPress User.', 'media-library-organizer' ); ?>
-            </p>
-        </div>
-
-        <div class="option">
-            <div class="left">
-                <strong><?php _e( 'Sorting', 'media-library-organizer' ); ?></strong>
-            </div>
-            <div class="right">
-                <select name="user-options[orderby_enabled]" size="1">
-                    <option value="1"<?php selected( $this->get_setting( 'user-options', 'orderby_enabled' ), 1 ); ?>><?php _e( 'Remember', 'media-library-organizer' ); ?></option>
-                    <option value="0"<?php selected( $this->get_setting( 'user-options', 'orderby_enabled' ), 0 ); ?>><?php _e( 'Don\'t Remember', 'media-library-organizer' ); ?></option>
-                </select>
-
-                <p class="description">
-                    <?php _e( 'When set to Remembered, the User\'s last chosen Order By filter option will be remembered across all Media Views.  When set to Don\'t Remember, the filters will reset when switching between WordPress Administration screens.', 'media-library-organizer' ); ?>
-                </p>
-            </div>
-        </div>
-
-        <div class="option">
-            <div class="left">
-                <strong><?php _e( 'Sort Order', 'media-library-organizer' ); ?></strong>
-            </div>
-            <div class="right">
-                <select name="user-options[order_enabled]" size="1">
-                    <option value="1"<?php selected( $this->get_setting( 'user-options', 'order_enabled' ), 1 ); ?>><?php _e( 'Remember', 'media-library-organizer' ); ?></option>
-                    <option value="0"<?php selected( $this->get_setting( 'user-options', 'order_enabled' ), 0 ); ?>><?php _e( 'Don\'t Remember', 'media-library-organizer' ); ?></option>
-                </select>
-
-                <p class="description">
-                    <?php _e( 'When set to Remembered, the User\'s last chosen Order filter option will be remembered across all Media Views.  When set to Don\'t Remember, the filters will reset when switching between WordPress Administration screens.', 'media-library-organizer' ); ?>
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<?php
-do_action( 'media_library_organizer_admin_output_settings_panels' );
-?>
 
 <!-- Save -->
 <div class="submit">

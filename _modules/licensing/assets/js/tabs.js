@@ -8,36 +8,29 @@ var active_tab 			= '',
 jQuery( document ).ready( function( $ ) {
 
 	/**
-	* Top level tabbed interface. If defined in the view:
-	* - tabs are set to display, as JS is enabled
-	* - the selected tab's panel is displayed, with all others hidden
-	* - clicking a tab will switch which panel is displayed
-	*/
-	if ( $( '.nav-tab-wrapper.needs-js' ).length > 0 ) {
-		// Determine the CSS class that's used to denote panels
-		var nav_tab_wrapper_panel 	= $( '.nav-tab-wrapper.needs-js' ).data( 'panel' ),
-			nav_tab_wrapper 		= $( '.nav-tab-wrapper.needs-js' ),
-			nav_tab_form			= $( '.nav-tab-wrapper.needs-js' ).data( 'form' ),
+	 * Vertical Tabbed UI
+	 */
+	if ( $( '.wpzinc-nav-tabs' ).length > 0 ) {
+
+		var nav_tab_wrapper 		= $( '.wpzinc-nav-tabs' ),
+			nav_tab_wrapper_panel 	= $( nav_tab_wrapper ).data( 'panel' ),
+			nav_tab_active 			= $( nav_tab_wrapper ).data( 'active' ),
+			nav_tab_form			= $( nav_tab_wrapper ).data( 'form' ),
 			nav_tab_form_action 	= $( 'form' + nav_tab_form ).attr( 'action' );
-		
-		// Show tabbed bar
-		$( nav_tab_wrapper ).fadeIn( 'fast', function() {
-			$( this ).removeClass( 'needs-js' );
-		} );
-		
+
 		// Hide all panels
 		$( 'div.' + nav_tab_wrapper_panel ).hide();
 
-		// Get the active tab, so we know which panel to display
+		// Get the active tab
 		active_tab = window.location.hash;
 
 		if ( active_tab.length == 0 ) {
 			// Get active tab from the tabbed menu
-			active_tab = $( 'a.nav-tab-active', $( nav_tab_wrapper ) ).attr( 'href' );
+			active_tab = $( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).attr( 'href' );
 		} else {
 			// Get active tab from the window location hash
-			$( 'a.nav-tab-active', $( nav_tab_wrapper ) ).removeClass( 'nav-tab-active' );
-			$( 'a[href="' + active_tab + '"]', $( nav_tab_wrapper ) ).addClass( 'nav-tab-active' );
+			$( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).removeClass( nav_tab_active );
+			$( 'a[href="' + active_tab + '"]', $( nav_tab_wrapper ) ).addClass( nav_tab_active );
 		}
 
 		// If we don't have an active tab at this point, we don't have any tabs, so bail
@@ -49,9 +42,14 @@ jQuery( document ).ready( function( $ ) {
 		$( active_tab + '-panel' ).show(); // ID
 		$( active_tab.replace( '#', '.' ) + '-panel' ).show(); // Class
 
+		// Fire a change event, with a slight delay
+		setTimeout( function() {
+			$( nav_tab_wrapper ).trigger( 'change', $( 'a[href="' + active_tab + '"]', $( nav_tab_wrapper ) ) );	
+		}, 500 );
+
 		// Update the Documentation tab, if it exists
-		if ( typeof $( 'a.nav-tab-active', $( nav_tab_wrapper ) ).data( 'documentation' ) != 'undefined' ) {
-			$( 'a.nav-tab.documentation' ).attr( 'href', $( 'a.nav-tab-active', $( nav_tab_wrapper ) ).data( 'documentation' ) );
+		if ( typeof $( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).data( 'documentation' ) != 'undefined' ) {
+			$( 'a.nav-tab.documentation' ).attr( 'href', $( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).data( 'documentation' ) );
 		}
 
 		// Change active panel on tab click
@@ -67,11 +65,11 @@ jQuery( document ).ready( function( $ ) {
 			}
 
 			// Deactivate all tabs, hide all panels
-			$( 'a', $( nav_tab_wrapper ) ).removeClass( 'nav-tab-active' );
+			$( 'a', $( nav_tab_wrapper ) ).removeClass( nav_tab_active );
 			$( 'div.' + nav_tab_wrapper_panel ).hide();
 			
 			// Set clicked tab to active
-			$( this ).addClass( 'nav-tab-active' );
+			$( this ).addClass( nav_tab_active );
 			active_tab = $( this ).attr( 'href' );
 
 			// Update the Documentation tab, if it exists
@@ -98,7 +96,12 @@ jQuery( document ).ready( function( $ ) {
 			if ( nav_tab_form_action !== undefined ) {
 				$( nav_tab_form ).attr( 'action', nav_tab_form_action + active_tab );
 			}
+
+			// Fire a change event
+			$( '.wpzinc-nav-tabs' ).trigger( 'change', this );
+
 		} );
+
 	}
 
 } );

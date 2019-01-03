@@ -11,8 +11,13 @@
 
 		// Get some attributes from the button we clicked
 		// This tells us where to store some values later on
-		var input_id = $( this ).data( 'input' ), // Should be an input field with this ID
-			output_id = $( this ).data( 'output' ); // Should be an output field with this ID
+		var input_id = $( this ).data( 'input' ), 			// Should be an input field with this ID
+			output_id = $( this ).data( 'output' ), 		// Should be an output field with this ID
+			output_size = $( this ).data( 'output-size' ) 	// The size of the image to output
+
+		if ( typeof output_size == undefined ) {
+			output_size = 'thumbnail';
+		}
 
 		// If plugin_media_manager has already been defined, open it now
 		if ( plugin_media_manager ) {
@@ -37,6 +42,11 @@
 			var attachment = plugin_media_manager.state().get( 'selection' ).first(),
 				attachment_id = attachment.get( 'id' ),
 				attachment_url = attachment.get( 'url' );
+
+			// If the image size we're requesting exists, use that instead
+			if ( typeof attachment.attributes.sizes[ output_size ] !== undefined ) {
+				attachment_url = attachment.attributes.sizes[ output_size ].url;
+			}
 
 			// Insert the attachment URL
 			$( 'input#' + input_id ).val( attachment_id );

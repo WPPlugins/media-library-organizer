@@ -11,25 +11,25 @@ class Media_Library_Organizer_Import {
     /**
      * Holds the class object.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @var object
+     * @var     object
      */
     public static $instance;
 
     /**
      * Holds the base class object.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @var object
+     * @var     object
      */
     public $base;
 
     /**
      * Constructor
      *
-     * @since 1.0.0
+     * @since   1.0.0
      */
     public function __construct() {
 
@@ -64,7 +64,7 @@ class Media_Library_Organizer_Import {
             $import_sources['enhanced_media_library'] = array(
                 'name'          => 'enhanced_media_library',
                 'label'         => __( 'Enhanced Media Library', 'media-library-organizer' ),
-                'documentation' => 'https://wpaffiliatelinker.com/documentation/import-easy-affiliate-links/',
+                'documentation' => 'https://wpmedialibrary.com/documentation/import-export/import-from-enhanced-media-library/',
             );
         }
 
@@ -377,9 +377,9 @@ class Media_Library_Organizer_Import {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @return object Class.
+     * @return  object Class.
      */
     public static function get_instance() {
 

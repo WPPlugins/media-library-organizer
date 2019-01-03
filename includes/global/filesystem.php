@@ -12,9 +12,9 @@ class Media_Library_Organizer_Filesystem {
     /**
      * Holds the class object.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @var object
+     * @var     object
      */
     public static $instance;
 
@@ -169,9 +169,9 @@ class Media_Library_Organizer_Filesystem {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @return object Class.
+     * @return  object Class.
      */
     public static function get_instance() {
 
