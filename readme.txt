@@ -3,7 +3,7 @@ Contributors: wpmedialibrary
 Donate link: https://wpmedialibrary.com
 Tags: media categories, media organizer, media search, media library
 Requires at least: 4.5
-Tested up to: 5.0.2
+Tested up to: 5.0.3
 Requires PHP: 5.2
 Stable tag: trunk
 License: GPLv2 or later
@@ -89,6 +89,14 @@ at a later date.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.0.4 =
+* Fix: Multisite: Network Activation: Ensure installation routines are automatically run on all existing sites
+* Fix: Multisite: Network Activation: Ensure installation routines are automatically run on new sites created after Network Activation of Plugin
+* Fix: Multisite: Site Activation: Ensure installation routines are automatically run
+* Fix: Multisite: Network Deactivation: Ensure uninstallation routines are automatically run on all existing sites
+* Fix: Deactivation: PHP warnings
+* Fix: Changing a media item's Categories in Grid View would result in console errors and not saving changes
 
 = 1.0.3 =
 * Added: Settings: UI Enhancements to allow for a larger number of setting tabs

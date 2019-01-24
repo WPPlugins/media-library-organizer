@@ -205,21 +205,17 @@ class Licensing_Update_Manager {
      */
     public function register_admin_scripts_css() {   
 
-        // Load the non-minified versions if we're using SCRIPT_DEBUG
-        $path = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG === true ) ? '' : 'min/';
-        $file = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG === true ) ? '' : '-min';
-
         // JS
-        wp_register_script( 'lum-admin',                    $this->licensing_url . 'assets/js/' . $path . 'admin' . $file . '.js',                    array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-clipboard',          $this->licensing_url . 'assets/js/' . $path . 'clipboard' . $file . '.js',                array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-conditional',        $this->licensing_url . 'assets/js/' . $path . 'jquery.form-conditionals' . $file . '.js', array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-inline-search',      $this->licensing_url . 'assets/js/' . $path . 'inline-search' . $file . '.js',            array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-media-library',      $this->licensing_url . 'assets/js/' . $path . 'media-library' . $file . '.js',            array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-modal',              $this->licensing_url . 'assets/js/' . $path . 'modal' . $file . '.js',                    array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-selectize',          $this->licensing_url . 'assets/js/' . $path . 'selectize' . $file . '.js',                    array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-synchronous-ajax',   $this->licensing_url . 'assets/js/' . $path . 'synchronous-ajax' . $file . '.js',         array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-tabs',               $this->licensing_url . 'assets/js/' . $path . 'tabs' . $file . '.js',                     array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-tags',               $this->licensing_url . 'assets/js/' . $path . 'tags' . $file . '.js',                     array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin',                    $this->licensing_url . 'assets/js/min/admin-min.js',                    array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-clipboard',          $this->licensing_url . 'assets/js/min/clipboard-min.js',                array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-conditional',        $this->licensing_url . 'assets/js/min/jquery.form-conditionals-min.js', array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-inline-search',      $this->licensing_url . 'assets/js/min/inline-search-min.js',            array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-media-library',      $this->licensing_url . 'assets/js/min/media-library-min.js',            array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-modal',              $this->licensing_url . 'assets/js/min/modal-min.js',                    array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-selectize',          $this->licensing_url . 'assets/js/min/selectize-min.js',                    array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-synchronous-ajax',   $this->licensing_url . 'assets/js/min/synchronous-ajax-min.js',         array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-tabs',               $this->licensing_url . 'assets/js/min/tabs-min.js',                     array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-tags',               $this->licensing_url . 'assets/js/min/tags-min.js',                     array( 'jquery' ), $this->plugin->version, true );
            
         // CSS
         // Always enqueue, so the Addons screen can use it

@@ -24,46 +24,6 @@ jQuery( document ).ready( function( $ ) {
 } );
 
 /**
- * Extend wp.media.view.AttachmentCompat to remove the checked
- * attribute on Taxonomy Term checkboxes when they are unticked,
- * before sending the data via AJAX to update the attachment.
- *
- * @since 	1.0.0
- */
-( function( $, _ ) {
-
-	var MediaLibraryOrganizerAttachmentCompat = wp.media.view.AttachmentCompat.extend( {
-
-		save: function( event ) {
-
-			var data = {};
-
-			if ( event ) {
-				event.preventDefault();
-			}
-
-			_.each( this.$el.serializeArray(), function( pair ) {
-				data[ pair.name ] = pair.value;
-			});
-
-			// If the element that was changed is a checkbox and it is no longer
-			// checked, remove this value from the data array.
-			// This ensures that deselecting a Taxonomy Term is truly honored
-			if ( event.target.type == 'checkbox' && ! event.target.checked ) {
-				delete data[ event.target.name ];
-			}
-
-			this.controller.trigger( 'attachment:compat:waiting', ['waiting'] );
-			this.model.saveCompat( data ).always( _.bind( this.postSave, this ) );
-		},
-
-	} );
-
-	wp.media.view.AttachmentCompat.prototype = MediaLibraryOrganizerAttachmentCompat.prototype;
-
-} ) ();
-
-/**
  * Adds Filters to wp.media.view.AttachmentFilters, for Backbone views
  *
  * @since 	1.0.0

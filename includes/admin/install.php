@@ -18,46 +18,70 @@ class Media_Library_Organizer_Install {
     public static $instance;
 
     /**
-     * Called when the plugin is activated. Deliberately cast as a static function.
+     * Activation routine
      *
      * @since   1.0.0
      *
      * @param   bool    $network_wide   Network Wide activation
      */
-    static public function activate( $network_wide = false ) {
+    static public function activate( $network_wide ) {
 
         // Check if we are on a multisite install, activating network wide, or a single install
-        if ( is_multisite() && $network_wide ) {
+        if ( ! is_multisite() || ! $network_wide ) {
+            // Single Site activation
+            Media_Library_Organizer_Install::get_instance()->install();
+        } else {
             // Multisite network wide activation
-            // Iterate through each blog in multisite, creating table
-            $sites = wp_get_sites( array( 
-                'limit' => 0 
+            $sites = get_sites( array( 
+                'number' => 0, 
             ) );
             foreach ( $sites as $site ) {
                 switch_to_blog( $site->blog_id );
                 Media_Library_Organizer_Install::get_instance()->install();
                 restore_current_blog();
             }
-        } else {
-            // Single Site
-            Media_Library_Organizer_Install::get_instance()->install();
         }
 
     }
 
     /**
-     * Activation routine when a WPMU site is activated. Deliberately cast as a static function.
-     *
-     * We run this because a new WPMU site may be added after the plugin is activated
-     * so will need necessary database tables
+     * Activation routine when a new site is created on a Multisite installation
+     * and the Plugin is Network Activated.
      *
      * @since   1.0.0
      */
-    static public function activate_wpmu_site( $blog_id ) {
+    public function activate_new_site( $blog_id ) {
 
         switch_to_blog( $blog_id );
         Media_Library_Organizer_Install::get_instance()->install();
         restore_current_blog();
+
+    }
+
+    /**
+     * Deactivation routine
+     *
+     * @since   1.0.0
+     *
+     * @param   bool    $network_wide   Network Wide activation
+     */
+    static public function deactivate( $network_wide ) {
+
+        // Check if we are on a multisite install, activating network wide, or a single install
+        if ( ! is_multisite() || ! $network_wide ) {
+            // Single Site deactivation
+            Media_Library_Organizer_Install::get_instance()->uninstall();
+        } else {
+            // Multisite network wide deactivation
+            $sites = get_sites( array( 
+                'number' => 0, 
+            ) );
+            foreach ( $sites as $site ) {
+                switch_to_blog( $site->blog_id );
+                Media_Library_Organizer_Install::get_instance()->uninstall();
+                restore_current_blog();
+            }
+        }
 
     }
 

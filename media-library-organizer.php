@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.0.3
+* Version: 1.0.4
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -47,7 +47,7 @@ class Media_Library_Organizer {
     /**
     * Constructor. Acts as a bootstrap to load the rest of the plugin
     *
-    * @since 1.0.0
+    * @since    1.0.0
     */
     public function __construct() {
 
@@ -57,7 +57,7 @@ class Media_Library_Organizer {
         $this->plugin->displayName  = 'Media Library Organizer';
         $this->plugin->folder       = plugin_dir_path( __FILE__ );
         $this->plugin->url          = plugin_dir_url( __FILE__ );
-        $this->plugin->version      = '1.0.3';
+        $this->plugin->version      = '1.0.4';
         $this->plugin->home_url     = 'https://wpmedialibrary.com';
         $this->plugin->support_url  = 'https://wpmedialibrary.com/documentation';
         $this->plugin->purchase_url = 'https://wpmedialibrary.com/pricing';
@@ -162,6 +162,8 @@ spl_autoload_register( 'Media_Library_Organizer_Autoloader' );
 // Initialise class
 $media_library_organizer = Media_Library_Organizer::get_instance();
 
-// Register activation hooks
+// Register activation and deactivation hooks
 register_activation_hook( __FILE__, array( 'Media_Library_Organizer_Install', 'activate' ) );
-add_action( 'activate_wpmu_site', array( 'Media_Library_Organizer_Install', 'activate_wpmu_site' ) );
+add_action( 'wpmu_new_blog', array( 'Media_Library_Organizer_Install', 'activate_new_site' ) );
+add_action( 'activate_blog', array( 'Media_Library_Organizer_Install', 'activate_new_site' ) );
+register_deactivation_hook( __FILE__, array( 'Media_Library_Organizer_Install', 'deactivate' ) );
