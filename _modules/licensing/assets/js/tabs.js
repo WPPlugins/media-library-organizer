@@ -1,106 +1,134 @@
 /**
- * Tabbed UI
+ * Initializes tabbed interfaces
+ *
+ * @since 	1.0.0
  */
+function wp_zinc_tabs_init() {
 
-var active_tab 			= '',
-	active_child_tab 	= '';	
+	( function( $ ) {
 
-jQuery( document ).ready( function( $ ) {
+		// Safely call this function by destroying any previously initialized instances
+		wp_zinc_tabs_destroy();
 
-	/**
-	 * Vertical Tabbed UI
-	 */
-	if ( $( '.wpzinc-nav-tabs' ).length > 0 ) {
+		// Iterate through all JS tab instances, initializing each one
+		$( '.wpzinc-js-tabs' ).each( function() {
 
-		var nav_tab_wrapper 		= $( '.wpzinc-nav-tabs' ),
-			nav_tab_wrapper_panel 	= $( nav_tab_wrapper ).data( 'panel' ),
-			nav_tab_active 			= $( nav_tab_wrapper ).data( 'active' ),
-			nav_tab_form			= $( nav_tab_wrapper ).data( 'form' ),
-			nav_tab_form_action 	= $( 'form' + nav_tab_form ).attr( 'action' );
+			var nav_tab_container 			= $( this ),
+				nav_tab_panels_container 	= $( nav_tab_container ).data( 'panels-container' ),
+				nav_tab_panel 				= $( nav_tab_container ).data( 'panel' ),
+				nav_tab_active 				= $( nav_tab_container ).data( 'active' ); 
 
-		// Hide all panels
-		$( 'div.' + nav_tab_wrapper_panel ).hide();
+			// Call update
+			wp_zinc_tabs_update( nav_tab_container, nav_tab_panels_container, nav_tab_panel, nav_tab_active, $( 'a.' + nav_tab_active, $( nav_tab_container ) ).attr( 'href' ) );
 
-		// Get the active tab
-		active_tab = window.location.hash;
+			// Register a listener when a tab is clicked
+			$( nav_tab_container ).on( 'click.wpzinc_tabs', 'a', function( e ) {
 
-		if ( active_tab.length == 0 ) {
-			// Get active tab from the tabbed menu
-			active_tab = $( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).attr( 'href' );
-		} else {
-			// Get active tab from the window location hash
-			$( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).removeClass( nav_tab_active );
-			$( 'a[href="' + active_tab + '"]', $( nav_tab_wrapper ) ).addClass( nav_tab_active );
-		}
+				// Don't do anything if this is an external URL
+				if( location.hostname === this.hostname || ! this.hostname.length ) {
+					// Local
+					e.preventDefault();
+				} else {
+					// External
+					return true;
+				}
 
+				// Update the UI to show the active tab and content associated with it
+				wp_zinc_tabs_update( nav_tab_container, nav_tab_panels_container, nav_tab_panel, nav_tab_active, $( this ).attr( 'href' ) );
+
+			} );
+
+		} );
+
+	} )( jQuery );
+
+}
+
+/**
+ * For the given active tab:
+ * - Hides all other content in the group
+ * - Shows content associated with the active tab
+ *
+ * @since 	1.0.0
+ *
+ * @param 	object 	nav_tab_container 			<ul> Navigation Tab Container
+ * @param 	string 	nav_tab_panels_container 	ID of element containing content panel, to display, which associate with the navigation tabs
+ * @param 	string 	nav_tab_panel 				Class of elements containing content panels, to hide, which associate with the navigation tabs
+ * @param 	string 	nav_tab_active 				Class to apply to the clicked active_tab element
+ * @param 	string 	active_tab 					ID of <a> tab which has been selected / clicked
+ */
+function wp_zinc_tabs_update( nav_tab_container, nav_tab_panels_container, nav_tab_panel, nav_tab_active, active_tab ) {
+
+	( function( $ ) {
+	
 		// If we don't have an active tab at this point, we don't have any tabs, so bail
-		if ( typeof active_tab == 'undefined' ) {
+		if ( active_tab.length == 0 || typeof active_tab == 'undefined' ) {
 			return;
 		}
 
-		// Show the active tab's panel now, both by ID and class
-		$( active_tab + '-panel' ).show(); // ID
-		$( active_tab.replace( '#', '.' ) + '-panel' ).show(); // Class
+		// Fetch the <a> element that was clicked / selected
+		var link = $( 'a[href="' + active_tab + '"]', $( nav_tab_container ) );
+
+		// Deactivate all tabs in this container
+		$( 'a', $( nav_tab_container ) ).removeClass( nav_tab_active );
+
+		// Hide all panels in this container
+		$( nav_tab_panel, $( nav_tab_panels_container ) ).hide();
+
+		// Activate the clicked / selected tab in this container
+		$( 'a[href="' + active_tab + '"]', $( nav_tab_container ) ).addClass( nav_tab_active );
+		
+		// Show the active tab's panels in this container
+		$( active_tab ).show();
+
+		// Update the Documentation tab, if it exists
+		if ( typeof $( link ).data( 'documentation' ) != 'undefined' ) {
+			$( 'a.nav-tab.documentation' ).attr( 'href', $( link ).data( 'documentation' ) );
+		}
 
 		// Fire a change event, with a slight delay
 		setTimeout( function() {
-			$( nav_tab_wrapper ).trigger( 'change', $( 'a[href="' + active_tab + '"]', $( nav_tab_wrapper ) ) );	
+			$( nav_tab_container ).trigger( 'change', link );	
 		}, 500 );
 
-		// Update the Documentation tab, if it exists
-		if ( typeof $( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).data( 'documentation' ) != 'undefined' ) {
-			$( 'a.nav-tab.documentation' ).attr( 'href', $( 'a.' + nav_tab_active, $( nav_tab_wrapper ) ).data( 'documentation' ) );
-		}
+	} )( jQuery );
 
-		// Change active panel on tab click
-		$( nav_tab_wrapper ).on( 'click', 'a', function( e ) {
+}
 
-			// Don't do anything if this is an external URL
-			if( location.hostname === this.hostname || ! this.hostname.length ) {
-				// Local
-				e.preventDefault();
-			} else {
-				// External
-				return true;
-			}
+/**
+ * Destroys previously initialized tabbed interfaces, no longer
+ * listening to events.
+ *
+ * @since 	1.0.0
+ */
+function wp_zinc_tabs_destroy() {
 
-			// Deactivate all tabs, hide all panels
-			$( 'a', $( nav_tab_wrapper ) ).removeClass( nav_tab_active );
-			$( 'div.' + nav_tab_wrapper_panel ).hide();
-			
-			// Set clicked tab to active
-			$( this ).addClass( nav_tab_active );
-			active_tab = $( this ).attr( 'href' );
+	( function( $ ) {
 
-			// Update the Documentation tab, if it exists
-			if ( typeof $( this ).data( 'documentation' ) != 'undefined' ) {
-				$( 'a.nav-tab.documentation' ).attr( 'href', $( this ).data( 'documentation' ) );
-			}
+		// Iterate through all JS tab instances, destroying each one
+		$( '.wpzinc-js-tabs' ).each( function() {
 
-			// Show the active tab's panel now
-			$( active_tab + '-panel' ).each( function() {
-				$( this ).show();
-			} );
-			$( active_tab.replace( '#', '.' ) + '-panel' ).each( function() {
-				$( this ).show();
-			} );
-
-			// Update the URL hash
-			if ( history.pushState ) {
-    			history.pushState( null, null, $( this ).attr( 'href' ) );
-			} else {
-    			location.hash = $( this ).attr( 'href' );
-			}
-
-			// Update the URL hash on the form
-			if ( nav_tab_form_action !== undefined ) {
-				$( nav_tab_form ).attr( 'action', nav_tab_form_action + active_tab );
-			}
-
-			// Fire a change event
-			$( '.wpzinc-nav-tabs' ).trigger( 'change', this );
+			$( this ).off( 'click.wpzinc_tabs', 'a' );
 
 		} );
+
+	} )( jQuery );
+
+}
+
+/**
+ * Tabbed UI
+ *
+ * @since 	1.0.0
+ */
+jQuery( document ).ready( function( $ ) {
+
+	/**
+	 * Tabbed UI
+	 */
+	if ( $( '.wpzinc-js-tabs' ).length > 0 ) {
+
+		wp_zinc_tabs_init();
 
 	}
 

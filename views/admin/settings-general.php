@@ -1,12 +1,12 @@
 <div class="postbox wpzinc-vertical-tabbed-ui">
     <!-- Second level tabs -->
-    <ul class="wpzinc-nav-tabs" data-panel="wpzinc-nav-tabs-panel" data-active="wpzinc-nav-tab-active">
+    <ul class="wpzinc-nav-tabs wpzinc-js-tabs" data-panels-container="#settings-container" data-panel=".panel" data-active="wpzinc-nav-tab-vertical-active">
         <?php
         // Iterate through this screen's tabs
-        foreach ( (array) $tabs as $tab_item ) {
+        foreach ( (array) $tabs as $index => $tab_item ) {
             ?>
             <li class="wpzinc-nav-tab <?php echo ( isset( $tab_item['menu_icon'] ) ? $tab_item['menu_icon'] : 'default' ); ?>">
-                <a href="#<?php echo $tab_item['name']; ?>"<?php echo ( $tab_item['name'] == $tab['name'] ? ' class="wpzinc-nav-tab-active"' : '' ) . ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
+                <a href="#<?php echo $tab_item['name']; ?>"<?php echo ( $tab_item['name'] == $tab['name'] ? ' class="wpzinc-nav-tab-vertical-active"' : '' ) . ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
                     <?php
                     echo $tab_item['label'];
                     ?>
@@ -18,11 +18,10 @@
     </ul>
 
     <!-- Content -->
-    <div class="wpzinc-nav-tabs-content no-padding">
-
+    <div id="settings-container" class="wpzinc-nav-tabs-content no-padding">
         <!-- General -->
-        <div id="general-panel" class="wpzinc-nav-tabs-panel">
-            <div class="postbox panel">
+        <div id="general" class="panel">
+            <div class="postbox">
                 <header>
                     <h3><?php _e( 'Filter Settings', 'media-library-organizer' ); ?></h3>
                     <p class="description">
@@ -69,8 +68,8 @@
         </div>
 
         <!-- User Options -->
-        <div id="user-options-panel" class="wpzinc-nav-tabs-panel">
-            <div class="postbox panel">
+        <div id="user-options" class="panel">
+            <div class="postbox">
                 <header>
                     <h3><?php _e( 'User Settings', 'media-library-organizer' ); ?></h3>
                     <p class="description">

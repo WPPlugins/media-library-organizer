@@ -9,13 +9,27 @@
 class Media_Library_Organizer_Export {
 
     /**
-     * Holds the class object.
+     * Holds the base class object.
      *
      * @since   1.0.0
      *
      * @var     object
      */
-    public static $instance;
+    public $base;
+
+    /**
+     * Constructor
+     * 
+     * @since   1.0.0
+     *
+     * @param   object $base    Base Plugin Class
+     */
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
+
+    }
 
     /**
      * Export data, forcing a browser download
@@ -26,13 +40,10 @@ class Media_Library_Organizer_Export {
      */
     public function export() {
 
-        // Load instances
-        $settings_instance = Media_Library_Organizer_Settings::get_instance();
-        
         // Get plugin settings
         $settings = array(
-            'general'       => $settings_instance->get_settings( 'general' ),
-            'user-options'  => $settings_instance->get_settings( 'user-options' ),
+            'general'       => $this->base->get_class( 'settings' )->get_settings( 'general' ),
+            'user-options'  => $this->base->get_class( 'settings' )->get_settings( 'user-options' ),
         );
 
         // Allow addons to add their own settings to the export file now
@@ -65,17 +76,21 @@ class Media_Library_Organizer_Export {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since   1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return  object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'export';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

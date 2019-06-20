@@ -11,15 +11,6 @@
 class Media_Library_Organizer_Media {
 
     /**
-     * Holds the class object.
-     *
-     * @since 1.0.0
-     *
-     * @var object
-     */
-    public static $instance;
-
-    /**
      * Holds the base class object.
      *
      * @since   1.0.0
@@ -38,11 +29,16 @@ class Media_Library_Organizer_Media {
     private $taxonomy = '';
 
     /**
-     * Primary class constructor.
+     * Constructor
+     * 
+     * @since   1.0.0
      *
-     * @since 1.0.0
+     * @param   object $base    Base Plugin Class
      */
-    public function __construct() {
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
 
         // Add the Taxonomy as a dropdown filter to the WP_List_Table List view
         add_action( 'restrict_manage_posts', array( $this, 'output_list_table_filters' ), 10, 2 );
@@ -84,16 +80,10 @@ class Media_Library_Organizer_Media {
             return;
         }
 
-        // Get instances
-        $common         = Media_Library_Organizer_Common::get_instance();
-        $settings       = Media_Library_Organizer_Settings::get_instance();
-        $taxonomy       = Media_Library_Organizer_Taxonomy::get_instance();
-        $user_options   = Media_Library_Organizer_User_Option::get_instance();
-
         // Determine the currently selected Taxonomy Term, orderby and order parameters
         $current_term = false;
-        if ( isset( $_REQUEST[ $taxonomy->taxonomy_name ] ) ) {
-            $current_term = sanitize_text_field( $_REQUEST[ $taxonomy->taxonomy_name ] );
+        if ( isset( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
+            $current_term = sanitize_text_field( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
         }
 
         // Determine the current orderby
@@ -102,11 +92,11 @@ class Media_Library_Organizer_Media {
             $current_orderby = sanitize_text_field( $_REQUEST['orderby'] );
         } else {
             // Get orderby default from the User's Options, if set to persist
-            if ( $settings->get_setting( 'user-options', 'orderby_enabled' ) ) {
-                $current_orderby = $user_options->get_option( get_current_user_id(), 'orderby' );
+            if ( $this->base->get_class( 'settings' )->get_setting( 'user-options', 'orderby_enabled' ) ) {
+                $current_orderby = $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'orderby' );
             } else {
                 // Get from Plugin Defaults
-                $current_orderby = $common->get_orderby_default();
+                $current_orderby = $this->base->get_class( 'common' )->get_orderby_default();
             }
         }
 
@@ -116,16 +106,16 @@ class Media_Library_Organizer_Media {
             $current_order = sanitize_text_field( $_REQUEST['order'] );
         } else {
             // Get orderby default from the User's Options, if set to persist
-            if ( $settings->get_setting( 'user-options', 'order_enabled' ) ) {
-                $current_order = $user_options->get_option( get_current_user_id(), 'order' );
+            if ( $this->base->get_class( 'settings' )->get_setting( 'user-options', 'order_enabled' ) ) {
+                $current_order = $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'order' );
             } else {
                 // Get from Plugin Defaults
-                $current_order = $common->get_order_default();
+                $current_order = $this->base->get_class( 'common' )->get_order_default();
             }
         }
 
         // Taxonomy Filter
-        if ( Media_Library_Organizer_Settings::get_instance()->get_setting( 'general', 'taxonomy_enabled' ) ) {
+        if ( $this->base->get_class( 'settings' )->get_setting( 'general', 'taxonomy_enabled' ) ) {
             wp_dropdown_categories( array(
                 'show_option_all'   => __( 'All Media Categories', 'media-library-organizer' ),
                 'show_option_none'   => __( '(Unassigned)', 'media-library-organizer' ),
@@ -137,17 +127,17 @@ class Media_Library_Organizer_Media {
                 'echo'              => true,
                 'selected'          => $current_term,
                 'hierarchical'      => true,
-                'name'              => $taxonomy->taxonomy_name,
+                'name'              => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'id'                => '',
                 'class'             => '',
-                'taxonomy'          => $taxonomy->taxonomy_name,
+                'taxonomy'          => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'value_field'       => 'slug',
             ) );
         }
 
         // Order By Filter
-        if ( $settings->get_setting( 'general', 'orderby_enabled' ) ) {
-            $orderby = Media_Library_Organizer_Common::get_instance()->get_orderby_options();
+        if ( $this->base->get_class( 'settings' )->get_setting( 'general', 'orderby_enabled' ) ) {
+            $orderby = $this->base->get_class( 'common' )->get_orderby_options();
             if ( ! empty( $orderby ) ) {
                 ?>
                 <select name="orderby" id="mlo-orderby" size="1">
@@ -164,8 +154,8 @@ class Media_Library_Organizer_Media {
         }
 
         // Order Filter
-        if ( $settings->get_setting( 'general', 'order_enabled' ) ) {
-            $order = Media_Library_Organizer_Common::get_instance()->get_order_options();
+        if ( $this->base->get_class( 'settings' )->get_setting( 'general', 'order_enabled' ) ) {
+            $order = $this->base->get_class( 'common' )->get_order_options();
             if ( ! empty( $order ) ) {
                 ?>
                 <select name="order" id="mlo-order" size="1">
@@ -194,35 +184,28 @@ class Media_Library_Organizer_Media {
      */
     public function output_backbone_view_filters() {
 
-        // Get instances
-        $this->base     = Media_Library_Organizer::get_instance();
-        $common         = Media_Library_Organizer_Common::get_instance();
-        $settings       = Media_Library_Organizer_Settings::get_instance();
-        $taxonomy       = Media_Library_Organizer_Taxonomy::get_instance();
-        $user_options   = Media_Library_Organizer_User_Option::get_instance();
-
         // JS
         wp_enqueue_script( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/js/media.js', array( 'media-editor', 'media-views' ), false, true );
         wp_localize_script( $this->base->plugin->name . '-media', 'media_library_organizer_media', array(
-            'order'     => $common->get_order_options(),
-            'orderby'   => $common->get_orderby_options(),
-            'settings'  => $settings->get_settings( 'general' ),
-            'terms'     => $common->get_terms_hierarchical( $taxonomy->taxonomy_name ),
-            'taxonomy'  => get_taxonomy( $taxonomy->taxonomy_name ),
+            'order'     => $this->base->get_class( 'common' )->get_order_options(),
+            'orderby'   => $this->base->get_class( 'common' )->get_orderby_options(),
+            'settings'  => $this->base->get_class( 'settings' )->get_settings( 'general' ),
+            'terms'     => $this->base->get_class( 'common' )->get_terms_hierarchical( $this->base->get_class( 'taxonomy' )->taxonomy_name ),
+            'taxonomy'  => get_taxonomy( $this->base->get_class( 'taxonomy' )->taxonomy_name ),
 
             // Defaults
             'defaults'  => array(
-                'orderby'           => $common->get_orderby_default(),
-                'order'             => $common->get_order_default(),
+                'orderby'           => $this->base->get_class( 'common' )->get_orderby_default(),
+                'order'             => $this->base->get_class( 'common' )->get_order_default(),
             ),
 
             // User Options
             'user_options' => array(
-                'orderby_enabled'   => $settings->get_setting( 'user-options', 'orderby_enabled' ),
-                'orderby'           => $user_options->get_option( get_current_user_id(), 'orderby' ),
+                'orderby_enabled'   => $this->base->get_class( 'settings' )->get_setting( 'user-options', 'orderby_enabled' ),
+                'orderby'           => $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'orderby' ),
 
-                'order_enabled'     => $settings->get_setting( 'user-options', 'order_enabled' ),
-                'order'             => $user_options->get_option( get_current_user_id(), 'order' ),
+                'order_enabled'     => $this->base->get_class( 'settings' )->get_setting( 'user-options', 'order_enabled' ),
+                'order'             => $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'order' ),
             ),
         ) );
 
@@ -245,38 +228,32 @@ class Media_Library_Organizer_Media {
      */
     public function filter_attachments_grid( $args ) {
 
-        // Get this Plugin's Taxonomy Name
-        $taxonomy = Media_Library_Organizer_Taxonomy::get_instance()->taxonomy_name;
-
-        // Get the User Options instance
-        $user_options = Media_Library_Organizer_User_Option::get_instance();
-
         // Update the orderby and order User Options
         if ( isset( $args['orderby'] ) ) {
-            $user_options->update_option( get_current_user_id(), 'orderby', $args['orderby'] );
+            $this->base->get_class( 'user_option' )->update_option( get_current_user_id(), 'orderby', $args['orderby'] );
         }
         if ( isset( $args['order'] ) ) {
-            $user_options->update_option( get_current_user_id(), 'order', $args['order'] );
+            $this->base->get_class( 'user_option' )->update_option( get_current_user_id(), 'order', $args['order'] );
         }
 
         // Don't filter the query if our Taxonomy is not set
-        if ( ! isset( $args[ $taxonomy ] ) ) {
+        if ( ! isset( $args[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
             return $args;
         }
 
         // Don't filter the query if our Taxonomy Term isn't -1 (i.e. Unassigned)
-        $term = sanitize_text_field( $args[ $taxonomy ] );
+        $term = sanitize_text_field( $args[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
         if ( $term != "-1" ) {
             return $args;
         }
 
         // Filter the query to include Attachments with no Term
         // Unset the Taxonomy query var, as we'll be using tax_query 
-        unset( $args[ $taxonomy ] );
+        unset( $args[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
 
         $args['tax_query'] = array(
             array(
-                'taxonomy'  => $taxonomy,
+                'taxonomy'  => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'operator'  => 'NOT EXISTS',
             ),
         );
@@ -303,12 +280,6 @@ class Media_Library_Organizer_Media {
      */
     public function filter_attachments_list( $query ) {
 
-        // Get instances
-        $common         = Media_Library_Organizer_Common::get_instance();
-        $settings       = Media_Library_Organizer_Settings::get_instance();
-        $taxonomy       = Media_Library_Organizer_Taxonomy::get_instance();
-        $user_options   = Media_Library_Organizer_User_Option::get_instance();
-
         // Don't filter the query if we're unable to determine the post type
         if ( ! isset( $query->query['post_type'] ) ) {
             return $query;
@@ -325,16 +296,16 @@ class Media_Library_Organizer_Media {
         // Order By: Get / set User Options, if enabled
         if ( isset( $_REQUEST['orderby'] ) ) {
             // Store the chosen filter in the User's Options, if set to persist
-            if ( $settings->get_setting( 'user-options', 'orderby_enabled' ) ) {
-                $user_options->update_option( get_current_user_id(), 'orderby', sanitize_text_field( $_REQUEST['orderby'] ) );
+            if ( $this->base->get_class( 'settings' )->get_setting( 'user-options', 'orderby_enabled' ) ) {
+                $this->base->get_class( 'user_option' )->update_option( get_current_user_id(), 'orderby', sanitize_text_field( $_REQUEST['orderby'] ) );
             }
         } else {
             // Get orderby default from the User's Options, if set to persist
-            if ( $settings->get_setting( 'user-options', 'orderby_enabled' ) ) {
-                $orderby = $user_options->get_option( get_current_user_id(), 'orderby' );
+            if ( $this->base->get_class( 'settings' )->get_setting( 'user-options', 'orderby_enabled' ) ) {
+                $orderby = $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'orderby' );
             } else {
                 // Get from Plugin Defaults
-                $orderby = $common->get_order_default();
+                $orderby = $this->base->get_class( 'common' )->get_order_default();
             }
 
             // Update WP_Query with the orderby parameter
@@ -345,16 +316,16 @@ class Media_Library_Organizer_Media {
         // Order By: Get / set User Options, if enabled
         if ( isset( $_REQUEST['order'] ) ) {
             // Store the chosen filter in the User's Options, if set to persist
-            if ( $settings->get_setting( 'user-options', 'order_enabled' ) ) {
-                $user_options->update_option( get_current_user_id(), 'order', sanitize_text_field( $_REQUEST['order'] ) );
+            if ( $this->base->get_class( 'settings' )->get_setting( 'user-options', 'order_enabled' ) ) {
+                $this->base->get_class( 'user_option' )->update_option( get_current_user_id(), 'order', sanitize_text_field( $_REQUEST['order'] ) );
             }
         } else {
             // Get orderby default from the User's Options, if set to persist
-            if ( $settings->get_setting( 'user-options', 'order_enabled' ) ) {
-                $order = $user_options->get_option( get_current_user_id(), 'order' );
+            if ( $this->base->get_class( 'settings' )->get_setting( 'user-options', 'order_enabled' ) ) {
+                $order = $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'order' );
             } else {
                 // Get from Plugin Defaults
-                $order = $common->get_order_default();
+                $order = $this->base->get_class( 'common' )->get_order_default();
             }
 
             // Update WP_Query with the order parameter
@@ -363,23 +334,23 @@ class Media_Library_Organizer_Media {
         }
 
         // Don't filter the query if our Taxonomy is not set
-        if ( ! isset( $_REQUEST[ $taxonomy->taxonomy_name ] ) ) {
+        if ( ! isset( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
             return $query;
         }
 
         // Don't filter the query if our Taxonomy Term isn't -1 (i.e. Unassigned)
-        $term = sanitize_text_field( $_REQUEST[ $taxonomy->taxonomy_name ] );
+        $term = sanitize_text_field( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
         if ( $term != "-1" ) {
             return $query;
         }
 
         // Filter the query to include Attachments with no Term
         // Unset the Taxonomy query var, as we'll be using tax_query 
-        unset( $query->query_vars[ $taxonomy->taxonomy_name ] );
+        unset( $query->query_vars[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
 
         // Define the tax_query
         $tax_query = array(
-            'taxonomy'  => $taxonomy->taxonomy_name,
+            'taxonomy'  => $this->base->get_class( 'taxonomy' )->taxonomy_name,
             'operator'  => 'NOT EXISTS',
         );
 
@@ -422,14 +393,14 @@ class Media_Library_Organizer_Media {
 
         // Get Taxonomy
         if ( empty( $this->taxonomy ) ) {
-            $this->taxonomy = get_taxonomy( Media_Library_Organizer_Taxonomy::get_instance()->taxonomy_name );
+            $this->taxonomy = get_taxonomy( $this->base->get_class( 'taxonomy' )->taxonomy_name );
         }
 
         // Define the Taxonomy Field as a Checkbox list
         $form_fields[ $this->taxonomy->name ] = array(
             'label'     => $this->taxonomy->label,
             'input'     => 'html',
-            'html'      => $this->terms_checkbox( $post, $this->taxonomy ),
+            'html'      => $this->terms_checkbox_modal( $this->taxonomy->name, $post ),
         );
 
         // Return
@@ -440,28 +411,79 @@ class Media_Library_Organizer_Media {
 
     /**
      * Similar to post_categories_meta_box(), but returns the output
-     * instead of immediately outputting it.
+     * instead of immediately outputting it for Backbone Modal views.
      *
      * @since   1.0.0
      *
-     * @param   WP_Post         $post       Post
-     * @param   WP_Taxonomy     $taxonomy   Taxonomy
-     * @return  string                      Taxonomy HTML Checkboxes
+     * @param   string      $taxonomy   Taxonomy
+     * @param   WP_Post     $post       Post (false  = no Post)
+     * @return  string                  Taxonomy HTML Checkboxes
      */
-    private function terms_checkbox( $post, $taxonomy ) {
+    public function terms_checkbox_modal( $taxonomy, $post = false ) {
+
+        // Define Post ID
+        $post_id = ( ! $post ? 0 : $post->ID );
 
         // Build HTML Output, using our custom Taxonomy Walker for wp_terms_checklist()
         $html = '
-        <div id="taxonomy-' . $taxonomy->name . '" class="categorydiv">
-            <div id="' . $taxonomy->name . '-all" class="tabs-panel">
-                <ul id="' . $taxonomy->name . 'checklist" data-wp-lists="list:' . $taxonomy->name . '" class="categorychecklist form-no-clear"> ' . 
-                    wp_terms_checklist( $post->ID, array( 
-                        'taxonomy'      => $taxonomy->name, 
+        <div id="taxonomy-' . $taxonomy . '" class="categorydiv">
+            <div id="' . $taxonomy . '-all" class="tabs-panel">
+                <ul id="' . $taxonomy . 'checklist" data-wp-lists="list:' . $taxonomy . '" class="categorychecklist form-no-clear"> ' . 
+                    wp_terms_checklist( $post_id, array( 
+                        'taxonomy'      => $taxonomy, 
                         'walker'        => new Media_Library_Organizer_Taxonomy_Walker,
                         'echo'          => false,
                     ) ) 
                     . '
                 </ul>
+            </div>
+        </div>';
+
+        // Return output
+        return $html;
+
+    }
+
+    /**
+     * Similar to post_categories_meta_box(), but returns the output
+     * instead of immediately outputting it for non-Modal views.
+     *
+     * @since   1.0.0
+     *
+     * @param   string      $taxonomy           Taxonomy
+     * @param   string      $field_name         Field Name
+     * @param   array       $selected_term_ids  Selected Term IDs
+     * @return  string                          Taxonomy HTML Checkboxes
+     */
+    public function terms_checkbox( $taxonomy, $field_name, $selected_term_ids = array() ) {
+
+        // Get Taxonomy Terms
+        $terms = get_terms( array(
+            'taxonomy'  => $taxonomy,
+            'hide_empty'=> false,
+        ) );
+
+        // Build HTML Output, using our custom Taxonomy Walker for wp_terms_checklist()
+        $html = '
+        <div id="taxonomy-' . $taxonomy . '" class="categorydiv">
+            <div class="tax-selection">
+                <div class="tabs-panel" style="height: 70px;">
+                    <ul class="list:category categorychecklist form-no-clear" style="margin: 0; padding: 0;">';                                             
+                        
+                if ( count( $terms ) > 0 ) {
+                    foreach ( $terms as $term_key => $term ) {
+                        $html .= '<li>
+                            <label class="selectit">
+                                <input type="checkbox" name="' . $field_name . '[]" value="' . $term->term_id . '"' . ( in_array( $term->term_id, $selected_term_ids ) ? ' checked' : '' ) . ' />
+                                ' . $term->name . '   
+                            </label>
+                        </li>';
+                    }   
+                }
+          
+                $html .= '
+                    </ul>
+                </div>
             </div>
         </div>';
 
@@ -493,9 +515,6 @@ class Media_Library_Organizer_Media {
             return $post;
         }
 
-        // Get the programmatic Taxonomy Name
-        $taxonomy = Media_Library_Organizer_Taxonomy::get_instance()->taxonomy_name;
-
         // Build an array of Term IDs that have been selected
         $term_ids = array();
         foreach ( $_REQUEST as $key => $value ) {
@@ -503,7 +522,7 @@ class Media_Library_Organizer_Media {
             $key = sanitize_text_field( $key );
             
             // Skip if the key doesn't contain our taxonomy name
-            if ( strpos( $key, $taxonomy . '_' ) === false ) {
+            if ( strpos( $key, $this->base->get_class( 'taxonomy' )->taxonomy_name . '_' ) === false ) {
                 continue;
             }
 
@@ -516,14 +535,14 @@ class Media_Library_Organizer_Media {
 
         // If no Term IDs exist, delete all Terms associated with this Attachment
         if ( empty( $term_ids ) ) {
-            wp_delete_object_term_relationships( $post['ID'], $taxonomy );
+            wp_delete_object_term_relationships( $post['ID'], $this->base->get_class( 'taxonomy' )->taxonomy_name );
 
             // Return
             return $post;
         }
 
         // Term IDs were selected, so associate them with this Attachment
-        wp_set_object_terms( $post['ID'], $term_ids, $taxonomy, false );
+        wp_set_object_terms( $post['ID'], $term_ids, $this->base->get_class( 'taxonomy' )->taxonomy_name, false );
 
         // Return
         return $post;
@@ -533,17 +552,21 @@ class Media_Library_Organizer_Media {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since 1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'media';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

@@ -1,18 +1,18 @@
 /**
- * Synchronous AJAX Requests
- *
- * This jQuery plugin allows feature rich web applications to send a specified number of requests, sequentially and synchronously,
- * to a given endpoint, binding the progress to a jQuery UI Progressbar.
- *
- * This plugin acts as a wrapper for $.post, with some extra callback functions when each request succeeds or fails, plus a final 
- * callback function when the entire routine completes.
- *
- * The advantage of this approach is that the UI is not locked - so updates can be posted to the web page - and the server isn't flooded
- * with 100 requests at once.  Each request must complete before the next one can run.
- *
- * Your server-side script will be sent all data as a POST array, including POST['current_index'], telling your script what number fhits
- * request is.
- */
+* Synchronous AJAX Requests
+*
+* This jQuery plugin allows feature rich web applications to send a specified number of requests, sequentially and synchronously,
+* to a given endpoint, binding the progress to a jQuery UI Progressbar.
+*
+* This plugin acts as a wrapper for $.post, with some extra callback functions when each request succeeds or fails, plus a final 
+* callback function when the entire routine completes.
+*
+* The advantage of this approach is that the UI is not locked - so updates can be posted to the web page - and the server isn't flooded
+* with 100 requests at once.  Each request must complete before the next one can run.
+*
+* Your server-side script will be sent all data as a POST array, including POST['current_index'], telling your script what number fhits
+* request is.
+*/
 (function($){
 	/**
 	* Init Synchronous Request

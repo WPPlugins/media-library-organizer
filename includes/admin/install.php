@@ -9,79 +9,25 @@
 class Media_Library_Organizer_Install {
 
     /**
-     * Holds the class object.
+     * Holds the base class object.
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @var     object
      */
-    public static $instance;
+    public $base;
 
     /**
-     * Activation routine
+     * Constructor
+     * 
+     * @since   1.0.5
      *
-     * @since   1.0.0
-     *
-     * @param   bool    $network_wide   Network Wide activation
+     * @param   object $base    Base Plugin Class
      */
-    static public function activate( $network_wide ) {
+    public function __construct( $base ) {
 
-        // Check if we are on a multisite install, activating network wide, or a single install
-        if ( ! is_multisite() || ! $network_wide ) {
-            // Single Site activation
-            Media_Library_Organizer_Install::get_instance()->install();
-        } else {
-            // Multisite network wide activation
-            $sites = get_sites( array( 
-                'number' => 0, 
-            ) );
-            foreach ( $sites as $site ) {
-                switch_to_blog( $site->blog_id );
-                Media_Library_Organizer_Install::get_instance()->install();
-                restore_current_blog();
-            }
-        }
-
-    }
-
-    /**
-     * Activation routine when a new site is created on a Multisite installation
-     * and the Plugin is Network Activated.
-     *
-     * @since   1.0.0
-     */
-    public function activate_new_site( $blog_id ) {
-
-        switch_to_blog( $blog_id );
-        Media_Library_Organizer_Install::get_instance()->install();
-        restore_current_blog();
-
-    }
-
-    /**
-     * Deactivation routine
-     *
-     * @since   1.0.0
-     *
-     * @param   bool    $network_wide   Network Wide activation
-     */
-    static public function deactivate( $network_wide ) {
-
-        // Check if we are on a multisite install, activating network wide, or a single install
-        if ( ! is_multisite() || ! $network_wide ) {
-            // Single Site deactivation
-            Media_Library_Organizer_Install::get_instance()->uninstall();
-        } else {
-            // Multisite network wide deactivation
-            $sites = get_sites( array( 
-                'number' => 0, 
-            ) );
-            foreach ( $sites as $site ) {
-                switch_to_blog( $site->blog_id );
-                Media_Library_Organizer_Install::get_instance()->uninstall();
-                restore_current_blog();
-            }
-        }
+        // Store base class
+        $this->base = $base;
 
     }
 
@@ -92,14 +38,8 @@ class Media_Library_Organizer_Install {
      */
     public function install() {
 
-        // Get main plugin instance
-        $instance = Media_Library_Organizer::get_instance();
-
         // Update the version number
-        update_option( $instance->plugin->name . '-version', $instance->plugin->version ); 
-
-        // Flush rewrite rules at the end of this request
-        add_action( 'shutdown', array( $this, 'shutdown' ) );
+        update_option( $this->base->plugin->name . '-version', $this->base->plugin->version ); 
 
     }
 
@@ -112,22 +52,16 @@ class Media_Library_Organizer_Install {
 
         global $wpdb;
 
-        // Get main plugin instance
-        $instance = Media_Library_Organizer::get_instance();
-
         // Get current installed version number
-        $installed_version = get_option( $instance->plugin->name . '-version' ); // false | 1.1.7
+        $installed_version = get_option( $this->base->plugin->name . '-version' ); // false | 1.1.7
 
         // If the version number matches the plugin version, bail
-        if ( $installed_version == $instance->plugin->version ) {
+        if ( $installed_version == $this->base->plugin->version ) {
             return;
         }
 
         // Update the version number
-        update_option( $instance->plugin->name . '-version', $instance->plugin->version );  
-
-        // Flush rewrite rules at the end of this request
-        add_action( 'shutdown', array( $this, 'shutdown' ) );
+        update_option( $this->base->plugin->name . '-version', $this->base->plugin->version );  
 
     }
 
@@ -138,37 +72,26 @@ class Media_Library_Organizer_Install {
      */
     public function uninstall() {
 
-        // Flush rewrite rules at the end of this request
-        add_action( 'shutdown', array( $this, 'shutdown' ) );
-
-    }
-
-    /**
-     * Runs steps at the end of the activation, upgrade or deactivation of this Plugin.
-     *
-     * @since   1.0.0
-     */
-    public function shutdown() {
-
-        // Flush permalinks
-        flush_rewrite_rules();
-
     }
 
     /**
      * Returns the singleton instance of the class.
      *
-     * @since   1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return  object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'install';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

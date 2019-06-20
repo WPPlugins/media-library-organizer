@@ -9,15 +9,6 @@
 class Media_Library_Organizer_Admin {
 
     /**
-     * Holds the class object.
-     *
-     * @since   1.0.0
-     *
-     * @var     object
-     */
-    public static $instance;
-
-    /**
      * Holds the base class object.
      *
      * @since   1.0.0
@@ -27,28 +18,16 @@ class Media_Library_Organizer_Admin {
     public $base;
 
     /**
-     * Success, Warning and Error Notices
-     *
+     * Constructor
+     * 
      * @since   1.0.0
      *
-     * @var     array
+     * @param   object $base    Base Plugin Class
      */
-    public $notices = array(
-        'success'   => array(),
-        'warning'   => array(),
-        'error'     => array(),
-    );
+    public function __construct( $base ) {
 
-    /**
-     * Constructor
-     *
-     * @since 1.0.0
-     */
-    public function __construct() {
-
-        // Export and Support Redirect
-        add_action( 'plugins_loaded', array( $this, 'maybe_export' ) );
-        add_action( 'plugins_loaded', array( $this, 'maybe_redirect_to_support' ) );
+        // Store base class
+        $this->base = $base;
 
         // Actions
         add_action( 'admin_enqueue_scripts', array( $this, 'scripts_css' ) );
@@ -58,63 +37,6 @@ class Media_Library_Organizer_Admin {
 
         // Screens
         add_filter( 'media_library_organizer_admin_get_current_screen_import-export', array( $this, 'get_current_screen_import_export' ), 10, 2 );
-
-    }
-
-    /**
-     * If the Export button was clicked, generate a JSON file and prompt its download now
-     *
-     * @since   1.0.0
-     */
-    public function maybe_export() {
-
-        // Get current screen
-        $screen = $this->get_current_screen();
-        if ( ! $screen || is_wp_error( $screen ) ) {
-            return;
-        }
-
-        // Check we're on the Import / Export screen
-        if ( $screen['name'] != 'import-export' ) {
-            return;
-        }
-
-        // Check we requested the export action
-        if ( ! isset( $_GET['export'] ) ) {
-            return;
-        }
-        if ( $_GET['export'] != 1 ) {
-            return;
-        }
-
-        // Get export data
-        $exporter = Media_Library_Organizer_Export::get_instance();
-        $settings = $exporter->export();
-        $exporter->force_file_download( $settings ); // This ends the PHP operation
-
-    }
-
-    /**
-     * If the Support menu item was clicked, redirect
-     *
-     * @since   1.0.0
-     */
-    public function maybe_redirect_to_support() {
-
-        // Get current screen
-        $screen = $this->get_current_screen();
-        if ( ! $screen || is_wp_error( $screen ) ) {
-            return;
-        }
-
-        // Check we're on the Support screen
-        if ( $screen['name'] != 'support' ) {
-            return;
-        }
-
-        // Redirect
-        wp_redirect( Media_Library_Organizer::get_instance()->plugin->support_url );
-        die();
 
     }
 
@@ -134,10 +56,10 @@ class Media_Library_Organizer_Admin {
         // Get current screen, registered plugin screens and the media view (list or grid)
         $screen = get_current_screen();
         $screens = $this->get_screens();
-        $mode = Media_Library_Organizer_Common::get_instance()->get_media_view();
+        $mode = $this->base->get_class( 'common' )->get_media_view();
 
         // If we're on the Media screen, enqueue
-        if ( $screen->id == 'upload' ) {
+        if ( $screen->id == 'upload' || $screen->id == 'media' ) {
             $this->enqueue_scripts_css( 'media', $screen, $screens, $mode );
             return;
         }
@@ -172,9 +94,6 @@ class Media_Library_Organizer_Admin {
     public function enqueue_scripts_css( $plugin_screen_name, $screen, $screens = '', $mode ) {
 
         global $post;
-
-        // Get base instance
-        $this->base = Media_Library_Organizer::get_instance();
 
         // Enqueue JS
         // These scripts are registered in _modules/licensing/lum.php
@@ -214,9 +133,6 @@ class Media_Library_Organizer_Admin {
         // Get the registered screens
         $screens = $this->get_screens();
 
-        // Get base instance
-        $this->base = Media_Library_Organizer::get_instance();
-
         // Create the top level screen
         add_menu_page( $this->base->plugin->displayName, $this->base->plugin->displayName, 'manage_options', $this->base->plugin->name, array( $this, 'admin_screen' ), 'dashicons-admin-media' );
        
@@ -242,9 +158,6 @@ class Media_Library_Organizer_Admin {
      * @return  array Sections
      */
     private function get_screens() {
-
-        // Get base instance
-        $this->base = Media_Library_Organizer::get_instance();
 
         // Define the settings screen
         $screens = array(
@@ -290,11 +203,11 @@ class Media_Library_Organizer_Admin {
     /**
      * Gets the current admin screen the user is on
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @return array    Screen name and label
+     * @return  array    Screen name and label
      */
-    private function get_current_screen() {
+    public function get_current_screen() {
 
         // Bail if no page given
         if ( ! isset( $_GET['page'] ) ) {
@@ -340,7 +253,7 @@ class Media_Library_Organizer_Admin {
     public function get_current_screen_import_export( $screen, $screen_name ) {
 
         $screen['data'] = array(
-            'import_sources' => Media_Library_Organizer_Import::get_instance()->get_import_sources(),
+            'import_sources' => $this->base->get_class( 'import' )->get_import_sources(),
         );
 
         return $screen;
@@ -455,7 +368,7 @@ class Media_Library_Organizer_Admin {
 
                 // Depending on whether any third party SEO plugin data is present in this install,
                 // add additional tabs.
-                $import_sources = Media_Library_Organizer_Import::get_instance()->get_import_sources();
+                $import_sources = $this->base->get_class( 'import' )->get_import_sources();
                 if ( count( $import_sources ) > 0 ) {
                     foreach ( $import_sources as $import_source ) {
                         $tabs[ 'import-' . $import_source['name'] ] = array(
@@ -553,7 +466,7 @@ class Media_Library_Organizer_Admin {
 
         // Invalid nonce
         if ( ! wp_verify_nonce( $_REQUEST[ $this->base->plugin->name . '_nonce' ], 'media-library-organizer_' . $screen ) ) {
-            $this->notices['error'][] = __( 'Invalid nonce specified. Settings NOT saved.', 'media-library-organizer' );
+            $this->base->get_class( 'notices' )->add_error_notice( __( 'Invalid nonce specified. Settings NOT saved.', 'media-library-organizer' ) );
             return false;
         }
 
@@ -565,29 +478,29 @@ class Media_Library_Organizer_Admin {
              */
             case 'settings':
                 // General
-                $result = Media_Library_Organizer_Settings::get_instance()->update_settings( 'general', $_POST['general'] );
+                $result = $this->base->get_class( 'settings' )->update_settings( 'general', $_POST['general'] );
                 if ( is_wp_error( $result ) ) {
-                    $this->notices['error'][] = $result->get_error_message();
+                    $this->base->get_class( 'notices' )->add_error_notice( $result->get_error_message() );
                     return;
                 }
 
                 // User Options
-                $result = Media_Library_Organizer_Settings::get_instance()->update_settings( 'user-options', $_POST['user-options'] );
+                $result = $this->base->get_class( 'settings' )->update_settings( 'user-options', $_POST['user-options'] );
                 if ( is_wp_error( $result ) ) {
-                    $this->notices['error'][] = $result->get_error_message();
+                    $this->base->get_class( 'notices' )->add_error_notice( $result->get_error_message() );
                     return;
                 }
                 
                 // Addons
                 $result = apply_filters( 'media_library_organizer_admin_save_settings', true, $_POST );
                 if ( is_wp_error( $result ) ) {
-                    $this->notices['error'][] = $result->get_error_message();
+                    $this->base->get_class( 'notices' )->add_error_notice( $result->get_error_message() );
                     return;
                 }
 
                 // If here, OK
-                $this->notices['success'][] = __( 'Settings saved.', 'wp-affiliate-linker' );
-
+                $this->base->get_class( 'notices' )->add_success_notice( __( 'Settings saved.', 'media-library-organizer' ) );
+                
                 // Exit
                 return;
                 break;
@@ -597,7 +510,7 @@ class Media_Library_Organizer_Admin {
              */
             case 'import-export':
                 // Determine which plugin we're importing settings from
-                $import_sources = Media_Library_Organizer_Import::get_instance()->get_import_sources();
+                $import_sources = $this->base->get_class( 'import' )->get_import_sources();
                 if ( is_array( $import_sources ) && count( $import_sources ) > 0 ) {
                     foreach ( $import_sources as $import_source => $label ) {
                         // If a POST variable is set, import from this Plugin
@@ -634,10 +547,6 @@ class Media_Library_Organizer_Admin {
 
                 // Import data
                 $result = apply_filters( 'media_library_organizer_import', false, $data );
-                if ( is_wp_error( $result ) ) {
-                    $this->notices['error'][] = $result->get_error_message();
-                    return;
-                }
                 break;
 
             /**
@@ -646,33 +555,17 @@ class Media_Library_Organizer_Admin {
             default:
                 // Allow devs / addons to run their tasks now
                 $result = apply_filters( 'media_library_organizer_admin_save_settings_' . $screen, '', $_POST );
-                
-                // If nothing was returned, bail
-                if ( empty( $result ) ) {
-                    return;
-                }
-
-                // If an error was returned, add it as the error message for output
-                if ( is_wp_error( $result ) ) {
-                    $this->notices['error'][] = $result->get_error_message();
-                    return;
-                }
-
-                // If here, a success message was returned. Add it as the success message for output
-                $this->notices['success'][] = $result;
-                return;
-
                 break;
         }
 
         // Check the result
         if ( isset( $result ) && is_wp_error( $result ) ) {
-            $this->notices['error'][] = $result->get_error_message();
+            $this->base->get_class( 'notices' )->add_error_notice( $result->get_error_message() );
             return;
         }
 
         // OK
-        $this->notices['success'][] = __( 'Settings saved.', 'media-library-organizer' );
+        $this->base->get_class( 'notices' )->add_success_notice( __( 'Settings saved.', 'media-library-organizer' ) );
         return true;
 
     }
@@ -688,24 +581,28 @@ class Media_Library_Organizer_Admin {
      */
     public function get_setting( $screen = '', $key = '' ) {
 
-        return Media_Library_Organizer_Settings::get_instance()->get_setting( $screen, $key );
+        return $this->base->get_class( 'settings' )->get_setting( $screen, $key );
 
     }
 
     /**
      * Returns the singleton instance of the class.
      *
-     * @since 1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'admin';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

@@ -1,6 +1,7 @@
 <?php
 /**
- * Common class
+ * Common class. Holds option choices for settings
+ * and forms.
  * 
  * @package   Media_Library_Organizer
  * @author    WP Media Library
@@ -9,13 +10,27 @@
 class Media_Library_Organizer_Common {
 
     /**
-     * Holds the class object.
+     * Holds the base class object.
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @var     object
      */
-    public static $instance;
+    public $base;
+
+    /**
+     * Constructor
+     * 
+     * @since   1.0.5
+     *
+     * @param   object $base    Base Plugin Class
+     */
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
+
+    }
 
     /**
      * Helper method to return the author options for WP_Query calls
@@ -114,6 +129,119 @@ class Media_Library_Organizer_Common {
     }
 
     /**
+     * Helper method to return the Attachment Display Settings: Alignment options
+     *
+     * @since   1.0.5
+     *
+     * @return  array   Alignment Options
+     */
+    public function get_attachment_display_settings_alignment() {
+
+        $options = array(
+            'none'      => __( 'None', 'media-library-organizer' ),
+            'left'      => __( 'Left', 'media-library-organizer' ),
+            'center'    => __( 'Center', 'media-library-organizer' ),
+            'right'     => __( 'Right', 'media-library-organizer' ),     
+        );
+
+        $options = apply_filters( 'media_library_organizer_common_get_attachment_display_settings_alignment', $options );
+
+        return $options;
+
+    }
+
+    /**
+     * Helper method to return the Attachment Display Settings: Link To options
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $file_type  File Type
+     * @return  array               Alignment Options
+     */
+    public function get_attachment_display_settings_link_to( $file_type ) {
+
+        switch ( $file_type ) {
+
+            /**
+             * Image
+             */
+            case 'image':
+                $options = array(
+                    'none'      => __( 'None', 'media-library-organizer' ),
+                    'file'      => __( 'Media File', 'media-library-organizer' ),
+                    'post'      => __( 'Attachment Page', 'media-library-organizer' ),
+                    'custom'    => __( 'Custom URL', 'media-library-organizer' ),
+                );
+                break;
+
+            /**
+             * Audio
+             */
+            case 'video':
+            case 'audio':
+                $options = array(
+                    'file'      => __( 'Link to Media File', 'media-library-organizer' ),
+                    'embed'     => __( 'Embed Media Player', 'media-library-organizer' ),
+                    'post'      => __( 'Link to Attachment Page', 'media-library-organizer' ),
+                );
+                break;
+
+            /**
+             * Document
+             */
+            case 'document':
+                $options = array(
+                    'none'      => __( 'None', 'media-library-organizer' ),
+                    'file'      => __( 'Media File', 'media-library-organizer' ),
+                    'post'      => __( 'Attachment Page', 'media-library-organizer' ),
+                );
+                break;
+
+            /**
+             * Other File Types
+             */
+            default:
+                $options = array(
+                    'none'      => __( 'None', 'media-library-organizer' ),
+                    'file'      => __( 'Media File', 'media-library-organizer' ),
+                    'post'      => __( 'Attachment Page', 'media-library-organizer' ),
+                );
+                break;
+
+        }
+
+        $options = apply_filters( 'media_library_organizer_common_get_attachment_display_settings_link_to', $options, $file_type );
+
+        return $options;
+
+    }
+
+    /**
+     * Helper method to return the Attachment Display Settings: Size options
+     *
+     * @since   1.0.5
+     *
+     * @return  array   Alignment Options
+     */
+    public function get_attachment_display_settings_size() {
+
+        $options = apply_filters(
+            'image_size_names_choose',
+            array(
+                'thumbnail' => __( 'Thumbnail' ),
+                'medium'    => __( 'Medium' ),
+                'large'     => __( 'Large' ),
+                'full'      => __( 'Full Size' ),
+            )
+        );
+
+        $options = apply_filters( 'media_library_organizer_common_get_attachment_display_settings_size', $options );
+
+        return $options;
+
+    }
+
+    /**
      * Returns a flat array ordered by parent > child > child.
      * When iterated through and output, would produce structure
      * the same as wp_dropdown_cats().
@@ -207,17 +335,21 @@ class Media_Library_Organizer_Common {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since   1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return  object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'common';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

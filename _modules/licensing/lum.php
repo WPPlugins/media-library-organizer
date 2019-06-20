@@ -115,6 +115,9 @@ class Licensing_Update_Manager {
             // Reviews
             add_action( 'wp_ajax_' . str_replace( '-', '_', $this->plugin->name ) . '_dismiss_review', array( $this, 'dismiss_review' ) );
             add_action( 'admin_notices', array( $this, 'display_review_request' ) );
+
+            // Support
+            add_action( 'plugins_loaded', array( $this, 'maybe_redirect' ) );
         }
         
     }
@@ -971,6 +974,32 @@ class Licensing_Update_Manager {
     public function clear_transients() {
 
         delete_transient( $this->plugin->name . '_addons' );
+
+    }
+
+    /**
+     * If the Support or Upgrade menu item was clicked, redirect
+     *
+     * @since   3.0.0
+     */
+    public function maybe_redirect() {
+
+        // Check we requested the support page
+        if ( ! isset( $_GET['page'] ) ) {
+            return;
+        }
+        
+        // Redirect to Support
+        if ( $_GET['page'] == $this->plugin->name . '-support' ) {
+            wp_redirect( $this->plugin->support_url );
+            die();
+        }
+
+        // Redirect to Upgrade
+        if ( $_GET['page'] == $this->plugin->name . '-upgrade' ) {
+            wp_redirect( $this->get_upgrade_url( 'menu' ) );
+            die();
+        }
 
     }
 

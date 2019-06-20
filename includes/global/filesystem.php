@@ -10,13 +10,27 @@
 class Media_Library_Organizer_Filesystem {
 
     /**
-     * Holds the class object.
+     * Holds the base class object.
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @var     object
      */
-    public static $instance;
+    public $base;
+
+    /**
+     * Constructor
+     * 
+     * @since   1.0.5
+     *
+     * @param   object $base    Base Plugin Class
+     */
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
+
+    }
 
     /**
      * Adds the given full path and file as an Attachment Post to the Media Library
@@ -169,17 +183,21 @@ class Media_Library_Organizer_Filesystem {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since   1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return  object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'filesystem';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

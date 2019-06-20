@@ -36,6 +36,11 @@ jQuery( document ).ready( function( $ ) {
                 return true; // Skip this entry
             }
 
+            // Skip if the value is empty
+            if ( $( this ).val().length == 0 ) {
+                return true;
+            }
+
             shortcode += ' ' + $( this ).data( 'shortcode' ) + '="' + $( this ).val() + '"';
         } );
 

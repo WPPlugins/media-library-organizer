@@ -7,25 +7,7 @@
         </span>
     </h1>
 
-    <?php
-    // Notices
-    foreach ( $this->notices as $type => $notices_type ) {
-        if ( count( $notices_type ) == 0 ) {
-            continue;
-        }
-        ?>
-        <div class="<?php echo ( ( $type == 'success' ) ? 'updated' : $type ); ?> notice">
-            <?php
-            foreach ( $notices_type as $notice ) {
-                ?>
-                <p><?php echo $notice; ?></p>
-                <?php
-            }
-            ?>
-        </div>
-        <?php
-    }
-    ?>
+    <?php echo $this->base->get_class( 'notices' )->output_notices(); ?>
 
 	<div class="wrap-inner">
 		<?php
@@ -53,7 +35,7 @@
 		?>
 
 		<div id="poststuff">
-	    	<div id="post-body" class="metabox-holder columns-<?php echo $screen['columns']; ?>">
+	    	<div id="post-body" class="metabox-holder columns-1">
 	    		<!-- Content -->
 	    		<div id="post-body-content">
 		            <div id="normal-sortables" class="meta-box-sortables ui-sortable publishing-defaults">  
@@ -70,49 +52,6 @@
 					<!-- /normal-sortables -->
 	    		</div>
 	    		<!-- /post-body-content -->
-
-	    		<!-- Sidebar -->
-	    		<?php
-	        	if ( $screen['name'] == 'settings' ) {
-	        		?>
-	        		<div id="postbox-container-1" class="postbox-container">
-		        		<div class="postbox">
-					        <h3 class="hndle"><?php _e( 'Notifications', 'media-library-organizer' ); ?></h3>
-
-					        <div class="option">
-					            <p class="description">
-					            	<?php _e( 'Subscribe to our newsletter and receive updates on Media Library Organizer', 'media-library-organizer' ); ?>
-					            </p>
-					        </div>
-
-					        <form action="https://n7studios.createsend.com/t/r/s/ujlrvu/" method="post" id="subForm" target="_blank">
-					        	<div class="option">
-					        		<div class="left">
-					        			<strong><?php _e( 'Your Name', 'media-library-organizer' ); ?></strong>
-					        		</div>
-					        		<div class="right">
-					        			<input id="fieldName" name="cm-name" type="text" class="widefat" />
-					        		</div>
-					        	</div>
-
-					        	<div class="option">
-					        		<div class="left">
-					        			<strong><?php _e( 'Your Email', 'media-library-organizer' ); ?></strong>
-					        		</div>
-					        		<div class="right">
-					        			<input id="fieldEmail" name="cm-ujlrvu-ujlrvu" type="email" class="widefat" required />
-					        		</div>
-					        	</div>
-
-					        	<div class="option">
-					        		<input type="submit" value="<?php _e( 'Subscribe', 'media-library-organizer' ); ?>" class="button button-primary" />
-					        	</div>
-					        </form>
-					    </div>
-				    </div>
-					<?php
-	        	}
-	        	?>
 	    	</div>
 		</div> 
 		<!-- /poststuff -->

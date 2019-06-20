@@ -12,13 +12,13 @@
 class Media_Library_Organizer_Notices {
 
     /**
-     * Holds the class object.
+     * Holds the base class object.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      *
-     * @var object
+     * @var     object
      */
-    public static $instance;
+    public $base;
 
     /**
      * Holds success and error notices to be displayed
@@ -35,7 +35,7 @@ class Media_Library_Organizer_Notices {
     /**
      * Whether to store notices for displaying on the next page load.
      *
-     * Set using enable_persistence() and disable_persistence(),
+     * Set using enable_store() and disable_store(),
      * useful for the Media Library's Grid view
      *
      * @since   1.0.0
@@ -55,10 +55,15 @@ class Media_Library_Organizer_Notices {
 
     /**
      * Constructor
-     *
+     * 
      * @since   1.0.0
+     *
+     * @param   object $base    Base Plugin Class
      */
-    public function __construct() {
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
 
         add_action( 'admin_notices', array( $this, 'output_notices' ) );
 
@@ -67,7 +72,7 @@ class Media_Library_Organizer_Notices {
     /**
      * Enable persistence on notices
      *
-     * @since   1.0.0
+     * @since   1.0.5
      */
     public function enable_store() {
 
@@ -78,7 +83,7 @@ class Media_Library_Organizer_Notices {
     /**
      * Disable persistence on notices
      *
-     * @since   1.0.0
+     * @since   1.0.5
      */
     public function disable_store() {
 
@@ -87,9 +92,22 @@ class Media_Library_Organizer_Notices {
     }
 
     /**
+     * Defines the key prefix to use for setting and getting notices
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $key_prefix     Key Prefix
+     */
+    public function set_key_prefix( $key_prefix ) {
+
+        $this->key_prefix = $key_prefix;
+
+    }
+
+    /**
      * Returns all Success Notices that need to be displayed.
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @return  array   Notices
      */ 
@@ -103,7 +121,14 @@ class Media_Library_Organizer_Notices {
         // Get success notices
         $success_notices = ( isset( $this->notices['success'] ) ? $this->notices['success'] : array() );
 
-        // Allow devs / addons to filter notice
+        /**
+         * Filters the success notices to return.
+         *
+         * @since   1.0.5
+         *
+         * @param   array   $success_notices    Success Notices
+         * @param   object  $this->notices      Success and Error Notices
+         */
         $success_notices = apply_filters( 'media_library_organizer_notices_get_success_notices', $success_notices, $this->notices );
 
         // Return
@@ -114,7 +139,7 @@ class Media_Library_Organizer_Notices {
     /**
      * Add a single Success Notice
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @param   string  $message    Message
      * @return  bool                Success
@@ -128,22 +153,32 @@ class Media_Library_Organizer_Notices {
 
         // Add success notice
         if ( isset( $this->notices['success'] ) ) {
+            // Bail if the notice already exists
+            if ( in_array( $value, $this->notices['success'] ) ) {
+                return true;
+            }
+
             $this->notices['success'][] = $value;
         } else {
             $this->notices['success'] = array( $value );
         }
+
+        // Remove any duplicates
+        $this->notices['success'] = array_values( array_unique( $this->notices['success'] ) );
 
         // Store notices, if required
         if ( $this->store ) {
             $this->save_notices( $this->notices );
         }
 
+        return true;
+
     }
 
     /**
      * Returns all Error Notices that need to be displayed.
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @return  array   Notices
      */ 
@@ -157,7 +192,14 @@ class Media_Library_Organizer_Notices {
         // Get error notices
         $error_notices = ( isset( $this->notices['error'] ) ? $this->notices['error'] : array() );
 
-        // Allow devs / addons to filter notice
+        /**
+         * Filters the error notices to return.
+         *
+         * @since   1.0.5
+         *
+         * @param   array   $error_notices  Error Notices
+         * @param   object  $this->notices  Success and Error Notices
+         */
         $error_notices = apply_filters( 'media_library_organizer_notices_get_error_notices', $error_notices, $this->notices );
 
         // Return
@@ -168,7 +210,7 @@ class Media_Library_Organizer_Notices {
     /**
      * Add a single Error Notice
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @param   string  $message    Message
      * @return  bool                Success
@@ -187,6 +229,9 @@ class Media_Library_Organizer_Notices {
             $this->notices['error'] = array( $value );
         }
 
+        // Remove any duplicates
+        $this->notices['error'] = array_values( array_unique( $this->notices['error'] ) );
+
         // Store notices, if required
         if ( $this->store ) {
             $this->save_notices( $this->notices );
@@ -197,16 +242,22 @@ class Media_Library_Organizer_Notices {
     /**
      * Returns all Success and Error notices
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @return  array   Notices
      */
     private function get_notices() {
 
         // Get notices
-        $notices = get_option( $this->key_prefix );
+        $notices = get_transient( $this->key_prefix );
 
-        // Allow devs / addons to filter notices
+        /**
+         * Filters the success and error notices to return.
+         *
+         * @since   1.0.5
+         *
+         * @param   array   $notices    Success and Error Notices
+         */
         $notices = apply_filters( 'media_library_organizer_notices_get_notices', $notices );
 
         // If not an array, setup
@@ -233,18 +284,24 @@ class Media_Library_Organizer_Notices {
     /**
      * Saves the given notices array.
      *
-     * @since   1.0.0
+     * @since    1.0.5
      *
      * @param    array   $notices   Notices
      * @return   bool               Success
      */
     private function save_notices( $notices ) {
 
-        // Allow devs / addons to filter notices
-        $notices = apply_filters( 'media_library_organizer_notices_save_notices', $notices );
+        /**
+         * Filters the success and error notices to save.
+         *
+         * @since   1.0.5
+         *
+         * @param   array   $notices    Success and Error Notices
+         */
+        $notices = apply_filters( 'media_library_organizer_notices_save', $notices );
 
         // Update settings
-        update_option( $this->key_prefix, $notices );
+        set_transient( $this->key_prefix, $notices, 60 );
         
         return true;
 
@@ -253,14 +310,14 @@ class Media_Library_Organizer_Notices {
     /**
      * Deletes all notices
      *
-     * @since   1.0.0
+     * @since   1.0.5
      */
     public function delete_notices() {
 
         // Delete notices
-        delete_option( $this->key_prefix );
+        delete_transient( $this->key_prefix );
 
-         // Allow devs / addons to run any other actions now
+        // Allow devs / addons to run any other actions now
         do_action( 'media_library_organizer_notices_delete_notices' );
 
         return true;
@@ -270,7 +327,7 @@ class Media_Library_Organizer_Notices {
     /**
      * Output any success and error notices
      *
-     * @since   1.0.0
+     * @since   1.0.5
      */
     public function output_notices() {
 
@@ -313,17 +370,21 @@ class Media_Library_Organizer_Notices {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since   1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return  object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'notices';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

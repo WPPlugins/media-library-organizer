@@ -1,6 +1,8 @@
 <?php
 /**
- * Taxonomy class
+ * Taxonomy class. Registers the Media Categories taxonomy,
+ * and provides helper functions for creating or updating
+ * Terms.
  * 
  * @package   Media_Library_Organizer
  * @author    WP Media Library
@@ -9,13 +11,13 @@
 class Media_Library_Organizer_Taxonomy {
 
     /**
-     * Holds the class object.
+     * Holds the base class object.
      *
-     * @since   1.0.0
+     * @since   1.0.5
      *
      * @var     object
      */
-    public static $instance;
+    public $base;
 
     /**
      * Holds the Post Type name.
@@ -28,10 +30,15 @@ class Media_Library_Organizer_Taxonomy {
 
     /**
      * Constructor
+     * 
+     * @since   1.0.5
      *
-     * @since   1.0.0
+     * @param   object $base    Base Plugin Class
      */
-    public function __construct() {
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
 
         // Actions
         add_action( 'init', array( $this, 'register_taxonomy' ), 20 );
@@ -79,19 +86,72 @@ class Media_Library_Organizer_Taxonomy {
     }
 
     /**
+     * Returns the Taxonomy object
+     *
+     * @since   1.0.5
+     *
+     * @return  WP_Taxonomy     Taxonomy
+     */
+    public function get_taxonomy() {
+
+        return get_taxonomy( $this->taxonomy_name );
+
+    }
+
+    /**
+     * Creates or Updates a Term for this Taxonomy
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $name           Name
+     * @param   string  $description    Description
+     * @param   int     $parent         Parent Term
+     * @return  mixed                   WP_Error | Term ID
+     */
+    public function create_or_update_term( $term, $parent = 0 ) {
+
+        // Check to see if the Term already exists
+        $existing_term_id = term_exists( $term, $this->taxonomy_name, $parent );
+
+        if ( $existing_term_id ) {
+            $result = wp_update_term( $existing_term_id['term_id'], $this->taxonomy_name, array(
+                'name'          => $term,
+                'parent'        => (int) $parent,
+            ) );
+        } else {
+            $result = wp_insert_term( $term, $this->taxonomy_name, array(
+                'parent'        => (int) $parent,
+            ) );
+        }
+
+        // Bail if an error occured
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        // Return Term ID
+        return $result['term_id'];
+
+    }
+
+    /**
      * Returns the singleton instance of the class.
      *
-     * @since   1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return  object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'taxonomy';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

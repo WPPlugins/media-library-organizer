@@ -1,12 +1,12 @@
 <div class="postbox wpzinc-vertical-tabbed-ui">
     <!-- Second level tabs -->
-    <ul class="wpzinc-nav-tabs" data-panel="wpzinc-nav-tabs-panel" data-active="wpzinc-nav-tab-active">
+    <ul class="wpzinc-nav-tabs wpzinc-js-tabs" data-panels-container="#settings-container" data-panel=".panel" data-active="wpzinc-nav-tab-vertical-active">
         <?php
         // Iterate through this screen's tabs
         foreach ( (array) $tabs as $tab_item ) {
             ?>
             <li class="wpzinc-nav-tab <?php echo ( isset( $tab_item['menu_icon'] ) ? $tab_item['menu_icon'] : 'default' ); ?>">
-                <a href="#<?php echo $tab_item['name']; ?>"<?php echo ( $tab_item['name'] == $tab['name'] ? ' class="wpzinc-nav-tab-active"' : '' ) . ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
+                <a href="#<?php echo $tab_item['name']; ?>"<?php echo ( $tab_item['name'] == $tab['name'] ? ' class="wpzinc-nav-tab-vertical-active"' : '' ) . ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
                     <?php
                     echo $tab_item['label'];
                     ?>
@@ -18,9 +18,9 @@
     </ul>
 
     <!-- Content -->
-    <div class="wpzinc-nav-tabs-content no-padding">
+    <div id="settings-container" class="wpzinc-nav-tabs-content no-padding">
         <!-- Import -->
-        <div id="import-panel" class="wpzinc-nav-tabs-panel">
+        <div id="import" class="panel">
             <div class="postbox">
                 <header>
                     <h3><?php _e( 'Import', 'media-library-organizer' ); ?></h3>
@@ -47,7 +47,7 @@
         if ( count( $screen['data']['import_sources'] ) > 0 ) {
             foreach ( $screen['data']['import_sources'] as $import_source ) {
                 ?>
-                <div id="import-<?php echo $import_source['name']; ?>-panel" class="wpzinc-nav-tabs-panel">
+                <div id="import-<?php echo $import_source['name']; ?>" class="panel">
                     <div class="postbox">
                         <header>
                             <h3><?php echo sprintf( __( 'Import from %s', 'media-library-organizer' ), $import_source['label'] ); ?></h3>
@@ -72,7 +72,7 @@
         ?>
 
         <!-- Export -->
-        <div id="export-panel" class="wpzinc-nav-tabs-panel">
+        <div id="export" class="panel">
             <div class="postbox">
                 <header>
                     <h3><?php _e( 'Export', 'media-library-organizer' ); ?></h3>

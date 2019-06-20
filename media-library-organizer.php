@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.0.4
+* Version: 1.0.5
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -45,6 +45,15 @@ class Media_Library_Organizer {
     public $licensing = '';
 
     /**
+     * Classes
+     *
+     * @since   1.0.5
+     *
+     * @var     array
+     */
+    public $classes = '';
+
+    /**
     * Constructor. Acts as a bootstrap to load the rest of the plugin
     *
     * @since    1.0.0
@@ -52,12 +61,12 @@ class Media_Library_Organizer {
     public function __construct() {
 
         // Plugin Details
-        $this->plugin = new stdClass;
+        $this->plugin               = new stdClass;
         $this->plugin->name         = 'media-library-organizer';
         $this->plugin->displayName  = 'Media Library Organizer';
         $this->plugin->folder       = plugin_dir_path( __FILE__ );
         $this->plugin->url          = plugin_dir_url( __FILE__ );
-        $this->plugin->version      = '1.0.4';
+        $this->plugin->version      = '1.0.5';
         $this->plugin->home_url     = 'https://wpmedialibrary.com';
         $this->plugin->support_url  = 'https://wpmedialibrary.com/documentation';
         $this->plugin->purchase_url = 'https://wpmedialibrary.com/pricing';
@@ -69,17 +78,131 @@ class Media_Library_Organizer {
         }
         $this->licensing = new Licensing_Update_Manager( $this->plugin, 'https://wpmedialibrary.com', $this->plugin->name );
 
-        // Initialize non-static classes that contain WordPress Actions or Filters
+        // Defer loading of Plugin Classes
+        add_action( 'init', array( $this, 'initialize' ), 1 );
+        add_action( 'init', array( $this, 'upgrade' ), 2 );
+        add_action( 'init', array( $this, 'maybe_export' ), 3 );
+
+    }
+
+    /**
+     * Initializes required and licensed classes
+     *
+     * @since   1.0.5
+     */
+    public function initialize() {
+
+        $this->classes = new stdClass;
+
         // Admin
         if ( is_admin() ) {
-            $media_library_organizer_admin          = Media_Library_Organizer_Admin::get_instance();
-            $media_library_organizer_export         = Media_Library_Organizer_Export::get_instance();
-            $media_library_organizer_media          = Media_Library_Organizer_Media::get_instance();
-            $media_library_organizer_notices        = Media_Library_Organizer_Notices::get_instance();
+            $this->classes->admin           = new Media_Library_Organizer_Admin( self::$instance );
+            $this->classes->export          = new Media_Library_Organizer_Export( self::$instance );
+            $this->classes->import          = new Media_Library_Organizer_Import( self::$instance );
+            $this->classes->install         = new Media_Library_Organizer_Install( self::$instance );
+            $this->classes->media           = new Media_Library_Organizer_Media( self::$instance );   
+            $this->classes->notices         = new Media_Library_Organizer_Notices( self::$instance );
+            $this->classes->taxonomy_walker = new Media_Library_Organizer_Taxonomy_Walker( self::$instance );
+            $this->classes->user_option     = new Media_Library_Organizer_User_Option( self::$instance );
+            $this->classes->upload          = new Media_Library_Organizer_Upload( self::$instance );
         }
 
         // Global
-        $media_library_organizer_taxonomy           = Media_Library_Organizer_Taxonomy::get_instance();
+        $this->classes->common      = new Media_Library_Organizer_Common( self::$instance );
+        $this->classes->filesystem  = new Media_Library_Organizer_Filesystem( self::$instance );
+        $this->classes->mime        = new Media_Library_Organizer_MIME( self::$instance );
+        $this->classes->settings    = new Media_Library_Organizer_Settings( self::$instance );
+        $this->classes->taxonomy    = new Media_Library_Organizer_Taxonomy( self::$instance );
+        
+    }
+
+    /**
+     * Runs the upgrade routine once the plugin has loaded
+     *
+     * @since   1.0.5
+     */
+    public function upgrade() {
+
+        // Bail if we're not in the WordPress Admin
+        if ( ! is_admin() ) {
+            return;
+        }
+
+        // Run upgrade routine
+        $this->get_class( 'install' )->upgrade();
+
+    }
+
+    /**
+     * If the Export button was clicked, generate a JSON file and prompt its download now
+     *
+     * @since   1.0.0
+     */
+    public function maybe_export() {
+
+        // Bail if we're not in the WordPress Admin interface
+        if ( ! is_admin() ) {
+            return;
+        }
+
+        // Get current screen
+        $screen = $this->get_class( 'admin' )->get_current_screen();
+        if ( ! $screen || is_wp_error( $screen ) ) {
+            return;
+        }
+
+        // Check we're on the Import / Export screen
+        if ( $screen['name'] != 'import-export' ) {
+            return;
+        }
+
+        // Check we requested the export action
+        if ( ! isset( $_GET['export'] ) ) {
+            return;
+        }
+        if ( $_GET['export'] != 1 ) {
+            return;
+        }
+
+        // Get export data
+        $settings = $this->get_class( 'export' )->export();
+        $this->get_class( 'export' )->force_file_download( $settings ); // This ends the PHP operation
+
+    }
+
+    /**
+     * Returns the given class
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $name   Class Name
+     */
+    public function get_class( $name ) {
+
+        // If the class hasn't been loaded, throw a WordPress die screen
+        // to avoid a PHP fatal error.
+        if ( ! isset( $this->classes->{ $name } ) ) {
+            // Define the error
+            $error = new WP_Error( 'media_library_organizer_get_class', sprintf( __( 'Media Library Organizer: Error: Could not load Plugin class <strong>%s</strong>', 'media-library-organizer' ), $name ) );
+             
+            // Depending on the request, return or display an error
+            // Admin UI
+            if ( is_admin() ) {  
+                wp_die(
+                    $error,
+                    __( 'Media Library Organizer: Error', 'media-library-organizer' ),
+                    array(
+                        'back_link' => true,
+                    )
+                );
+            }
+
+            // Cron / CLI
+            return $error;
+        }
+
+        // Return the class object
+        return $this->classes->{ $name };
 
     }
 
@@ -159,11 +282,24 @@ function Media_Library_Organizer_Autoloader( $class_name ) {
 }
 spl_autoload_register( 'Media_Library_Organizer_Autoloader' );
 
-// Initialise class
-$media_library_organizer = Media_Library_Organizer::get_instance();
+// Load Activation, Cron and Deactivation functions
+include_once( dirname( __FILE__ ) . '/includes/admin/activation.php' );
+include_once( dirname( __FILE__ ) . '/includes/admin/deactivation.php' );
+register_activation_hook( __FILE__, 'media_library_organizer_activate' );
+add_action( 'wpmu_new_blog', 'media_library_organizer_activate_new_site' );
+add_action( 'activate_blog', 'media_library_organizer_activate_new_site' );
+register_deactivation_hook( __FILE__, 'media_library_organizer_deactivate' );
 
-// Register activation and deactivation hooks
-register_activation_hook( __FILE__, array( 'Media_Library_Organizer_Install', 'activate' ) );
-add_action( 'wpmu_new_blog', array( 'Media_Library_Organizer_Install', 'activate_new_site' ) );
-add_action( 'activate_blog', array( 'Media_Library_Organizer_Install', 'activate_new_site' ) );
-register_deactivation_hook( __FILE__, array( 'Media_Library_Organizer_Install', 'deactivate' ) );
+/**
+ * Main function to return Plugin instance.
+ *
+ * @since   1.0.5
+ */
+function Media_Library_Organizer() {
+    
+    return Media_Library_Organizer::get_instance();
+
+}
+
+// Finally, initialize the Plugin.
+$media_library_organizer = Media_Library_Organizer();

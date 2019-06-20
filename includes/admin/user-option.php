@@ -9,13 +9,13 @@
 class Media_Library_Organizer_User_Option {
 
     /**
-     * Holds the class object.
+     * Holds the base class object.
      *
-     * @since 1.0.0
+     * @since   1.0.5
      *
-     * @var object
+     * @var     object
      */
-    public static $instance;
+    public $base;
 
     /**
      * The key prefix to use for settings
@@ -25,6 +25,20 @@ class Media_Library_Organizer_User_Option {
      * @var     string
      */
     private $key_prefix = '_mlo';
+
+    /**
+     * Constructor
+     * 
+     * @since   1.0.5
+     *
+     * @param   object $base    Base Plugin Class
+     */
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
+
+    }
 
     /**
      * Returns a User option
@@ -141,17 +155,21 @@ class Media_Library_Organizer_User_Option {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since 1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'user_option';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

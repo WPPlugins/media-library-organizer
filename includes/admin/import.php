@@ -9,15 +9,6 @@
 class Media_Library_Organizer_Import {
 
     /**
-     * Holds the class object.
-     *
-     * @since   1.0.0
-     *
-     * @var     object
-     */
-    public static $instance;
-
-    /**
      * Holds the base class object.
      *
      * @since   1.0.0
@@ -28,10 +19,15 @@ class Media_Library_Organizer_Import {
 
     /**
      * Constructor
-     *
+     * 
      * @since   1.0.0
+     *
+     * @param   object $base    Base Plugin Class
      */
-    public function __construct() {
+    public function __construct( $base ) {
+
+        // Store base class
+        $this->base = $base;
 
         // Importers
         add_action( 'media_library_organizer_import', array( $this, 'import' ), 10, 2 );
@@ -92,12 +88,9 @@ class Media_Library_Organizer_Import {
             return new WP_Error( 'media_library_organizer_error', __( 'Supplied file is not a valid JSON settings file, or has become corrupt.', 'media-library-organizer' ) );
         }
 
-        // Get settings instance
-        $settings_instance = Media_Library_Organizer_Settings::get_instance();
-        
         // Iterate through settings screens ($data), saving the settings
         foreach ( $data as $type => $value ) {
-            $settings_instance->update_settings( $type, $value );
+            $this->base->get_class( 'settings' )->update_settings( $type, $value );
         }
 
         // Done
@@ -111,9 +104,6 @@ class Media_Library_Organizer_Import {
      * @since   1.0.0
      */
     public function import_enhanced_media_library_view() {
-
-        // Get base instance
-        $this->base = Media_Library_Organizer::get_instance();
 
         // Get the Taxonomies that Enhanced Media Library has registered
         $taxonomies = get_option( 'wpuxss_eml_taxonomies' );
@@ -132,9 +122,6 @@ class Media_Library_Organizer_Import {
      * @return  mixed   WP_Error | bool
      */
     public function import_enhanced_media_library( $success = false ) {
-
-        // Get instances
-        $settings_instance = Media_Library_Organizer_Settings::get_instance();
 
         // Get POST data
         $data = $_POST;
@@ -236,7 +223,7 @@ class Media_Library_Organizer_Import {
                     }
 
                     // Assign the Plugin Taxonomy Term IDs to the Attachment
-                    $result = wp_set_object_terms( $attachment_id, $term_ids, Media_Library_Organizer_Taxonomy::get_instance()->taxonomy_name, false );
+                    $result = wp_set_object_terms( $attachment_id, $term_ids, $this->base->get_class( 'taxonomy' )->taxonomy_name, false );
 
                     // Bail if something went wrong
                     if ( is_wp_error( $result ) ) {
@@ -266,14 +253,14 @@ class Media_Library_Organizer_Import {
 
         // Check if this Term Name already exists in this Plugin's Taxonomy
         // If so, return its ID
-        $existing_term = get_term_by( 'name', $term_name, Media_Library_Organizer_Taxonomy::get_instance()->taxonomy_name );
+        $existing_term = get_term_by( 'name', $term_name, $this->base->get_class( 'taxonomy' )->taxonomy_name );
         if ( $existing_term != false ) {
             return $existing_term->term_id;
         }
 
         // Term Name does not exist.
         // Create Term for this Plugin's Taxonomy
-        $result = wp_insert_term( $term_name, Media_Library_Organizer_Taxonomy::get_instance()->taxonomy_name, array(
+        $result = wp_insert_term( $term_name, $this->base->get_class( 'taxonomy' )->taxonomy_name, array(
             'description' => $description,
             'parent'      => $parent_id,
         ) );
@@ -377,17 +364,21 @@ class Media_Library_Organizer_Import {
     /**
      * Returns the singleton instance of the class.
      *
-     * @since   1.0.0
+     * @since       1.0.0
+     * @deprecated  1.0.5
      *
-     * @return  object Class.
+     * @return      object Class.
      */
     public static function get_instance() {
 
-        if ( ! isset( self::$instance ) && ! ( self::$instance instanceof self ) ) {
-            self::$instance = new self;
-        }
+        // Define class name
+        $name = 'import';
 
-        return self::$instance;
+        // Warn the developer that they shouldn't use this function.
+        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+
+        // Return the class
+        return Media_Library_Organizer()->get_class( $name );
 
     }
 

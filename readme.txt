@@ -3,8 +3,8 @@ Contributors: wpmedialibrary
 Donate link: https://wpmedialibrary.com
 Tags: media categories, media organizer, media search, media library
 Requires at least: 4.5
-Tested up to: 5.0.3
-Requires PHP: 5.2
+Tested up to: 5.2.2
+Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
 
@@ -38,14 +38,10 @@ Media Library Organizer has in built importers, allowing you to migrate from oth
 > #### Premium Features
 > For additional features, <a href="https://wpmedialibrary.com/pricing" title="WordPress Media Library Organizer">purchase a license</a> to access Addons:<br />
 >
-> - **Auto Categorization Addon:** Automatically categorize uploaded Images with automatic objects detection (e.g. a boat, animal or person)<br />
-> - **Bulk Edit Addon:**  Bulk Edit Categorization for Media in <b>both</b> List and Grid views<br />
-> - **Defaults Addon:** Define Default Categories for uploaded Images, and Attachment Display Settings (Alignment, Link To, Size) when inserting Media into Posts<br />
-> - **EXIF & IPTC Addon:** Categorize Images by EXIF and IPTC Data<br />
-> - **Filters Addon:** Add Author and MIME Type Filters to Media views, and options to enable/disable additional Filters<br />
-> - **Folders Addon:** Store Images by Folder Name, instead of month and year based folders<br />
-> - **Shortcodes Addon:** Extend WordPress' native [gallery] shortcode, to build dynamic Galleries by Category, Date and more<br />
-> - **ZIP Addon:** Automatically extract / unzip uploaded ZIP files comprising of images; select multiple images and download a ZIP file of them<br />
+> - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Auto Categorize Media">Auto Categorization</a>:** Automatically categorize uploaded Images with automatic object detection (e.g. a boat, animal or person)<br />
+> - **<a href="https://wpmedialibrary.com/addons/bulk-quick-edit" title="WordPress Bulk and Quick Edit Media">Bulk & Quick Edit Addon</a>:**  Add Bulk and Quick Edit capabilities for Media in <b>both</b> List and Grid views, and define metadata and Categories<b>before</b> uploading to the Media Library<br />
+> - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Media Library Defaults">Defaults Addon</a>:** Define Default Metadata and Categories when uploading files, and default Attachment Display Settings (Alignment, Link To, Size) when inserting Media into Posts<br />
+> - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Unzip Archives to Media Library">ZIP Addon</a>:** Automatically extract files within a ZIP file when uploading it to the Media Library, and ZIP multiple existing files in the Media Library<br />
 > - **Support:** Access to one on one priority email support<br />
 >
 > [Upgrade](https://wpmedialibrary.com/pricing)
@@ -61,9 +57,7 @@ Best of all, you'll find contextual Documentation links from within Media Librar
 
 = Fully Supported =
 
-> We truly want Media Library Organizer to be the best WordPress Media Library Organization Plugin.  If you have any questions, or 
-> something goes wrong, please reach out to us through the wordpress.org Support Forums. 
-> This not only helps fix your support issue, but improves Media Library Organizer for everyone.
+> We truly want Media Library Organizer to be the best WordPress Media Library Organization Plugin.  If you have any questions, or something goes wrong, please reach out to us through the wordpress.org Support Forums. This not only helps fix your support issue, but improves Media Library Organizer for everyone.
 
 == Installation ==
 
@@ -75,11 +69,17 @@ ZIP file via Plugins > Add New > Upload Plugin.
 
 = Where can I find Bulk Categorization? =
 
-Our focus is to ensure that your core WordPress Media Library Management plugin remains stable and just works. Whilst other plugins offer these features for free,
-the user experience isn't great - and some users simply don't need these features.
+Bulk Editing existing files in the Media Library can be enabled by using the Bulk & Quick Edit Addon.
 
-Bulk Categorization, Auto Categorization, Shortcodes, Folder, EXIF/IPTC and more will be made available through individual paid-for Addons for Media Library Organizer
-at a later date.
+With the Bulk & Quick Edit Addon, you're able to Bulk Edit Titles, Captions, Alt Tags, Descriptions and Categories for any number of selected files.
+
+The Quick Edit functionality provides the same Quick Edit option you're used to for your Posts and Pages, just applied to your Media Library. 
+
+= Can I define metadata and categories before uploading to the Media Library? =
+
+Yes! This can be enabled by using the Defaults Addon.
+
+On the Media > Add New upload screen, you can define the Title, Caption, Alt Tag, Description and Categories to apply to the file(s) that you upload.
 
 == Screenshots ==
 
@@ -89,6 +89,11 @@ at a later date.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.0.5 =
+* Added: Settings: Notices can be dismissed / closed
+* Fix: Code changes to improve performance
+* Fix: CSS / JS: Enqueue on all screens in the Media section of the WordPress Admin UI
 
 = 1.0.4 =
 * Fix: Multisite: Network Activation: Ensure installation routines are automatically run on all existing sites
