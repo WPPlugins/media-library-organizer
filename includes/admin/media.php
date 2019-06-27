@@ -470,7 +470,7 @@ class Media_Library_Organizer_Media {
                 <div class="tabs-panel" style="height: 70px;">
                     <ul class="list:category categorychecklist form-no-clear" style="margin: 0; padding: 0;">';                                             
                         
-                if ( count( $terms ) > 0 ) {
+                if ( ! is_wp_error( $terms ) && count( $terms ) > 0 ) {
                     foreach ( $terms as $term_key => $term ) {
                         $html .= '<li>
                             <label class="selectit">

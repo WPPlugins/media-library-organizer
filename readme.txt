@@ -90,6 +90,9 @@ On the Media > Add New upload screen, you can define the Title, Caption, Alt Tag
 
 == Changelog ==
 
+= 1.0.6 =
+* Fix: PHP error: Trying to get property term_id of non-object
+
 = 1.0.5 =
 * Added: Settings: Notices can be dismissed / closed
 * Fix: Code changes to improve performance

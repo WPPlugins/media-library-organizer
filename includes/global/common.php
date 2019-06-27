@@ -261,6 +261,9 @@ class Media_Library_Organizer_Common {
         ) );
 
         // Bail if this fails
+        if ( is_wp_error( $terms ) ) {
+            return false;
+        }
         if ( empty( $terms ) ) {
             return false;
         }
