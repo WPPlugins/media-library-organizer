@@ -317,7 +317,11 @@ class Media_Library_Organizer_Notices {
         // Delete notices
         delete_transient( $this->key_prefix );
 
-        // Allow devs / addons to run any other actions now
+        /**
+         * Runs actions immediately after all notices are deleted / cleared from the transients data.
+         *
+         * @since   1.0.7
+         */
         do_action( 'media_library_organizer_notices_delete_notices' );
 
         return true;

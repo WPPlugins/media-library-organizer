@@ -48,8 +48,12 @@ class Media_Library_Organizer_Filesystem {
      */
     public function add_file_as_attachment( $file, $post_id = 0 ) {
 
-        // Allow Addons / devs to remove actions that would interfere with sideloading (e.g. unzipping a sideloaded
-        // zip file upload, which we don't want to do).
+        /**
+         * Action hook to remove filters / actions that would interfere with sideloading 
+         * (e.g. unzipping a sideloaded zip file upload, which we don't want to do).
+         *
+         * @since   1.0.7
+         */
         do_action( 'media_library_organizer_filesystem_add_file_as_attachment_remove_actions', $file, $post_id );
 
         // Sideload ZIP file as an Attachment in the Media Library
@@ -69,7 +73,12 @@ class Media_Library_Organizer_Filesystem {
         // we supply the data.
         $result = media_handle_sideload( $file_data, $post_id );
 
-        // Allow Addons / devs to restore actions that were disabled at the start of this function
+        /**
+         * Action hook to restore filters / actions that might have been disabled on the
+         * media_library_organizer_filesystem_add_file_as_attachment_remove_actions action.
+         *
+         * @since   1.0.7
+         */
         do_action( 'media_library_organizer_filesystem_add_file_as_attachment_restore_actions', $file, $post_id, $result );
 
         // Return Result
@@ -102,7 +111,14 @@ class Media_Library_Organizer_Filesystem {
         // Define the temporary folder to use
         $temporary_folder = $upload_dir['basedir'] . '/media-library-organizer-temp';
 
-        // Filter the temporary folder, to allow Addons / devs to change its location
+        /**
+         * Defines the temporary server folder location to use for file operations.
+         *
+         * @since   1.0.7
+         *
+         * @param   string  $temporary_folder   Full Path to Temporary Folder
+         * @param   string  $sub_folder         Relative Path to optional Sub Folder (relative to Temporary Folder)
+         */
         $temporary_folder = apply_filters( 'media_library_organizer_common_get_tmp_folder', $temporary_folder, $sub_folder );
 
         // Create temporary folder, if it doesn't exist

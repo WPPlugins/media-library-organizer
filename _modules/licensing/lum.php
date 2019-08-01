@@ -215,14 +215,15 @@ class Licensing_Update_Manager {
         wp_register_script( 'lum-admin-inline-search',      $this->licensing_url . 'assets/js/min/inline-search-min.js',            array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-media-library',      $this->licensing_url . 'assets/js/min/media-library-min.js',            array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-modal',              $this->licensing_url . 'assets/js/min/modal-min.js',                    array( 'jquery' ), $this->plugin->version, true );
-        wp_register_script( 'lum-admin-selectize',          $this->licensing_url . 'assets/js/min/selectize-min.js',                    array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-selectize',          $this->licensing_url . 'assets/js/min/selectize-min.js',                array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-synchronous-ajax',   $this->licensing_url . 'assets/js/min/synchronous-ajax-min.js',         array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-tabs',               $this->licensing_url . 'assets/js/min/tabs-min.js',                     array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-tags',               $this->licensing_url . 'assets/js/min/tags-min.js',                     array( 'jquery' ), $this->plugin->version, true );
            
         // CSS
-        // Always enqueue, so the Addons screen can use it
         wp_enqueue_style( 'lum-admin',                      $this->licensing_url . 'assets/css/admin.css' ); 
+        wp_enqueue_style( 'lum-admin-selectize',            $this->licensing_url . 'assets/css/selectize.css' ); 
+        
         ?>
         <style type="text/css">
             li#menu-posts-<?php echo $this->plugin->name; ?> ul.wp-submenu li:last-child a { color: #74bf84; }

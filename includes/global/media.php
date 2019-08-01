@@ -44,7 +44,11 @@ class Media_Library_Organizer_Media {
         add_action( 'restrict_manage_posts', array( $this, 'output_list_table_filters' ), 10, 2 );
 
         // Add the Taxonomy as a dropdown filter to the Grid view
-        add_action( 'wp_enqueue_media', array( $this, 'output_backbone_view_filters' ) );
+        if ( is_admin() ) {
+            add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_js_css' ) );
+        } else {
+            add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_js_css' ) );
+        }
 
         // Alter query arguments in WP_Query which is run when filtering Attachments in the Grid View
         add_filter( 'ajax_query_attachments_args', array( $this, 'filter_attachments_grid' ) );
@@ -57,6 +61,9 @@ class Media_Library_Organizer_Media {
 
         // Save Categories when the attachment is saved in a modal
         add_filter( 'attachment_fields_to_save', array( $this, 'save_fields' ), 10, 2 );
+
+        // Register Backbone Media Modal Views
+        add_filter( 'print_media_templates', array( $this, 'print_media_templates' ) );
 
     }
 
@@ -182,9 +189,9 @@ class Media_Library_Organizer_Media {
      *
      * @since   1.0.0
      */
-    public function output_backbone_view_filters() {
+    public function enqueue_js_css() {
 
-        // JS
+        // JS: Media
         wp_enqueue_script( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/js/media.js', array( 'media-editor', 'media-views' ), false, true );
         wp_localize_script( $this->base->plugin->name . '-media', 'media_library_organizer_media', array(
             'order'     => $this->base->get_class( 'common' )->get_order_options(),
@@ -209,8 +216,19 @@ class Media_Library_Organizer_Media {
             ),
         ) );
 
-        // CSS
+        // JS: Register Scripts
+        wp_register_script( $this->base->plugin->name . '-modal', $this->base->plugin->url . 'assets/js/modal.js', array( 'media-editor', 'media-views' ), false, true );
+        wp_register_script( $this->base->plugin->name . '-selectize', $this->base->plugin->url . 'assets/js/selectize.js', array( 'jquery' ), false, true );
+        
+        // CSS: Media
         wp_enqueue_style( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/css/media.css' );
+
+        /**
+         * Enqueue JS and CSS for Media Views.
+         *
+         * @since   1.0.7
+         */
+        do_action( 'media_library_organizer_media_enqueue_js_css' );
 
     }
 
@@ -258,7 +276,13 @@ class Media_Library_Organizer_Media {
             ),
         );
         
-        // Allow devs / addons to filter the args
+        /**
+         * Defines the arguments used when querying for Media in the Media Grid View.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $args   WP_Query compatible arguments
+         */
         $args = apply_filters( 'media_library_organizer_media_filter_attachments_grid', $args );
 
         // Return
@@ -358,7 +382,14 @@ class Media_Library_Organizer_Media {
         $query->set( 'tax_query', array( $tax_query ) );
         $query->tax_query = new WP_Tax_Query( array( $tax_query ) );
 
-        // Allow devs / addons to filter the query
+        /**
+         * Defines the arguments used when querying for Media in the Media List View.
+         *
+         * @since   1.0.7
+         *
+         * @param   WP_Query    $query      WordPress Query object
+         * @param   array       $_REQUEST   Unfiltered $_REQUEST data
+         */
         $query = apply_filters( 'media_library_organizer_media_filter_attachments', $query, $_REQUEST );
 
         // Return
@@ -546,6 +577,25 @@ class Media_Library_Organizer_Media {
 
         // Return
         return $post;
+
+    }
+
+    /**
+     * Registers Backbone Views for wp.media.Modal
+     *
+     * @since   1.0.7
+     */
+    public function print_media_templates() {
+
+        // Register the container views for the modal content and sidebar
+        require_once( $this->base->plugin->folder . '/views/admin/media-views.php' );
+
+        /**
+         * Register Backbone Views for wp.media.Modal
+         *
+         * @since   1.0.7
+         */
+        do_action( 'media_library_organizer_media_print_media_templates' );
 
     }
     

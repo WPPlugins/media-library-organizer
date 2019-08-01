@@ -102,11 +102,49 @@ class Media_Library_Organizer_Admin {
         wp_enqueue_script( 'lum-admin' );
 
         
-        // Allow devs to load their JS / CSS now
+        /**
+         * Enqueue Javascript for the given screen and Media View mode
+         *
+         * @since   1.0.7
+         *
+         * @param   WP_Screen   $screen                 Current WordPress Screen object
+         * @param   array       $screens                Registered Plugin Screens (optional)
+         * @param   string      $mode                   Media View Mode (list|grid)
+         */
         do_action( 'media_library_organizer_admin_scripts_js', $screen, $screens, $mode );
+
+        /**
+         * Enqueue Javascript for the given screen and Media View mode by Plugin
+         * Screen Name
+         *
+         * @since   1.0.7
+         *
+         * @param   WP_Screen   $screen                 Current WordPress Screen object
+         * @param   array       $screens                Registered Plugin Screens (optional)
+         * @param   string      $mode                   Media View Mode (list|grid)
+         */
         do_action( 'media_library_organizer_admin_scripts_js_' . $plugin_screen_name, $screen, $screens, $mode );
         
+        /**
+         * Enqueue Stylesheets (CSS) for the given screen and Media View mode
+         *
+         * @since   1.0.7
+         *
+         * @param   WP_Screen   $screen                 Current WordPress Screen object
+         * @param   array       $screens                Registered Plugin Screens (optional)
+         * @param   string      $mode                   Media View Mode (list|grid)
+         */
         do_action( 'media_library_organizer_admin_scripts_css', $screen, $screens, $mode );
+
+        /**
+         * Enqueue Stylesheets (CSS) for the given screen and Media View mode
+         *
+         * @since   1.0.7
+         *
+         * @param   WP_Screen   $screen                 Current WordPress Screen object
+         * @param   array       $screens                Registered Plugin Screens (optional)
+         * @param   string      $mode                   Media View Mode (list|grid)
+         */
         do_action( 'media_library_organizer_admin_scripts_css_' . $plugin_screen_name, $screen, $screens, $mode );
 
     }
@@ -145,7 +183,11 @@ class Media_Library_Organizer_Admin {
             add_submenu_page( $this->base->plugin->name, $screen['label'], $screen['label'], 'manage_options', $slug, array( $this, 'admin_screen' ) );
         }
 
-        // Allow Licensing (Addons) submodule to add its menu link now
+        /**
+         * Register Menu or Submenu Pages relative to this Plugin
+         *
+         * @since   1.0.7
+         */
         do_action( str_replace( '-', '_', $this->base->plugin->name ) . '_admin_menu' );
 
     }
@@ -172,7 +214,13 @@ class Media_Library_Organizer_Admin {
             ),
         );
 
-        // Allow addons to specify additional screens
+        /**
+         * Define sections in the Plugin's Settings
+         *
+         * @since   1.0.7
+         *
+         * @param   array       $screens                Registered Plugin Screens
+         */
         $screens = apply_filters( 'media_library_organizer_admin_get_screens', $screens );
 
         // Finally, add the Import & Export and Support Screens
@@ -233,7 +281,14 @@ class Media_Library_Organizer_Admin {
             return new WP_Error( 'screen_missing', __( 'The requested administration screen does not exist', 'media-library-organizer' ) );
         }
 
-        // Filter the result, to allow third parties to inject any data they want to access in their screen view now
+        /**
+         * Adjust the screen data immediately before returning 
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $screens[ $screen ] Screen Data
+         * @param   string  $screen             Screen Name
+         */
         $screens[ $screen ] = apply_filters( 'media_library_organizer_admin_get_current_screen_' . $screen, $screens[ $screen ], $screen );
 
         // Return the screen
@@ -392,7 +447,14 @@ class Media_Library_Organizer_Admin {
 
         }
 
-        // Allow addons to define tabs on existing screens
+        /**
+         * Define tabs in the Plugin Settings section.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $tabs       Settings Tabs
+         * @param   string  $screen     Current Screen Name to define Tabs for
+         */
         $tabs = apply_filters( 'media_library_organizer_admin_get_screen_tabs', $tabs, $screen );
 
         // Return
@@ -491,8 +553,16 @@ class Media_Library_Organizer_Admin {
                     return;
                 }
                 
-                // Addons
+                /**
+                 * Save POSTed data on a Settings Screen
+                 *
+                 * @since   1.0.7
+                 *
+                 * @param   mixed   $result    Result of saving data (true or WP_Error)
+                 * @param   array   $_POST     Unfiltered $_POST data
+                 */
                 $result = apply_filters( 'media_library_organizer_admin_save_settings', true, $_POST );
+
                 if ( is_wp_error( $result ) ) {
                     $this->base->get_class( 'notices' )->add_error_notice( $result->get_error_message() );
                     return;
@@ -515,7 +585,13 @@ class Media_Library_Organizer_Admin {
                     foreach ( $import_sources as $import_source => $label ) {
                         // If a POST variable is set, import from this Plugin
                         if ( isset( $_POST['import_' . $import_source ] ) ) {
-                            // See includes/admin/import.php for build in Importers; developers can add their own to hook here too
+                            /**
+                             * Run the Import Routine for the given Import Source
+                             *
+                             * @since   1.0.7
+                             *
+                             * @param   mixed   $result    Result of importing data (true or WP_Error)
+                             */
                             $result = apply_filters( 'media_library_organizer_import_' . $import_source, false );
                             break;
                         }
@@ -545,7 +621,14 @@ class Media_Library_Organizer_Admin {
                 fclose( $handle );
                 $data = json_decode( $json, true );
 
-                // Import data
+                /**
+                 * Import the given data
+                 *
+                 * @since   1.0.7
+                 *
+                 * @param   mixed   $result     Result of importing data (true or WP_Error)
+                 * @param   array   $data       Data to Import
+                 */
                 $result = apply_filters( 'media_library_organizer_import', false, $data );
                 break;
 
@@ -553,7 +636,14 @@ class Media_Library_Organizer_Admin {
              * Addons
              */
             default:
-                // Allow devs / addons to run their tasks now
+                /**
+                 * Saves Settings for an Addon
+                 *
+                 * @since   1.0.7
+                 *
+                 * @param   mixed   $result     Result of importing data (true or WP_Error)
+                 * @param   array   $_POST      Unfiltered $_POST data to save
+                 */
                 $result = apply_filters( 'media_library_organizer_admin_save_settings_' . $screen, '', $_POST );
                 break;
         }

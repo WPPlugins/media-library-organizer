@@ -58,7 +58,15 @@ class Media_Library_Organizer_Settings {
         // Get setting
         $setting = ( isset( $settings[ $key ] ) ? $settings[ $key ] : '' );
 
-        // Allow devs / addons to filter setting
+        /**
+         * Filters the settings data for the given setting type and key before it is returned.
+         *
+         * @since   1.0.7
+         *
+         * @param   mixed   $setting        Settings Data (string, array, object)
+         * @param   string  $type           Setting Type (option key)
+         * @param   string  $key            Setting Type Key (setting key within option value)
+         */
         $setting = apply_filters( 'media_library_organizer_settings_get_setting', $setting, $type, $key );
 
         // Return
@@ -103,7 +111,14 @@ class Media_Library_Organizer_Settings {
             }
         }
 
-        // Allow devs / addons to filter settings
+        /**
+         * Filters the settings data for the given setting type before it is returned.
+         *
+         * @since   1.0.7
+         *
+         * @param   mixed   $settings       Settings Data (string, array, object)
+         * @param   string  $type           Setting Type (option key)
+         */
         $settings = apply_filters( 'media_library_organizer_settings_get_settings', $settings, $type );
 
         // Return
@@ -126,7 +141,15 @@ class Media_Library_Organizer_Settings {
         // Get settings
         $settings = $this->get_settings( $type );
 
-        // Allow devs / addons to filter setting
+        /**
+         * Defines the setting data just before it is saved for the given type and key.
+         *
+         * @since   1.0.7
+         *
+         * @param   mixed   $value        Settings Data (string, array, object)
+         * @param   string  $type         Setting Type (option key)
+         * @param   string  $key          Setting Type Key (setting key within option value)
+         */
         $value = apply_filters( 'media_library_organizer_settings_update_setting', $value, $type, $key );
 
         // Update single setting
@@ -148,7 +171,14 @@ class Media_Library_Organizer_Settings {
      */
     public function update_settings( $type, $settings ) {
 
-        // Allow devs / addons to filter settings
+        /**
+         * Defines the settings data just before it is saved for the given type.
+         *
+         * @since   1.0.7
+         *
+         * @param   mixed   $settings     Settings Data (string, array, object)
+         * @param   string  $type         Setting Type (option key)
+         */
         $settings = apply_filters( 'media_library_organizer_settings_update_settings', $settings, $type );
 
         // Update settings
@@ -177,7 +207,15 @@ class Media_Library_Organizer_Settings {
             unset( $settings[ $key ] );
         }
 
-        // Allow devs / addons to filter settings
+        /**
+         * Filters the setting data just before it is deleted.
+         *
+         * @since   1.0.7
+         *
+         * @param   mixed   $value        Settings Data (string, array, object)
+         * @param   string  $type         Setting Type (option key)
+         * @param   string  $key          Setting Type Key (setting key within option value)
+         */
         $settings = apply_filters( 'media_library_organizer_settings_delete_setting', $settings, $type, $key );
 
         // Update settings
@@ -198,7 +236,13 @@ class Media_Library_Organizer_Settings {
         // Delete settings
         delete_option( $this->key_prefix . '_' . $type );
 
-        // Allow devs / addons to run any other actions now
+        /**
+         * Runs actions after a Settings Type is deleted.
+         *
+         * @since   1.0.7
+         *
+         * @param   string  $type         Setting Type (option key)
+         */
         do_action( 'media_library_organizer_settings_delete_settings', $type );
 
         return true;
@@ -231,7 +275,14 @@ class Media_Library_Organizer_Settings {
             ),
         );
 
-        // Allow devs to filter defaults
+        /**
+         * Defines the default settings for the given type.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $defaults       Setting Defaults
+         * @param   string  $type           Setting Type (option key)
+         */
         $defaults = apply_filters( 'media_library_organizer_settings_get_default_settings', $defaults, $type );
 
         // Return

@@ -8,20 +8,68 @@
  */
 class Media_Library_Organizer_Attachment {
 
+    /**
+     * Holds the Attachment ID
+     *
+     * @since   1.0.6
+     *
+     * @var     int
+     */
     private $attachment_id;
 
+    /**
+     * Holds the Attachment Title
+     *
+     * @since   1.0.6
+     *
+     * @var     string
+     */
     private $title;
 
+    /**
+     * Holds the Attachment Alt Text
+     *
+     * @since   1.0.6
+     *
+     * @var     string
+     */
     private $alt_text;
 
+    /**
+     * Holds the Attachment Caption
+     *
+     * @since   1.0.6
+     *
+     * @var     string
+     */
     private $caption;
 
+    /**
+     * Holds the Attachment Description
+     *
+     * @since   1.0.6
+     *
+     * @var     string
+     */
     private $description;
 
+    /**
+     * Holds the Attachment Media Categories
+     *
+     * @since   1.0.6
+     *
+     * @var     array
+     */
     private $media_categories;
 
+    /**
+     * Holds the Attachment Taxonomy
+     *
+     * @since   1.0.6
+     *
+     * @var     string
+     */
     private $taxonomy;
-
 
     /**
      * Creates a new Attachment object, representing the given Attachment ID.
@@ -50,60 +98,135 @@ class Media_Library_Organizer_Attachment {
 
     }
 
+    /**
+     * Returns the Title for the current Attachment
+     *
+     * @since   1.0.5
+     *
+     * @return  string  Title
+     */
     public function get_title() {
 
         return $this->title;
 
     }
 
+    /**
+     * Returns the Alt Text for the current Attachment
+     *
+     * @since   1.0.5
+     *
+     * @return  string  Alt Text
+     */
     public function get_alt_text() {
 
         return $this->alt_text;
 
     }
 
+    /**
+     * Returns the Caption for the current Attachment
+     *
+     * @since   1.0.5
+     *
+     * @return  string  Caption
+     */
     public function get_caption() {
 
         return $this->caption;
 
     }
 
+    /**
+     * Returns the Description for the current Attachment
+     *
+     * @since   1.0.5
+     *
+     * @return  string  Description
+     */
     public function get_description() {
 
         return $this->description;
 
     }
 
+    /**
+     * Returns the Media Categories for the current Attachment
+     *
+     * @since   1.0.5
+     *
+     * @return  array   Media Categories
+     */
     public function get_media_categories() {
 
         return $this->media_categories;
 
     }
 
+    /**
+     * Sets the Title for the current Attachment
+     * To save the Title, subsequently call update().
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $title  Title
+     */
     public function set_title( $title ) {
 
         $this->title = sanitize_text_field( $title );
 
     }
 
+    /**
+     * Sets the Alt Text for the current Attachment
+     * To save the Alt Text, subsequently call update().
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $alt_text   Alt Text
+     */
     public function set_alt_text( $alt_text ) {
 
         $this->alt_text = sanitize_text_field( $alt_text );
         
     }
 
+    /**
+     * Sets the Caption for the current Attachment
+     * To save the Caption, subsequently call update().
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $caption    Caption
+     */
     public function set_caption( $caption ) {
 
         $this->caption = sanitize_text_field( $caption );
         
     }
 
+    /**
+     * Sets the Description for the current Attachment
+     * To save the Description, subsequently call update().
+     *
+     * @since   1.0.5
+     *
+     * @param   string  $description    Description
+     */
     public function set_description( $description ) {
 
         $this->description = sanitize_text_field( $description );
         
     }
 
+    /**
+     * Sets the Media Categories for the current Attachment
+     * To save the Media Categories, subsequently call update().
+     *
+     * @since   1.0.5
+     *
+     * @param   array   $media_categories   Media Categories
+     */
     public function set_media_categories( $media_categories ) {
 
         // Bail if no media categories were assigned
@@ -125,30 +248,65 @@ class Media_Library_Organizer_Attachment {
         
     }
 
+    /**
+     * Determines if the current Attachment has a Title
+     *
+     * @since   1.0.5
+     *
+     * @return  bool    Has Title
+     */
     public function has_title() {
 
         return ( ! empty( $this->title ) );
         
     }
 
+    /**
+     * Determines if the current Attachment has Alt Text
+     *
+     * @since   1.0.5
+     *
+     * @return  bool    Has Alt Text
+     */
     public function has_alt_text() {
 
         return ( ! empty( $this->alt_text ) );
         
     }
 
+    /**
+     * Determines if the current Attachment has a Caption
+     *
+     * @since   1.0.5
+     *
+     * @return  bool    Has Caption
+     */
     public function has_caption() {
 
         return ( ! empty( $this->caption ) );
         
     }
 
+    /**
+     * Determines if the current Attachment has a Description
+     *
+     * @since   1.0.5
+     *
+     * @return  bool    Has Description
+     */
     public function has_description() {
 
         return ( ! empty( $this->description ) );
         
     }
 
+    /**
+     * Determines if the current Attachment has Media Categories
+     *
+     * @since   1.0.5
+     *
+     * @return  bool    Has Media Categories
+     */
     public function has_media_categories() {
 
         if ( ! $this->media_categories ) {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Media View class.
+ * Taxonomy Walker class.
  *
  * @package   Media_Library_Organizer
  * @author    WP Media Library

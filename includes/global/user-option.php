@@ -59,7 +59,15 @@ class Media_Library_Organizer_User_Option {
             $value = $this->get_default_option( $option_name );
         }
 
-        // Allow devs / addons to filter option
+        /**
+         * Filter the value returned for a User Option. 
+         *
+         * @since   1.0.7
+         *
+         * @param   string      $value          Option Value
+         * @param   string      $option_name    Option Name
+         * @param   int         $user_id        User ID
+         */
         $value = apply_filters( 'media_library_organizer_user_option_get_option', $value, $option_name, $user_id );
 
         // Return
@@ -79,8 +87,16 @@ class Media_Library_Organizer_User_Option {
      */
     public function update_option( $user_id, $option_name, $value ) {
 
-        // Allow devs / addons to filter setting
-        $value = apply_filters( 'media_library_organizer_user_option_update_option', $value, $user_id, $option_name );
+        /**
+         * Filter the value just before saving a User Option. 
+         *
+         * @since   1.0.7
+         *
+         * @param   string      $value          Option Value
+         * @param   string      $option_name    Option Name
+         * @param   int         $user_id        User ID
+         */
+        $value = apply_filters( 'media_library_organizer_user_option_update_option', $value, $option_name, $user_id );
 
         // Get option
         return update_user_option( $user_id, $this->key_prefix . '_' . $option_name, $value );
@@ -99,7 +115,14 @@ class Media_Library_Organizer_User_Option {
      */
     public function delete_option( $user_id, $option_name ) {
 
-        // Allow devs / addons to run actions now
+        /**
+         * Runs actions before a User option is deleted.
+         *
+         * @since   1.0.7
+         *
+         * @param   int     $user_id        User ID
+         * @param   string  $option_name    Option Name
+         */
         do_action( 'media_library_organizer_user_options_delete_option', $user_id, $option_name );
 
         return delete_user_option( $user_id, $this->key_prefix . '_' . $option_name );
@@ -121,8 +144,15 @@ class Media_Library_Organizer_User_Option {
         // Get default option
         $default = ( isset( $defaults[ $option_name ] ) ? $defaults[ $option_name ] : '' );
 
-        // Allow devs / addons to filter default
-        $default = apply_filters( 'media_library_organizer_user_option_get_default_option', $default );
+        /**
+         * Filter the default value returned for a User Option, when no saved option value exists. 
+         *
+         * @since   1.0.7
+         *
+         * @param   mixed       $default        Default Value
+         * @param   string      $option_name    Option Name
+         */
+        $default = apply_filters( 'media_library_organizer_user_option_get_default_option', $default, $option_name );
 
         // Return
         return $default;
@@ -144,7 +174,13 @@ class Media_Library_Organizer_User_Option {
             'order'     => 'DESC',
         );
 
-        // Allow devs to filter defaults
+        /**
+         * Filter the default options to be applied where no saved option value exists. 
+         *
+         * @since   1.0.7
+         *
+         * @param   array       $defaults          Default Option Key/Value Pairs
+         */
         $defaults = apply_filters( 'media_library_organizer_user_option_get_default_options', $defaults );
 
         // Return

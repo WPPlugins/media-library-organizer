@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.0.6
+* Version: 1.0.7
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -66,7 +66,7 @@ class Media_Library_Organizer {
         $this->plugin->displayName  = 'Media Library Organizer';
         $this->plugin->folder       = plugin_dir_path( __FILE__ );
         $this->plugin->url          = plugin_dir_url( __FILE__ );
-        $this->plugin->version      = '1.0.6';
+        $this->plugin->version      = '1.0.7';
         $this->plugin->home_url     = 'https://wpmedialibrary.com';
         $this->plugin->support_url  = 'https://wpmedialibrary.com/documentation';
         $this->plugin->purchase_url = 'https://wpmedialibrary.com/pricing';
@@ -94,26 +94,84 @@ class Media_Library_Organizer {
 
         $this->classes = new stdClass;
 
-        // Admin
+        // Admin - only load in wp-admin
         if ( is_admin() ) {
             $this->classes->admin           = new Media_Library_Organizer_Admin( self::$instance );
             $this->classes->export          = new Media_Library_Organizer_Export( self::$instance );
             $this->classes->import          = new Media_Library_Organizer_Import( self::$instance );
             $this->classes->install         = new Media_Library_Organizer_Install( self::$instance );
-            $this->classes->media           = new Media_Library_Organizer_Media( self::$instance );   
             $this->classes->notices         = new Media_Library_Organizer_Notices( self::$instance );
-            $this->classes->taxonomy_walker = new Media_Library_Organizer_Taxonomy_Walker( self::$instance );
-            $this->classes->user_option     = new Media_Library_Organizer_User_Option( self::$instance );
-            $this->classes->upload          = new Media_Library_Organizer_Upload( self::$instance );
         }
 
-        // Global
-        $this->classes->common      = new Media_Library_Organizer_Common( self::$instance );
-        $this->classes->filesystem  = new Media_Library_Organizer_Filesystem( self::$instance );
-        $this->classes->mime        = new Media_Library_Organizer_MIME( self::$instance );
-        $this->classes->settings    = new Media_Library_Organizer_Settings( self::$instance );
-        $this->classes->taxonomy    = new Media_Library_Organizer_Taxonomy( self::$instance );
-        
+        // Global - always load
+        $this->classes->common              = new Media_Library_Organizer_Common( self::$instance );
+        $this->classes->filesystem          = new Media_Library_Organizer_Filesystem( self::$instance );
+        $this->classes->mime                = new Media_Library_Organizer_MIME( self::$instance );
+        $this->classes->settings            = new Media_Library_Organizer_Settings( self::$instance );
+        $this->classes->taxonomy            = new Media_Library_Organizer_Taxonomy( self::$instance );
+        $this->classes->user_option         = new Media_Library_Organizer_User_Option( self::$instance );
+
+        // Admin or Frontend Page Builder - only load in wp-admin or when editing a frontend page builder,
+        // as these fire various action and filter hooks that visitors don't need
+        if ( $this->is_admin_or_frontend_editor() ) {
+            $this->classes->editor          = new Media_Library_Organizer_Editor( self::$instance );
+            $this->classes->media           = new Media_Library_Organizer_Media( self::$instance );
+            $this->classes->taxonomy_walker = new Media_Library_Organizer_Taxonomy_Walker( self::$instance );
+            $this->classes->upload          = new Media_Library_Organizer_Upload( self::$instance );
+        }
+          
+    }
+
+    /**
+     * Improved version of WordPress' is_admin(), which includes whether we're
+     * editing on the frontend using a Page Builder, or a developer / Addon
+     * wants to load Editor, Media Management and Upload classes on the frontend
+     * of the site.
+     *
+     * @since   1.0.7
+     *
+     * @return  bool    Is Admin or Frontend Editor Request
+     */
+    public function is_admin_or_frontend_editor() {
+
+        // If we're in the wp-admin, return true
+        if ( is_admin() ) {
+            return true;
+        }
+
+        // If the request global exists, check for specific request keys which tell us
+        // that we're using a frontend editor
+        if ( isset( $_REQUEST ) && ! empty( $_REQUEST ) ) {
+            // Beaver Builder
+            if ( array_key_exists( 'fl_builder', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Kallyas
+            if ( array_key_exists( 'zn_pb_edit', $_REQUEST ) ) {
+                return true;
+            }
+        }
+
+        // Assume we're not in the Administration interface
+        $is_admin_or_frontend_editor = false;
+
+        /**
+         * Filters whether the current request is a WordPress Administration / Frontend Editor request or not.
+         *
+         * Page Builders can set this to true to allow Media Library Organizer and its Addons to load its
+         * functionality.
+         *
+         * @since   1.0.7
+         *
+         * @param   bool    $is_admin_or_frontend_editor    Is WordPress Administration / Frontend Editor request.
+         * @param   array   $_REQUEST                       $_REQUEST data                
+         */
+        $is_admin_or_frontend_editor = apply_filters( 'media_library_organizer_is_admin_or_frontend_editor', $is_admin_or_frontend_editor, $_REQUEST );
+       
+        // Return filtered result 
+        return $is_admin_or_frontend_editor;
+
     }
 
     /**

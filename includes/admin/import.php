@@ -64,7 +64,14 @@ class Media_Library_Organizer_Import {
             );
         }
 
-        // Allow devs to filter import sources
+        /**
+         * Define supported Import Sources, where data can be imported from into this Plugin (for example,
+         * from another Media Library based Plugin).
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $import_sources     Supported Import Sources
+         */
         $import_sources = apply_filters( 'media_library_organizer_import_get_import_sources', $import_sources );
 
         // Return

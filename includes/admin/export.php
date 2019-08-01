@@ -46,7 +46,13 @@ class Media_Library_Organizer_Export {
             'user-options'  => $this->base->get_class( 'settings' )->get_settings( 'user-options' ),
         );
 
-        // Allow addons to add their own settings to the export file now
+        /**
+         * Define settings data to include in the Export JSON file
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $settings   Settings Data to include in Export JSON file
+         */
         $settings = apply_filters( 'media_library_organizer_export', $settings );
 
         // Build JSON

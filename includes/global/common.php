@@ -49,8 +49,76 @@ class Media_Library_Organizer_Common {
             $options[ $user->ID ] = $user->user_login;
         }
 
+        /**
+         * Defines the available Author options.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Authors (WordPress Users)
+         */
+        $options = apply_filters( 'media_library_organizer_common_get_author_options', $options );
+
         // Return filtered results
-        return apply_filters( 'media_library_organizer_common_get_author_options', $options );
+        return $options;
+
+    }
+
+    /**
+     * Helper method to return the operator options for WP_Query calls
+     *
+     * @since   1.0.7
+     *
+     * @return  array           Operator Options
+     */
+    public function get_operator_options() {
+
+        // Build options
+        $options = array(
+            'AND'       => __( 'All', 'media-library-organizer' ),
+            'OR'        => __( 'Any', 'media-library-organizer' ),         
+        );
+
+        /**
+         * Defines the available comparison operator options.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Comparison Operators
+         */
+        $options = apply_filters( 'media_library_organizer_common_get_operator_options', $options );
+
+        // Return filtered results
+        return $options;
+
+    }
+
+    /**
+     * Helper method to return the position options
+     *
+     * @since   1.0.7
+     *
+     * @return  array           Position Options
+     */
+    public function get_position_options() {
+
+        // Build options
+        $options = array(
+            'top'       => __( 'Above', 'media-library-organizer' ),
+            'bottom'    => __( 'Below', 'media-library-organizer' ),  
+            'top_bottom'=> __( 'Above and Below', 'media-library-organizer' ),       
+        );
+
+        /**
+         * Defines the available layout position options.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Layout Positions
+         */
+        $options = apply_filters( 'media_library_organizer_common_get_position_options', $options );
+
+        // Return filtered results
+        return $options;
 
     }
 
@@ -75,8 +143,17 @@ class Media_Library_Organizer_Common {
             'post_date'     => __( 'Uploaded Date', 'media-library-organizer' ),           
         );
 
+        /**
+         * Defines the available WP_Query compatible order by options.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Order By Options
+         */
+        $options = apply_filters( 'media_library_organizer_common_get_orderby_options', $options );
+
         // Return filtered results
-        return apply_filters( 'media_library_organizer_common_get_orderby_options', $options );
+        return $options;
 
     }
 
@@ -89,8 +166,19 @@ class Media_Library_Organizer_Common {
      */
     public function get_orderby_default() {
 
-        // Return filtered result
-        return apply_filters( 'media_library_organizer_common_get_orderby_default', 'date' );
+        $default = 'date';
+
+        /**
+         * Defines the default order_by value for WP_Query queries
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Layout Positions
+         */
+        $default = apply_filters( 'media_library_organizer_common_get_orderby_default', $default );
+
+        // Return filtered results
+        return $default;
 
     }
 
@@ -109,8 +197,17 @@ class Media_Library_Organizer_Common {
             'DESC'    => __( 'Descending (Z-A)', 'media-library-organizer' ),
         );
 
+        /**
+         * Defines the available WP_Query compatible order options.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Order Options
+         */
+        $options = apply_filters( 'media_library_organizer_common_get_order_options', $options );
+
         // Return filtered results
-        return apply_filters( 'media_library_organizer_common_get_order_options', $options );
+        return $options;
 
     }
 
@@ -123,8 +220,19 @@ class Media_Library_Organizer_Common {
      */
     public function get_order_default() {
 
-        // Return filtered result
-        return apply_filters( 'media_library_organizer_common_get_order_default', 'DESC' );
+        $default = 'DESC';
+
+        /**
+         * Defines the default order_by value for WP_Query queries
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Layout Positions
+         */
+        $default = apply_filters( 'media_library_organizer_common_get_order_default', $default );
+
+        // Return filtered results
+        return $default;
 
     }
 
@@ -210,8 +318,16 @@ class Media_Library_Organizer_Common {
 
         }
 
-        $options = apply_filters( 'media_library_organizer_common_get_attachment_display_settings_link_to', $options, $file_type );
+        /**
+         * Defines the available Attachment Display Settings: Link To options.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Attachment Display Settings: Link To Options
+         */
+        $options = apply_filters( 'media_library_organizer_common_get_attachment_display_settings_link_to', $options );
 
+        // Return filtered results
         return $options;
 
     }
@@ -235,8 +351,16 @@ class Media_Library_Organizer_Common {
             )
         );
 
+        /**
+         * Defines the available WordPress registered Image Sizes.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $options    Attachment Display Settings: Link To Options
+         */
         $options = apply_filters( 'media_library_organizer_common_get_attachment_display_settings_size', $options );
 
+        // Return filtered results
         return $options;
 
     }
@@ -278,7 +402,16 @@ class Media_Library_Organizer_Common {
             $hierarchical_terms = $this->add_child_terms_recursive( $taxonomy, $hierarchical_terms, $hierarchy, $term->term_id, 1 );
         }
 
-        // Return
+        /**
+         * Defines the available hierarchical terms for the given Taxonomy.
+         *
+         * @since   1.0.7
+         *
+         * @param   array   $hierarchical_terms    Hierarchical Terms
+         */
+        $hierarchical_terms = apply_filters( 'media_library_organizer_common_get_terms_hierarchical', $hierarchical_terms, $taxonomy, $hierarchy );
+
+        // Return filtered results
         return $hierarchical_terms;
 
     }
@@ -331,7 +464,19 @@ class Media_Library_Organizer_Common {
      */
     public function get_media_view() {
 
-        return ( get_user_option( 'media_library_mode', get_current_user_id() ) ? get_user_option( 'media_library_mode', get_current_user_id() ) : 'grid' );
+        $media_view = ( get_user_option( 'media_library_mode', get_current_user_id() ) ? get_user_option( 'media_library_mode', get_current_user_id() ) : 'grid' );
+
+        /**
+         * Defines the current Media View the user is on (either list or grid).
+         *
+         * @since   1.0.7
+         *
+         * @param   string  $media_view     Media View
+         */
+        $media_view = apply_filters( 'media_library_organizer_common_get_terms_hierarchical', $media_view );
+
+        // Return filtered result
+        return $media_view;
 
     }
 

@@ -40,7 +40,8 @@ Media Library Organizer has in built importers, allowing you to migrate from oth
 >
 > - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Auto Categorize Media">Auto Categorization</a>:** Automatically categorize uploaded Images with automatic object detection (e.g. a boat, animal or person)<br />
 > - **<a href="https://wpmedialibrary.com/addons/bulk-quick-edit" title="WordPress Bulk and Quick Edit Media">Bulk & Quick Edit Addon</a>:**  Add Bulk and Quick Edit capabilities for Media in <b>both</b> List and Grid views, and define metadata and Categories<b>before</b> uploading to the Media Library<br />
-> - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Media Library Defaults">Defaults Addon</a>:** Define Default Metadata and Categories when uploading files, and default Attachment Display Settings (Alignment, Link To, Size) when inserting Media into Posts<br />
+> - **<a href="https://wpmedialibrary.com/addons/defaults" title="WordPress Media Library Defaults">Defaults Addon</a>:** Define Default Metadata and Categories when uploading files, and default Attachment Display Settings (Alignment, Link To, Size) when inserting Media into Posts<br />
+> - **<a href="https://wpmedialibrary.com/addons/dynamic-galleries" title="WordPress Dynamic Galleries">Dynamic Galleries</a>:** Extends WordPress' native [gallery] shortcode, displaying Dynamic Galleries by Category, Author, Search Terms and more, with Pagination.<br />
 > - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Unzip Archives to Media Library">ZIP Addon</a>:** Automatically extract files within a ZIP file when uploading it to the Media Library, and ZIP multiple existing files in the Media Library<br />
 > - **Support:** Access to one on one priority email support<br />
 >
@@ -81,6 +82,12 @@ Yes! This can be enabled by using the Defaults Addon.
 
 On the Media > Add New upload screen, you can define the Title, Caption, Alt Tag, Description and Categories to apply to the file(s) that you upload.
 
+= How do I output Images by Media Category? =
+
+The Dynamic Galleries Addon adds support to WordPress' [gallery] shortcode, where you can specify one or more Media Categories to display Images from.
+
+Other options include displaying by uploader, search terms and paginating Galleries.
+
 == Screenshots ==
 
 1. Categorization Filters and Sort Filters on Media Screen
@@ -89,6 +96,10 @@ On the Media > Add New upload screen, you can define the Title, Caption, Alt Tag
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.0.7 =
+* Added: Integration with Beaver Builder
+* Added: Integration with Kallyas Theme's Zion Builder
 
 = 1.0.6 =
 * Fix: PHP error: Trying to get property term_id of non-object
