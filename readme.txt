@@ -97,6 +97,9 @@ Other options include displaying by uploader, search terms and paginating Galler
 
 == Changelog ==
 
+= 1.0.8 =
+* Added: Integration with Divi Frontend Builder
+
 = 1.0.7 =
 * Added: Integration with Beaver Builder
 * Added: Integration with Kallyas Theme's Zion Builder

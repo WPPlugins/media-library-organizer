@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.0.7
+* Version: 1.0.8
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -66,7 +66,7 @@ class Media_Library_Organizer {
         $this->plugin->displayName  = 'Media Library Organizer';
         $this->plugin->folder       = plugin_dir_path( __FILE__ );
         $this->plugin->url          = plugin_dir_url( __FILE__ );
-        $this->plugin->version      = '1.0.7';
+        $this->plugin->version      = '1.0.8';
         $this->plugin->home_url     = 'https://wpmedialibrary.com';
         $this->plugin->support_url  = 'https://wpmedialibrary.com/documentation';
         $this->plugin->purchase_url = 'https://wpmedialibrary.com/pricing';
@@ -144,6 +144,16 @@ class Media_Library_Organizer {
         if ( isset( $_REQUEST ) && ! empty( $_REQUEST ) ) {
             // Beaver Builder
             if ( array_key_exists( 'fl_builder', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Divi
+            if ( array_key_exists( 'et_fb', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Elementor
+            if ( array_key_exists( 'action', $_REQUEST ) && sanitize_text_field( $_REQUEST['action'] ) == 'elementor' ) {
                 return true;
             }
 
