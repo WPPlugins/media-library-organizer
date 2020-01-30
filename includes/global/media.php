@@ -56,11 +56,17 @@ class Media_Library_Organizer_Media {
         // Add query arguments to the WP_Query which is run when filtering Attachments in the List View
         add_filter( 'pre_get_posts', array( $this, 'filter_attachments_list' ) );
 
+        // Define fields to display when editing an attachment in the WordPress Admin
+        add_filter( 'add_meta_boxes_attachment', array( $this, 'attachment_edit_form_fields' ), 10, 1 );
+
+        // Save fields when the attachment is saved in the WordPress Admin
+        add_action( 'edit_attachment', array( $this, 'attachment_edit_save_fields' ), 10, 1 );
+
         // Define fields to display when editing an attachment in a modal
-        add_filter( 'attachment_fields_to_edit', array( $this, 'add_fields' ), 10, 2 );
+        add_filter( 'attachment_fields_to_edit', array( $this, 'attachment_edit_modal_form_fields' ), 10, 2 );
 
         // Save Categories when the attachment is saved in a modal
-        add_filter( 'attachment_fields_to_save', array( $this, 'save_fields' ), 10, 2 );
+        add_filter( 'attachment_fields_to_save', array( $this, 'attachment_edit_modal_save_fields' ), 10, 2 );
 
         // Register Backbone Media Modal Views
         add_filter( 'print_media_templates', array( $this, 'print_media_templates' ) );
@@ -87,10 +93,10 @@ class Media_Library_Organizer_Media {
             return;
         }
 
-        // Determine the currently selected Taxonomy Term, orderby and order parameters
-        $current_term = false;
+        // Determine the currently selected Taxonomy Term Slug, orderby and order parameters
+        $current_term_slug = false;
         if ( isset( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
-            $current_term = sanitize_text_field( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
+            $current_term_slug = sanitize_text_field( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
         }
 
         // Determine the current orderby
@@ -132,11 +138,11 @@ class Media_Library_Organizer_Media {
                 'show_count'        => true,
                 'hide_empty'        => false,
                 'echo'              => true,
-                'selected'          => $current_term,
+                'selected'          => $current_term_slug,
                 'hierarchical'      => true,
                 'name'              => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'id'                => '',
-                'class'             => '',
+                'class'             => ( $this->base->get_class( 'settings' )->get_setting( 'general', 'taxonomy_autocomplete' ) ? 'media-library-organizer-selectize' : '' ),
                 'taxonomy'          => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'value_field'       => 'slug',
             ) );
@@ -398,6 +404,46 @@ class Media_Library_Organizer_Media {
     }
 
     /**
+     * Adds Meta Boxes to the Attachment Edit view.
+     *
+     * @since   1.0.9
+     *
+     * @param   WP_Post     $post   Attachment Post
+     */
+    public function attachment_edit_form_fields( $post ) {
+
+        /**
+         * Adds Meta Boxes to the Attachment Edit view.
+         *
+         * @since   1.0.9
+         *
+         * @param   WP_Post     $post   Attachment Post
+         */
+        do_action( 'media_library_organizer_media_attachment_edit_form_fields', $post );
+
+    }
+
+    /**
+     * Save Meta Box Fields when saving an Attachment
+     *
+     * @since   1.0.9
+     *
+     * @param   int     $post_id    Post ID
+     */
+    public function attachment_edit_save_fields( $post_id ) {
+
+        /**
+         * Save Meta Box fields when saving an Attachment
+         *
+         * @since   1.0.9
+         *
+         * @param   WP_Post     $post   Attachment Post
+         */
+        do_action( 'media_library_organizer_media_attachment_save_fields', $post_id );
+
+    }
+
+    /**
      * Adds the Taxonomy as a checkbox list in the Attachment Modal view.
      *
      * By default, WordPress adds all Taxonomies as input[type=text] when editing an attachment.
@@ -411,7 +457,7 @@ class Media_Library_Organizer_Media {
      * @param   WP_Post     $post           Attachment Post
      * @return  array                       Attachment Form Fields
      */
-    public function add_fields( $form_fields, $post = null ) {
+    public function attachment_edit_modal_form_fields( $form_fields, $post = null ) {
 
         // Determine the current screen we're on
         $screen = get_current_screen();
@@ -433,6 +479,16 @@ class Media_Library_Organizer_Media {
             'input'     => 'html',
             'html'      => $this->terms_checkbox_modal( $this->taxonomy->name, $post ),
         );
+
+        /**
+         * Defines the fields to display when editing an Attachment in the modal.
+         *
+         * @since   1.0.9
+         *
+         * @param   array       $form_fields    Form Fields
+         * @param   WP_Post     $post           Attachment Post
+         */
+        $form_fields = apply_filters( 'media_library_organizer_media_attachment_edit_modal_form_fields', $form_fields, $post );
 
         // Return
         return $form_fields;
@@ -535,14 +591,14 @@ class Media_Library_Organizer_Media {
      * @param   array     $attachment       Attachment $_POST['attachment'] data (not used)
      * @return  array                       Attachment Post
      */
-    public function save_fields( $post, $attachment ) {
+    public function attachment_edit_modal_save_fields( $post, $attachment ) {
 
         // Determine the current screen we're on
         $screen = get_current_screen();
-
+        
         // Bail if we're on the attachment post screen, as this screen saves
         // the taxonomy correctly.
-        if ( $screen->base == 'post' ) {
+        if ( isset( $screen->base ) && $screen->base == 'post' ) {
             return $post;
         }
 
@@ -574,6 +630,17 @@ class Media_Library_Organizer_Media {
 
         // Term IDs were selected, so associate them with this Attachment
         wp_set_object_terms( $post['ID'], $term_ids, $this->base->get_class( 'taxonomy' )->taxonomy_name, false );
+
+        /**
+         * Save form field data from the Attachment modal against the Attachment.
+         *
+         * @since   1.0.9
+         *
+         * @param   array     $post         Attachment Post
+         * @param   array     $attachment   Attachment $_POST['attachment'] data (not used)
+         * @param   array     $_REQUEST     Form Fields Data
+         */
+        do_action( 'media_library_organizer_media_attachment_edit_modal_save_fields', $post, $attachment, $_REQUEST );
 
         // Return
         return $post;

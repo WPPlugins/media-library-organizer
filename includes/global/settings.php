@@ -263,15 +263,16 @@ class Media_Library_Organizer_Settings {
         $defaults = array(
             // General
             'general'   => array(
-                'taxonomy_enabled'  => 1,
-                'orderby_enabled'   => 1,
-                'order_enabled'     => 1,
+                'taxonomy_enabled'      => 1,
+                'taxonomy_autocomplete' => 0,
+                'orderby_enabled'       => 1,
+                'order_enabled'         => 1,
             ),
 
             // User Options
             'user-options' => array(
-                'orderby_enabled'   => 1,
-                'order_enabled'     => 1,
+                'orderby_enabled'       => 1,
+                'order_enabled'         => 1,
             ),
         );
 

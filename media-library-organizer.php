@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.0.8
+* Version: 1.0.9
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -66,7 +66,7 @@ class Media_Library_Organizer {
         $this->plugin->displayName  = 'Media Library Organizer';
         $this->plugin->folder       = plugin_dir_path( __FILE__ );
         $this->plugin->url          = plugin_dir_url( __FILE__ );
-        $this->plugin->version      = '1.0.8';
+        $this->plugin->version      = '1.0.9';
         $this->plugin->home_url     = 'https://wpmedialibrary.com';
         $this->plugin->support_url  = 'https://wpmedialibrary.com/documentation';
         $this->plugin->purchase_url = 'https://wpmedialibrary.com/pricing';
@@ -94,32 +94,103 @@ class Media_Library_Organizer {
 
         $this->classes = new stdClass;
 
-        // Admin - only load in wp-admin
-        if ( is_admin() ) {
-            $this->classes->admin           = new Media_Library_Organizer_Admin( self::$instance );
-            $this->classes->export          = new Media_Library_Organizer_Export( self::$instance );
-            $this->classes->import          = new Media_Library_Organizer_Import( self::$instance );
-            $this->classes->install         = new Media_Library_Organizer_Install( self::$instance );
-            $this->classes->notices         = new Media_Library_Organizer_Notices( self::$instance );
+        $this->initialize_admin();
+        $this->initialize_frontend();
+        $this->initialize_admin_or_frontend_editor();
+        $this->initialize_cli();
+        $this->initialize_global();
+
+    }
+
+    /**
+     * Initialize classes for the WordPress Administration interface
+     *
+     * @since   1.0.9
+     */
+    private function initialize_admin() {
+
+        // Bail if this request isn't for the WordPress Administration interface
+        if ( ! is_admin() ) {
+            return;
         }
 
-        // Global - always load
+        $this->classes->admin           = new Media_Library_Organizer_Admin( self::$instance );
+        $this->classes->export          = new Media_Library_Organizer_Export( self::$instance );
+        $this->classes->import          = new Media_Library_Organizer_Import( self::$instance );
+        $this->classes->install         = new Media_Library_Organizer_Install( self::$instance );
+        $this->classes->notices         = new Media_Library_Organizer_Notices( self::$instance );
+
+    }
+
+    /**
+     * Initialize classes for the frontend web site
+     *
+     * @since   1.0.9
+     */
+    private function initialize_frontend() {
+
+        // Bail if this request isn't for the frontend web site
+        if ( is_admin() ) {
+            return;
+        }
+
+        $this->classes->frontend        = new Media_Library_Organizer_Frontend( self::$instance );
+        
+    }
+
+    /**
+     * Initialize classes for WP-CLI
+     *
+     * @since   1.0.9
+     */
+    private function initialize_cli() {
+
+        // Bail if WP-CLI isn't installed on the server
+        if ( ! class_exists( 'WP_CLI' ) ) {
+            return;
+        }
+        
+        // In CLI mode, is_admin() is not called, so we need to require the classes that
+        // the CLI commands may use.
+        $this->classes->cli             = new Media_Library_Organizer_CLI( self::$instance );
+
+    }
+
+    /**
+     * Initialize classes for the WordPress Administration interface or a frontend Page Builder
+     *
+     * @since   1.0.9
+     */
+    private function initialize_admin_or_frontend_editor() {
+
+        // Bail if this request isn't for the WordPress Administration interface and isn't for a frontend Page Builder
+        if ( ! $this->is_admin_or_frontend_editor() ) {
+            return;
+        }
+
+        $this->classes->ajax            = new Media_Library_Organizer_AJAX( self::$instance );
+        $this->classes->editor          = new Media_Library_Organizer_Editor( self::$instance );
+        $this->classes->media           = new Media_Library_Organizer_Media( self::$instance );
+        $this->classes->taxonomy_walker = new Media_Library_Organizer_Taxonomy_Walker( self::$instance );
+        $this->classes->upload          = new Media_Library_Organizer_Upload( self::$instance );
+        
+    }
+
+    /**
+     * Initialize classes used everywhere
+     *
+     * @since   1.0.9
+     */
+    private function initialize_global() {
+
         $this->classes->common              = new Media_Library_Organizer_Common( self::$instance );
         $this->classes->filesystem          = new Media_Library_Organizer_Filesystem( self::$instance );
         $this->classes->mime                = new Media_Library_Organizer_MIME( self::$instance );
         $this->classes->settings            = new Media_Library_Organizer_Settings( self::$instance );
+        $this->classes->shortcode           = new Media_Library_Organizer_Shortcode( self::$instance );
         $this->classes->taxonomy            = new Media_Library_Organizer_Taxonomy( self::$instance );
         $this->classes->user_option         = new Media_Library_Organizer_User_Option( self::$instance );
 
-        // Admin or Frontend Page Builder - only load in wp-admin or when editing a frontend page builder,
-        // as these fire various action and filter hooks that visitors don't need
-        if ( $this->is_admin_or_frontend_editor() ) {
-            $this->classes->editor          = new Media_Library_Organizer_Editor( self::$instance );
-            $this->classes->media           = new Media_Library_Organizer_Media( self::$instance );
-            $this->classes->taxonomy_walker = new Media_Library_Organizer_Taxonomy_Walker( self::$instance );
-            $this->classes->upload          = new Media_Library_Organizer_Upload( self::$instance );
-        }
-          
     }
 
     /**

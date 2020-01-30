@@ -3,7 +3,7 @@ Contributors: wpmedialibrary
 Donate link: https://wpmedialibrary.com
 Tags: media categories, media organizer, media search, media library
 Requires at least: 4.5
-Tested up to: 5.2.2
+Tested up to: 5.3.2
 Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
@@ -88,6 +88,10 @@ The Dynamic Galleries Addon adds support to WordPress' [gallery] shortcode, wher
 
 Other options include displaying by uploader, search terms and paginating Galleries.
 
+= Can I edit and display EXIF metadata? =
+
+Yes! This can be enabled by using the EXIF and IPTC Addon.
+
 == Screenshots ==
 
 1. Categorization Filters and Sort Filters on Media Screen
@@ -96,6 +100,11 @@ Other options include displaying by uploader, search terms and paginating Galler
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.0.9 =
+* Added: Settings: General: Autocomplete Search option for Media Categories Dropdown
+* Fix: Settings: Change General tab CSS class to avoid conflict with WordPress 5.3.2
+* Fix: Settings: Accessibility: Replaced Titles with <label> elements that focus the given input element on click
 
 = 1.0.8 =
 * Added: Integration with Divi Frontend Builder

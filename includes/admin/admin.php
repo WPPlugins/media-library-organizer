@@ -59,7 +59,7 @@ class Media_Library_Organizer_Admin {
         $mode = $this->base->get_class( 'common' )->get_media_view();
 
         // If we're on the Media screen, enqueue
-        if ( $screen->id == 'upload' || $screen->id == 'media' ) {
+        if ( $screen->id == 'upload' || $screen->id == 'media' || $screen->id == 'attachment' ) {
             $this->enqueue_scripts_css( 'media', $screen, $screens, $mode );
             return;
         }
@@ -396,7 +396,7 @@ class Media_Library_Organizer_Admin {
                         'name'          => 'general',
                         'label'         => __( 'General', 'media-library-organizer' ),
                         'documentation' => $this->base->plugin->support_url,
-                        'menu_icon'     => 'filter',
+                        'menu_icon'     => 'general',
                     ),
                     'user-options' => array(
                         'name'          => 'user-options',

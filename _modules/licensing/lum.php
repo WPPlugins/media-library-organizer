@@ -79,10 +79,10 @@ class Licensing_Update_Manager {
     /**
      * Constructor.
      *
-     * @since 1.0.0
+     * @since   1.0.0
      * 
-     * @param object $plugin    WordPress Plugin
-     * @param string $endpoint  Licensing Endpoint
+     * @param   object  $plugin    WordPress Plugin
+     * @param   string  $endpoint  Licensing Endpoint
      */
     public function __construct( $plugin, $endpoint ) {
 
@@ -102,6 +102,9 @@ class Licensing_Update_Manager {
             add_action( 'init', array( $this, 'manage_addons' ), 2 );
             add_action( str_replace( '-', '_', $this->plugin->name ) . '_admin_menu', array( $this, 'admin_menu' ), 98 );
 
+            // Plugin Actions
+            add_filter( 'plugin_action_links_' . $this->plugin->name . '/' . $this->plugin->name . '.php', array( $this, 'add_action_link' ), 10, 2 );
+
             // Check for Addon Updates
             add_filter( 'pre_set_site_transient_update_plugins',    array( $this, 'update_addon_check' ) );
             add_filter( 'plugins_api',                              array( $this, 'plugins_api' ), 10, 3 );
@@ -118,6 +121,9 @@ class Licensing_Update_Manager {
 
             // Support
             add_action( 'plugins_loaded', array( $this, 'maybe_redirect' ) );
+
+            // Deactivation
+            add_action( 'wp_ajax_wpzinc_dashboard_deactivation_modal_submit', array( $this, 'deactivation_modal_submit' ) );
         }
         
     }
@@ -212,6 +218,7 @@ class Licensing_Update_Manager {
         wp_register_script( 'lum-admin',                    $this->licensing_url . 'assets/js/min/admin-min.js',                    array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-clipboard',          $this->licensing_url . 'assets/js/min/clipboard-min.js',                array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-conditional',        $this->licensing_url . 'assets/js/min/jquery.form-conditionals-min.js', array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'lum-admin-deactivation',       $this->licensing_url . 'assets/js/min/deactivation-min.js',             array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-inline-search',      $this->licensing_url . 'assets/js/min/inline-search-min.js',            array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-media-library',      $this->licensing_url . 'assets/js/min/media-library-min.js',            array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'lum-admin-modal',              $this->licensing_url . 'assets/js/min/modal-min.js',                    array( 'jquery' ), $this->plugin->version, true );
@@ -229,6 +236,114 @@ class Licensing_Update_Manager {
             li#menu-posts-<?php echo $this->plugin->name; ?> ul.wp-submenu li:last-child a { color: #74bf84; }
         </style>
         <?php
+
+    }
+
+    /**
+     * Adds Plugin Action Links to the Plugin when activated in the Plugins Screen,
+     * as well as loading the deactivation Javascript and action for the modal view
+     * if we're on a Free Plugin.
+     *
+     * @since   1.0.0
+     *
+     * @param   array   $links  Action Links
+     * @param   string  $file   Plugin File
+     * @return  array           Action Links
+     */
+    public function add_action_link( $links, $file ) {
+
+        // Late enqueue deactivation script
+        wp_enqueue_script( 'lum-admin-deactivation' );
+        wp_localize_script( 'lum-admin-deactivation', 'wpzinc_dashboard', array(
+            'plugin'    => array(
+                'name'      => $this->plugin->name,
+            ),
+        ) );
+
+        // Late bind loading the deactivation modal HTML
+        add_action( 'admin_footer', array( $this, 'output_deactivation_modal' ) );
+
+        // Add Links
+        $links[] = '<a href="' . $this->get_upgrade_url( 'plugins' ) . '" target="_blank">' . __( 'Upgrade', $this->plugin->name ) . '</a>';
+
+        /**
+         * Filter the action links
+         *
+         * @since   1.0.0
+         *
+         * @param   array   $links          Action Links
+         * @param   string  $plugin_name    Plugin Name
+         * @param   object  $plugin         Plugin
+         */
+        $links = apply_filters( 'wpzinc_dashboard_add_action_link', $links, $this->plugin->name, $this->plugin );
+
+        // Return
+        return $links;
+
+    }
+
+    /**
+     * Outputs the Deactivation Modal HTML, which is displayed by Javascript
+     *
+     * @since   1.0.0
+     */
+    public function output_deactivation_modal() {
+
+        // Define the deactivation reasons
+        $reasons = array(
+            'not_working'       => __( 'The Plugin didn\'t work', $this->plugin->name ),
+            'not_required'      => __( 'I no longer need the Plugin', $this->plugin->name ),
+            'better_alternative'=> __( 'I found a better Plugin', $this->plugin->name ),
+            'temporary'         => __( 'This is just a temporary deactivation', $this->plugin->name ),
+            'other'             => __( 'Other', $this->plugin->name ),  
+        );
+
+        /**
+         * Filter the deactivation reasons
+         *
+         * @since   1.0.0
+         *
+         * @param   array   $reasons        Reasons
+         * @param   string  $plugin_name    Plugin Name
+         * @param   object  $plugin         Plugin
+         */
+        $reasons = apply_filters( 'wpzinc_dashboard_output_deactivation_modal_reasons', $reasons, $this->plugin->name, $this->plugin );
+
+        // Bail if no reasons are given
+        if ( empty( $reasons ) || count( $reasons ) == 0 ) {
+            return;
+        }
+
+        // Output modal, which will be displayed when the user clicks deactivate on this plugin.
+        require_once( $this->plugin->folder . '/_modules/licensing/views/deactivation-modal.php' );
+
+    }
+
+    /**
+     * Sends the deactivation reason
+     *
+     * @since   1.0.0
+     */
+    public function deactivation_modal_submit() {
+
+        // Build args
+        $args = array(
+            'product'       => sanitize_text_field( $_REQUEST['product'] ),
+            'reason'        => sanitize_text_field( $_REQUEST['reason'] ),
+            'reason_text'   => sanitize_text_field( $_REQUEST['reason_text'] ),
+            'reason_email'  => sanitize_text_field( $_REQUEST['reason_email'] ),
+            'site_url'      => str_replace( parse_url( get_bloginfo( 'url' ), PHP_URL_SCHEME ) . '://', '', get_bloginfo( 'url' ) ),
+        );
+
+        // Send deactivation reason
+        $response = wp_remote_get( $this->endpoint . '/index.php?' . http_build_query( $args ) );
+        
+        // Return error or success, depending on the result
+        if ( is_wp_error( $response ) ) {
+            wp_send_json_error( $response->get_error_message(), wp_remote_retrieve_response_code( $response ) );
+        }
+
+        wp_send_json_success( wp_remote_retrieve_body( $response ) );
 
     }
 
@@ -552,6 +667,7 @@ class Licensing_Update_Manager {
             delete_site_transient( $this->plugin->name . '_valid' );
             delete_site_transient( $this->plugin->name . '_version' );
             delete_site_transient( $this->plugin->name . '_package' );
+            wp_cache_delete( 'alloptions', 'options' );
             return false;
         }
 
@@ -576,6 +692,7 @@ class Licensing_Update_Manager {
             // Could not connect to licensing server
             // Assume the license key is valid, so the plugin can run, but don't permit updates right now
             set_site_transient( $this->plugin->name . '_valid', 1, ( HOUR_IN_SECONDS * 12 ) );
+            wp_cache_delete( 'alloptions', 'options' );
 
             $this->notices['errors'][] = sprintf( __( '%s: Could not connect to the licensing server. Please try again later.', 'wp-simple-seo' ), $this->plugin->displayName );
             return true;
@@ -588,6 +705,7 @@ class Licensing_Update_Manager {
             // Something went wrong
             // Assume the license key is valid, so the plugin can run, but don't permit updates right now
             set_site_transient( $this->plugin->name . '_valid', 1, ( HOUR_IN_SECONDS * 12 ) );
+            wp_cache_delete( 'alloptions', 'options' );
 
             $this->notices['errors'][] = sprintf( __( '%s: Response from the licensing server was invalid. Please try again later.', 'wp-simple-seo' ), $this->plugin->displayName );
             return true;
@@ -600,6 +718,7 @@ class Licensing_Update_Manager {
         if ( is_null( $result ) ) {
             // Something went wrong
             delete_site_transient( $this->plugin->name . '_valid' );
+            wp_cache_delete( 'alloptions', 'options' );
 
             $this->notices['errors'][] = sprintf( __( '%s: Response from the licensing server was not in the expected format. Please try again later.', 'wp-simple-seo' ), $this->plugin->displayName );
             return false;
@@ -608,6 +727,7 @@ class Licensing_Update_Manager {
         // Check license key is valid
         if ( (int) $result->code != 1 ) {
             delete_site_transient( $this->plugin->name . '_valid' );
+            wp_cache_delete( 'alloptions', 'options' );
             
             // Define error message as license key is not valid
             $this->notices['errors'][] = $this->plugin->displayName . ': ' . (string) $result->codeDescription;
@@ -620,6 +740,7 @@ class Licensing_Update_Manager {
         if ( isset( $result->products ) ) {
             set_site_transient( $this->plugin->name . '_products', $result->products, ( HOUR_IN_SECONDS * 12 ) );
         }
+        wp_cache_delete( 'alloptions', 'options' );
         $this->notices['success'][] = $this->plugin->displayName . ': ' . (string) $result->codeDescription;
         
         return true;
@@ -730,6 +851,7 @@ class Licensing_Update_Manager {
 
         // Store in a transient
         set_transient( $this->plugin->name . '_addons', $result->products, DAY_IN_SECONDS );
+        wp_cache_delete( 'alloptions', 'options' );
 
         // Return products
         return $result->products;
@@ -975,6 +1097,7 @@ class Licensing_Update_Manager {
     public function clear_transients() {
 
         delete_transient( $this->plugin->name . '_addons' );
+        wp_cache_delete( 'alloptions', 'options' );
 
     }
 
@@ -1001,6 +1124,26 @@ class Licensing_Update_Manager {
             wp_redirect( $this->get_upgrade_url( 'menu' ) );
             die();
         }
+
+    }
+
+    /**
+     * Returns the Upgrade URL for this Plugin.
+     *
+     * Adds Google Analytics UTM tracking, and optional coupon flag
+     *
+     * @since   1.0.0
+     *
+     * @param   string  $utm_content    UTM Content Value
+     * @return  string                  Upgrade URL
+     */
+    public function get_upgrade_url( $utm_content = '' ) {
+
+        // Build URL
+        $url = $this->plugin->purchase_url . '?utm_source=wordpress&utm_medium=link&utm_content=' . $utm_content . '&utm_campaign=general';
+
+        // Return
+        return $url;
 
     }
 

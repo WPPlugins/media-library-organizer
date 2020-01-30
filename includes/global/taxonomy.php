@@ -51,7 +51,7 @@ class Media_Library_Organizer_Taxonomy {
      * @since   1.0.0
      */
     public function register_taxonomy() {
-        
+
         // Register taxonomy
         register_taxonomy( $this->taxonomy_name, array( 'attachment' ), array(
             'labels'                => array(

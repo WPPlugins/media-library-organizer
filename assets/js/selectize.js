@@ -7,6 +7,15 @@ function mediaLibraryOrganizerSelectizeInit() {
 
     ( function( $ ) {
 
+    	/**
+		 * Selectize Instances: Simple
+		 */
+		$( 'select.media-library-organizer-selectize' ).each( function() {
+
+			$( this ).selectize();
+			
+		} );
+
 	    /**
 		 * Selectize Instances: WordPress AJAX Search
 		 */
@@ -85,6 +94,10 @@ function mediaLibraryOrganizerSelectizeInit() {
 function mediaLibraryOrganizerSelectizeDestroy() {
 
 	( function( $ ) {
+
+		$( 'select.media-library-organizer-selectize' ).selectize().each( function() {
+			this.selectize.destroy();
+		} );
 
 		$( 'select.media-library-organizer-selectize-search' ).selectize().each( function() {
 			this.selectize.destroy();

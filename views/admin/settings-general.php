@@ -31,10 +31,10 @@
 
                 <div class="option">
                     <div class="left">
-                        <strong><?php _e( 'Media Categories', 'media-library-organizer' ); ?></strong>
+                        <label for="general_taxonomy_enabled"><?php _e( 'Media Categories', 'media-library-organizer' ); ?></label>
                     </div>
                     <div class="right">
-                        <select name="general[taxonomy_enabled]" size="1">
+                        <select name="general[taxonomy_enabled]" id="general_taxonomy_enabled" size="1">
                             <option value="1"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
                         </select>
@@ -43,10 +43,26 @@
 
                 <div class="option">
                     <div class="left">
-                        <strong><?php _e( 'Sorting', 'media-library-organizer' ); ?></strong>
+                        <label for="general_taxonomy_autocomplete"><?php _e( 'Autocomplete Search', 'media-library-organizer' ); ?></label>
                     </div>
                     <div class="right">
-                        <select name="general[orderby_enabled]" size="1">
+                        <select name="general[taxonomy_autocomplete]" id="general_taxonomy_autocomplete" size="1">
+                            <option value="1"<?php selected( $this->get_setting( 'general', 'taxonomy_autocomplete' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
+                            <option value="0"<?php selected( $this->get_setting( 'general', 'taxonomy_autocomplete' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
+                        </select>
+
+                        <p class="description">
+                            <?php _e( 'If enabled, the Media Categories dropdown filter provides an autocomplete search option. This is useful if your site has lots of Media Categories', 'media-library-organizer' ); ?>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="option">
+                    <div class="left">
+                        <label for="general_orderby_enabled"><?php _e( 'Sorting', 'media-library-organizer' ); ?></label>
+                    </div>
+                    <div class="right">
+                        <select name="general[orderby_enabled]" id="general_orderby_enabled" size="1">
                             <option value="1"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
                         </select>
@@ -55,10 +71,10 @@
 
                 <div class="option">
                     <div class="left">
-                        <strong><?php _e( 'Sort Order', 'media-library-organizer' ); ?></strong>
+                        <label for="general_order_enabled"><?php _e( 'Sort Order', 'media-library-organizer' ); ?></label>
                     </div>
                     <div class="right">
-                        <select name="general[order_enabled]" size="1">
+                        <select name="general[order_enabled]" id="general_order_enabled" size="1">
                             <option value="1"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
                         </select>
@@ -79,10 +95,10 @@
 
                 <div class="option">
                     <div class="left">
-                        <strong><?php _e( 'Sorting', 'media-library-organizer' ); ?></strong>
+                        <label for="user_options_orderby_enabled"><?php _e( 'Sorting', 'media-library-organizer' ); ?></label>
                     </div>
                     <div class="right">
-                        <select name="user-options[orderby_enabled]" size="1">
+                        <select name="user-options[orderby_enabled]" id="user_options_orderby_enabled" size="1">
                             <option value="1"<?php selected( $this->get_setting( 'user-options', 'orderby_enabled' ), 1 ); ?>><?php _e( 'Remember', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'user-options', 'orderby_enabled' ), 0 ); ?>><?php _e( 'Don\'t Remember', 'media-library-organizer' ); ?></option>
                         </select>
@@ -95,10 +111,10 @@
 
                 <div class="option">
                     <div class="left">
-                        <strong><?php _e( 'Sort Order', 'media-library-organizer' ); ?></strong>
+                        <label for="user_options_order_enabled"><?php _e( 'Sort Order', 'media-library-organizer' ); ?></label>
                     </div>
                     <div class="right">
-                        <select name="user-options[order_enabled]" size="1">
+                        <select name="user-options[order_enabled]" id="user_options_order_enabled" size="1">
                             <option value="1"<?php selected( $this->get_setting( 'user-options', 'order_enabled' ), 1 ); ?>><?php _e( 'Remember', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'user-options', 'order_enabled' ), 0 ); ?>><?php _e( 'Don\'t Remember', 'media-library-organizer' ); ?></option>
                         </select>

@@ -33,15 +33,45 @@ jQuery( document ).ready( function( $ ) {
         $( 'input, select', $( form ) ).each( function( i ) {
             // Skip if no data-shortcode attribute
             if ( typeof $( this ).data( 'shortcode' ) === 'undefined' ) {
-                return true; // Skip this entry
+                return true;
             }
 
             // Skip if the value is empty
+            if ( ! $( this ).val() ) {
+                return true;
+            }
             if ( $( this ).val().length == 0 ) {
                 return true;
             }
 
-            shortcode += ' ' + $( this ).data( 'shortcode' ) + '="' + $( this ).val() + '"';
+            // Get shortcode attribute
+            var key = $( this ).data( 'shortcode' ),
+                val = $( this ).val();
+
+            // If the shortcode attribute is within curly braces, the shortcode attribute
+            // is the value of another field
+            if ( key.search( '}' ) > -1 && key.search( '{' ) > -1 ) {
+                // Remove curly braces
+                key = key.replace( /{|}/gi, function ( x ) {
+                    return '';
+                } );
+
+                // Get value of input/select, which will form our attribute
+                key = $( key, $( this ).parent().parent() ).val();
+            }
+
+            // If a prepend is specified, prepend the key with it now
+            if ( typeof ( $( this ).data( 'shortcode-prepend' ) ) !== 'undefined' ) {
+                key = $( this ).data( 'shortcode-prepend' ) + key;
+            }
+
+            // If the value is an array (i.e. from selectize), implode it now
+            if ( Array.isArray( val ) ) {
+                val = val.join( ',' );
+            }
+
+            // Append attribute and value to shortcode string
+            shortcode += ' ' + key.trim() + '="' + val.trim() + '"';
         } );
 
         // Close Shortcode

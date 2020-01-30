@@ -58,7 +58,7 @@ class Media_Library_Organizer_Notices {
      * 
      * @since   1.0.0
      *
-     * @param   object $base    Base Plugin Class
+     * @param   object  $base    Base Plugin Class
      */
     public function __construct( $base ) {
 

@@ -40,25 +40,28 @@
 
 							    <form name="post" method="post" action="<?php echo $_SERVER['REQUEST_URI']; ?>" id="<?php echo $this->plugin->name; ?>">  
 								    <div class="option">
-									    <?php
-									    // If the license key is defined in wp-config, just display it here and don't provide any options.
-									    if ( $screen['data']['license_key_is_constant'] ) {
-									    	?>
-									    	<p class="description">
-									    		<?php _e( 'Your license key is defined in your wp-config.php file. To change it, edit that file.', $this->plugin->name ); ?>
-									    	</p>
-					                        <?php
-									    } else {
-									    	?>
-									    	<p class="description">
-										    	<?php 
-										    	echo sprintf( __( 'If you have purchased a license for %s, enter your license key below. This will then enable installation and activation options for the Addons below.', $this->plugin->name ), $this->plugin->displayName ); 
-										    	?>
-										    </p>
+								    	<div class="full">
 										    <?php
-									    }          
-									    ?>
-								    	<input type="text" name="<?php echo $this->plugin->name; ?>[license_key]" value="<?php echo $screen['data']['license_key']; ?>" class="widefat"<?php echo ( $screen['data']['license_key_is_constant'] ? ' disabled="disabled"' : '' ); ?> />
+										    // If the license key is defined in wp-config, just display it here and don't provide any options.
+										    if ( $screen['data']['license_key_is_constant'] ) {
+										    	?>
+										    	<p class="description">
+										    		<?php _e( 'Your license key is defined in your wp-config.php file. To change it, edit that file.', $this->plugin->name ); ?>
+										    	</p>
+			                                    <input type="password" name="ignored" value="****************************************" class="widefat" disabled="disabled" />
+						                        <?php
+										    } else {
+										    	?>
+										    	<p class="description">
+											    	<?php 
+											    	echo sprintf( __( 'If you have purchased a license for %s, enter your license key below. This will then enable installation and activation options for the Addons below.', $this->plugin->name ), $this->plugin->displayName ); 
+											    	?>
+											    </p>
+											    <?php
+										    }          
+										    ?>
+									    	<input type="<?php echo ( $screen['data']['license_key_valid'] ? 'password' : 'text' ); ?>" name="<?php echo $this->plugin->name; ?>[license_key]" value="<?php echo $screen['data']['license_key']; ?>" class="widefat"<?php echo ( $screen['data']['license_key_is_constant'] ? ' disabled="disabled"' : '' ); ?> />
+									    </div>
 								    </div>
 
 								    <?php
@@ -89,6 +92,8 @@
 							    </form>
 						    </div>
 					    </div>
+
+					    <hr />
 
 					    <!-- Addons -->
 					    <div id="available-addons">

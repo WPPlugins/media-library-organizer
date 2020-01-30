@@ -31,10 +31,10 @@
 
                 <div class="option">
                     <div class="left">
-                        <strong><?php _e( 'JSON File', 'media-library-organizer' ); ?></strong>
+                        <label for="file"><?php _e( 'JSON File', 'media-library-organizer' ); ?></label>
                     </div>
                     <div class="right">
-                        <input type="file" name="import" />
+                        <input type="file" id="file" name="import" />
                         <br />
                         <input name="submit" type="submit" class="button button-primary" value="<?php _e( 'Import', 'media-library-organizer' ); ?>" />              
                     </div>

@@ -1,6 +1,13 @@
 jQuery( document ).ready( function( $ ) {
 
 	/**
+	 * Initialize Selectize Instances
+	 */
+	if ( typeof mediaLibraryOrganizerSelectizeInit !== 'undefined' ) {
+		mediaLibraryOrganizerSelectizeInit();
+	}
+
+	/**
 	 * Category Tabs
 	 */
 	$( 'body' ).on( 'click', '#mlo-category-tabs a', function( e ) {
@@ -32,6 +39,7 @@ jQuery( document ).ready( function( $ ) {
 
 	/**
 	 * Adds the Taxonomy Filter to wp.media.view.AttachmentFilters, for Backbone views
+	 * @TODO Add support for selectize autocomplete version, if enabled
 	 */
 	if ( media_library_organizer_media.settings.taxonomy_enabled == 1 ) {
 		var MediaLibraryOrganizerTaxonomyFilter = wp.media.view.AttachmentFilters.extend( {

@@ -16,10 +16,16 @@ function wp_zinc_tabs_init() {
 			var nav_tab_container 			= $( this ),
 				nav_tab_panels_container 	= $( nav_tab_container ).data( 'panels-container' ),
 				nav_tab_panel 				= $( nav_tab_container ).data( 'panel' ),
-				nav_tab_active 				= $( nav_tab_container ).data( 'active' ); 
+				nav_tab_active 				= $( nav_tab_container ).data( 'active' ),
+				match_height 				= $( nav_tab_container ).data( 'match-height' ); // Useful when using tabbed UI in TinyMCE modals
 
 			// Call update
 			wp_zinc_tabs_update( nav_tab_container, nav_tab_panels_container, nav_tab_panel, nav_tab_active, $( 'a.' + nav_tab_active, $( nav_tab_container ) ).attr( 'href' ) );
+
+			// If fix height is set, define the height of the content areas to match the parent of the nav tab container
+			if ( typeof match_height !== 'undefined' ) {
+				$( nav_tab_panels_container ).height( $( match_height ).innerHeight() );
+			}
 
 			// Register a listener when a tab is clicked
 			$( nav_tab_container ).on( 'click.wpzinc_tabs', 'a', function( e ) {
