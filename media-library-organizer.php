@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.0.9
+* Version: 1.1.1
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -27,7 +27,7 @@ class Media_Library_Organizer {
     public static $instance;
 
     /**
-     * Holds the plugin information object.
+     * Plugin
      *
      * @since   1.0.0
      *
@@ -36,13 +36,13 @@ class Media_Library_Organizer {
     public $plugin = '';
 
     /**
-     * Holds the licensing class object.
+     * Dashboard
      *
-     * @since   1.0.0
+     * @since   3.1.4
      *
      * @var     object
      */
-    public $licensing = '';
+    public $dashboard = '';
 
     /**
      * Classes
@@ -54,34 +54,44 @@ class Media_Library_Organizer {
     public $classes = '';
 
     /**
-    * Constructor. Acts as a bootstrap to load the rest of the plugin
-    *
-    * @since    1.0.0
-    */
+     * Constructor. Acts as a bootstrap to load the rest of the plugin
+     *
+     * @since    1.0.0
+     */
     public function __construct() {
 
         // Plugin Details
-        $this->plugin               = new stdClass;
-        $this->plugin->name         = 'media-library-organizer';
-        $this->plugin->displayName  = 'Media Library Organizer';
-        $this->plugin->folder       = plugin_dir_path( __FILE__ );
-        $this->plugin->url          = plugin_dir_url( __FILE__ );
-        $this->plugin->version      = '1.0.9';
-        $this->plugin->home_url     = 'https://wpmedialibrary.com';
-        $this->plugin->support_url  = 'https://wpmedialibrary.com/documentation';
-        $this->plugin->purchase_url = 'https://wpmedialibrary.com/pricing';
-        $this->plugin->review_notice = sprintf( __( 'Thanks for using %s to organize your Media Library!', $this->plugin->name ), $this->plugin->displayName );
+        $this->plugin                   = new stdClass;
+        $this->plugin->name             = 'media-library-organizer';
+        $this->plugin->displayName      = 'Media Library Organizer';
+        $this->plugin->author_name      = 'Media Library Organizer';
+        $this->plugin->version          = '1.1.1';
+        $this->plugin->buildDate        = '2020-06-25 18:00:00';
+        $this->plugin->requires         = '5.0';
+        $this->plugin->tested           = '5.4.2';
+        $this->plugin->folder           = plugin_dir_path( __FILE__ );
+        $this->plugin->url              = plugin_dir_url( __FILE__ );
+        $this->plugin->documentation_url= 'https://wpmedialibrary.com/documentation';
+        $this->plugin->support_url      = 'https://wpmedialibrary.com/support';
+        $this->plugin->upgrade_url      = 'https://wpmedialibrary.com/pricing';
+        $this->plugin->review_name      = 'media-library-organizer';
+        $this->plugin->review_notice    = sprintf( __( 'Thanks for using %s to organize your Media Library!', $this->plugin->name ), $this->plugin->displayName );
 
-        // Licensing Submodule
-        if ( ! class_exists( 'Licensing_Update_Manager' ) ) {
-            require_once( $this->plugin->folder . '_modules/licensing/lum.php' );
+        // Dashboard Submodule
+        if ( ! class_exists( 'WPZincDashboardWidget' ) ) {
+            require_once( $this->plugin->folder . '_modules/dashboard/dashboard.php' );
         }
-        $this->licensing = new Licensing_Update_Manager( $this->plugin, 'https://wpmedialibrary.com', $this->plugin->name );
+        $this->dashboard = new WPZincDashboardWidget( $this->plugin, 'https://wpmedialibrary.com/wp-content/plugins/lum-deactivation' );
+
+        // License Submodule
+        // If the Pro version is installed, make its licensing object available here for screens
+        if ( function_exists( 'Media_Library_Organizer_Pro' ) && class_exists( 'LicensingUpdateManager' ) ) {
+            $this->licensing = Media_Library_Organizer_Pro()->licensing;
+        }
 
         // Defer loading of Plugin Classes
         add_action( 'init', array( $this, 'initialize' ), 1 );
         add_action( 'init', array( $this, 'upgrade' ), 2 );
-        add_action( 'init', array( $this, 'maybe_export' ), 3 );
 
     }
 
@@ -210,11 +220,29 @@ class Media_Library_Organizer {
             return true;
         }
 
+        // Pro
+        if ( isset( $_SERVER ) ) {
+            if ( strpos( sanitize_text_field( $_SERVER['REQUEST_URI'] ), '/pro/' ) !== false ) {
+                return true;
+            }
+            if ( strpos( sanitize_text_field( $_SERVER['REQUEST_URI'] ), '/x/' ) !== false ) {
+                return true;
+            }
+            if ( strpos( sanitize_text_field( $_SERVER['REQUEST_URI'] ), 'cornerstone-endpoint' ) !== false ) {
+                return true;
+            }
+        }
+
         // If the request global exists, check for specific request keys which tell us
         // that we're using a frontend editor
         if ( isset( $_REQUEST ) && ! empty( $_REQUEST ) ) {
             // Beaver Builder
             if ( array_key_exists( 'fl_builder', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Cornerstone (AJAX)
+            if ( array_key_exists( '_cs_nonce', $_REQUEST ) ) {
                 return true;
             }
 
@@ -230,6 +258,26 @@ class Media_Library_Organizer {
 
             // Kallyas
             if ( array_key_exists( 'zn_pb_edit', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Oxygen
+            if ( array_key_exists( 'ct_builder', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Thrive Architect
+            if ( array_key_exists( 'tve', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Visual Composer
+            if ( array_key_exists( 'vcv-editable', $_REQUEST ) ) {
+                return true;
+            }
+
+            // WPBakery Page Builder
+            if ( array_key_exists( 'vc_editable', $_REQUEST ) ) {
                 return true;
             }
         }
@@ -273,43 +321,6 @@ class Media_Library_Organizer {
     }
 
     /**
-     * If the Export button was clicked, generate a JSON file and prompt its download now
-     *
-     * @since   1.0.0
-     */
-    public function maybe_export() {
-
-        // Bail if we're not in the WordPress Admin interface
-        if ( ! is_admin() ) {
-            return;
-        }
-
-        // Get current screen
-        $screen = $this->get_class( 'admin' )->get_current_screen();
-        if ( ! $screen || is_wp_error( $screen ) ) {
-            return;
-        }
-
-        // Check we're on the Import / Export screen
-        if ( $screen['name'] != 'import-export' ) {
-            return;
-        }
-
-        // Check we requested the export action
-        if ( ! isset( $_GET['export'] ) ) {
-            return;
-        }
-        if ( $_GET['export'] != 1 ) {
-            return;
-        }
-
-        // Get export data
-        $settings = $this->get_class( 'export' )->export();
-        $this->get_class( 'export' )->force_file_download( $settings ); // This ends the PHP operation
-
-    }
-
-    /**
      * Returns the given class
      *
      * @since   1.0.5
@@ -322,14 +333,14 @@ class Media_Library_Organizer {
         // to avoid a PHP fatal error.
         if ( ! isset( $this->classes->{ $name } ) ) {
             // Define the error
-            $error = new WP_Error( 'media_library_organizer_get_class', sprintf( __( 'Media Library Organizer: Error: Could not load Plugin class <strong>%s</strong>', 'media-library-organizer' ), $name ) );
+            $error = new WP_Error( 'media_library_organizer_get_class', sprintf( __( '%s: Error: Could not load Plugin class <strong>%s</strong>', $this->plugin->name ), $this->plugin->displayName, $name ) );
              
             // Depending on the request, return or display an error
             // Admin UI
             if ( is_admin() ) {  
                 wp_die(
                     $error,
-                    __( 'Media Library Organizer: Error', 'media-library-organizer' ),
+                    sprintf( __( '%s: Error', $this->plugin->name ), $this->plugin->displayName ),
                     array(
                         'back_link' => true,
                     )
@@ -382,7 +393,7 @@ function Media_Library_Organizer_Autoloader( $class_name ) {
     // Break the class name into an array
     $class_path = explode( '_', $class_name );
 
-    // Bail if it's not a minimum length (i.e. doesn't potentially have Media_Library_Organizer Autolinker)
+    // Bail if it's not a minimum length (i.e. doesn't potentially have Media_Library_Organizer)
     if ( count( $class_path ) < $class_parts_count ) {
         return;
     }
@@ -404,19 +415,17 @@ function Media_Library_Organizer_Autoloader( $class_name ) {
 
     // Define the paths with file name we need to include
     $include_paths = array(
-        dirname( __FILE__ ) . '/includes/admin/' . $file_name,
-        dirname( __FILE__ ) . '/includes/global/' . $file_name,
+        dirname( __FILE__ ) . '/includes/admin/',
+        dirname( __FILE__ ) . '/includes/global/',
     );
 
     // Iterate through the include paths to find the file
-    foreach ( $include_paths as $path_file ) {
-        if ( file_exists( $path_file ) ) {
-            require_once( $path_file );
+    foreach ( $include_paths as $path ) {
+        if ( file_exists( $path . '/' . $file_name ) ) {
+            require_once( $path . '/' . $file_name );
             return;
         }
     }
-
-    // If here, we couldn't find the file!
 
 }
 spl_autoload_register( 'Media_Library_Organizer_Autoloader' );

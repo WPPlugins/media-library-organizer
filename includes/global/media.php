@@ -71,6 +71,9 @@ class Media_Library_Organizer_Media {
         // Register Backbone Media Modal Views
         add_filter( 'print_media_templates', array( $this, 'print_media_templates' ) );
 
+        // Output HTML in the Upload List and Grid Views
+        add_action( 'admin_footer-upload.php', array( $this, 'media_library_footer' ) );
+
     }
 
     /**
@@ -129,7 +132,7 @@ class Media_Library_Organizer_Media {
 
         // Taxonomy Filter
         if ( $this->base->get_class( 'settings' )->get_setting( 'general', 'taxonomy_enabled' ) ) {
-            wp_dropdown_categories( array(
+            $taxonomy_filter_args = array(
                 'show_option_all'   => __( 'All Media Categories', 'media-library-organizer' ),
                 'show_option_none'   => __( '(Unassigned)', 'media-library-organizer' ),
                 'option_none_value' => -1,
@@ -141,47 +144,37 @@ class Media_Library_Organizer_Media {
                 'selected'          => $current_term_slug,
                 'hierarchical'      => true,
                 'name'              => $this->base->get_class( 'taxonomy' )->taxonomy_name,
-                'id'                => '',
-                'class'             => ( $this->base->get_class( 'settings' )->get_setting( 'general', 'taxonomy_autocomplete' ) ? 'media-library-organizer-selectize' : '' ),
+                'id'                => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'taxonomy'          => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'value_field'       => 'slug',
-            ) );
+            );
+
+            /**
+             * Define the wp_dropdown_categories() compatible arguments for the Media Categories Taxonomy Filter
+             * in the Media Library List View
+             *
+             * @since   1.1.1
+             *
+             * @param   array $taxonomy_filters_args    wp_dropdown_categories() compatible arguments
+             */
+            $taxonomy_filter_args = apply_filters( 'media_library_organizer_media_output_list_table_filters_taxonomy_filter_args', $taxonomy_filter_args );
+
+            wp_dropdown_categories( $taxonomy_filter_args );
         }
 
-        // Order By Filter
-        if ( $this->base->get_class( 'settings' )->get_setting( 'general', 'orderby_enabled' ) ) {
-            $orderby = $this->base->get_class( 'common' )->get_orderby_options();
-            if ( ! empty( $orderby ) ) {
-                ?>
-                <select name="orderby" id="mlo-orderby" size="1">
-                    <?php
-                    foreach ( $orderby as $key => $value ) {
-                        ?>
-                        <option value="<?php echo $key; ?>"<?php selected( $current_orderby, $key ); ?>><?php echo $value; ?></option>
-                        <?php
-                    }
-                    ?>
-                </select>
-                <?php
-            }
-        }
+        /**
+         * Outputs Taxonomy Filters and Sorting in the Attachment WP_List_Table
+         *
+         * @since   1.1.1
+         */
+        do_action( 'media_library_organizer_media_output_list_table_filters' );
 
-        // Order Filter
-        if ( $this->base->get_class( 'settings' )->get_setting( 'general', 'order_enabled' ) ) {
-            $order = $this->base->get_class( 'common' )->get_order_options();
-            if ( ! empty( $order ) ) {
-                ?>
-                <select name="order" id="mlo-order" size="1">
-                    <?php
-                    foreach ( $order as $key => $value ) {
-                        ?>
-                        <option value="<?php echo $key; ?>"<?php selected( $current_order, $key ); ?>><?php echo $value; ?></option>
-                        <?php
-                    }
-                    ?>
-                </select>
-                <?php
-            }
+        // Order By and Order Filters
+        if (  $this->base->get_class( 'settings' )->get_setting( 'general', 'orderby_enabled' ) ||
+              $this->base->get_class( 'settings' )->get_setting( 'general', 'order_enabled' ) ) {
+
+            include( $this->base->plugin->folder . '/views/global/media-list-view-order.php' );
+
         }
 
     }
@@ -197,8 +190,15 @@ class Media_Library_Organizer_Media {
      */
     public function enqueue_js_css() {
 
-        // JS: Media
-        wp_enqueue_script( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/js/media.js', array( 'media-editor', 'media-views' ), false, true );
+        // If SCRIPT_DEBUG is enabled, load unminified versions
+        if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
+            $ext = '';
+        } else {
+            $ext = 'min';
+        }
+
+        // JS: Enqueue
+        wp_enqueue_script( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'media' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'media-editor', 'media-views' ), false, true );
         wp_localize_script( $this->base->plugin->name . '-media', 'media_library_organizer_media', array(
             'order'     => $this->base->get_class( 'common' )->get_order_options(),
             'orderby'   => $this->base->get_class( 'common' )->get_orderby_options(),
@@ -216,25 +216,53 @@ class Media_Library_Organizer_Media {
             'user_options' => array(
                 'orderby_enabled'   => $this->base->get_class( 'settings' )->get_setting( 'user-options', 'orderby_enabled' ),
                 'orderby'           => $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'orderby' ),
-
-                'order_enabled'     => $this->base->get_class( 'settings' )->get_setting( 'user-options', 'order_enabled' ),
-                'order'             => $this->base->get_class( 'user_option' )->get_option( get_current_user_id(), 'order' ),
             ),
         ) );
 
-        // JS: Register Scripts
-        wp_register_script( $this->base->plugin->name . '-modal', $this->base->plugin->url . 'assets/js/modal.js', array( 'media-editor', 'media-views' ), false, true );
-        wp_register_script( $this->base->plugin->name . '-selectize', $this->base->plugin->url . 'assets/js/selectize.js', array( 'jquery' ), false, true );
+        // JS: Register
+        wp_register_script( $this->base->plugin->name . '-modal', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'modal' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'media-editor', 'media-views' ), false, true );
+        wp_register_script( $this->base->plugin->name . '-selectize', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'selectize' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'wpzinc-admin-selectize', 'jquery' ), false, true );
         
-        // CSS: Media
+        // Define the selectize DOM selectors
+        $selectize_selectors = array(
+            'simple'    => array( 
+                'select.media-library-organizer-selectize',
+            ),
+            'multiple'  => array(
+                'select.media-library-organizer-selectize-multiple',
+            ),
+            'ajax'      => array(
+                'select.media-library-organizer-selectize-search',
+            ),
+        );
+
+        /**
+         * Defines the selectize DOM selectors for various Selectize JS instances, such as
+         * Simple and AJAX implementations
+         *
+         * @since   1.1.1
+         *
+         * @param   array   $selectize_selectors    Selectize DOM Selectors
+         */
+        $selectize_selectors = apply_filters( 'media_library_organizer_media_enqueue_js_css_selectize_selectors', $selectize_selectors );
+        
+        // JS: Localize
+        wp_localize_script( $this->base->plugin->name . '-selectize', 'media_library_organizer_selectize', array(
+            'selectors' => $selectize_selectors,
+        ) );
+
+        // CSS
         wp_enqueue_style( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/css/media.css' );
+        wp_enqueue_style( 'wpzinc-admin-selectize' );
 
         /**
          * Enqueue JS and CSS for Media Views.
          *
          * @since   1.0.7
+         *
+         * @param   string  $ext    If defined, output minified JS and CSS
          */
-        do_action( 'media_library_organizer_media_enqueue_js_css' );
+        do_action( 'media_library_organizer_media_enqueue_js_css', $ext );
 
     }
 
@@ -323,6 +351,46 @@ class Media_Library_Organizer_Media {
             return $query;
         }
 
+        // File Type
+        if ( isset( $_REQUEST['mlo-file-type'] ) ) {
+            $file_type = sanitize_text_field( $_REQUEST['mlo-file-type'] );
+            $post_mime_types = get_post_mime_types();
+            $filter_applied = false;
+
+            foreach ( array_keys( $post_mime_types ) as $type ) {
+                if ( "post_mime_type:$type" == $file_type ) {
+                    $query->set( 'post_mime_type',  $type );
+                    $query->query['post_mime_type'] = $type;
+                    $filter_applied = true;
+                    break;
+                }
+            }
+
+            if ( ! $filter_applied ) {
+                /**
+                 * Filter Attachments by File Type, if a Filter has not yet been applied.
+                 *
+                 * @since   1.1.1
+                 *
+                 * @param   WP_Query    $query      WordPress Query
+                 * @param   string      $file_type  File Type
+                 */
+                $query = apply_filters( 'media_library_organizer_media_filter_attachments_list_file_type', $query, $file_type );
+            }
+
+            // Unattached
+            if ( sanitize_text_field( $_REQUEST['mlo-file-type'] ) == 'detached' ) {
+                $query->set( 'post_parent',  0 );
+                $query->query['post_parent'] = 0;
+            }
+
+            // Mine
+            if ( sanitize_text_field( $_REQUEST['mlo-file-type'] ) == 'mine' ) {
+                $query->set( 'author',  get_current_user_id() );
+                $query->query['author'] = get_current_user_id();
+            }
+        }
+
         // Order By: Get / set User Options, if enabled
         if ( isset( $_REQUEST['orderby'] ) ) {
             // Store the chosen filter in the User's Options, if set to persist
@@ -343,7 +411,7 @@ class Media_Library_Organizer_Media {
             $query->query['orderby'] = $orderby;
         }
 
-        // Order By: Get / set User Options, if enabled
+        // Order: Get / set User Options, if enabled
         if ( isset( $_REQUEST['order'] ) ) {
             // Store the chosen filter in the User's Options, if set to persist
             if ( $this->base->get_class( 'settings' )->get_setting( 'user-options', 'order_enabled' ) ) {
@@ -665,7 +733,23 @@ class Media_Library_Organizer_Media {
         do_action( 'media_library_organizer_media_print_media_templates' );
 
     }
-    
+
+    /**
+     * Perform actions in the Media Library footer
+     *
+     * @since   1.1.1
+     */
+    public function media_library_footer() {
+
+        /**
+         * Perform actions in the Media Library footer
+         *
+         * @since   1.1.1.
+         */
+        do_action( 'media_library_organizer_media_media_library_footer' );
+
+    }
+
     /**
      * Returns the singleton instance of the class.
      *

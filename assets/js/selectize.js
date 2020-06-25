@@ -10,16 +10,27 @@ function mediaLibraryOrganizerSelectizeInit() {
     	/**
 		 * Selectize Instances: Simple
 		 */
-		$( 'select.media-library-organizer-selectize' ).each( function() {
+		$( media_library_organizer_selectize.selectors.simple.join( ', ' ) ).each( function() {
 
 			$( this ).selectize();
+			
+		} );
+
+		/**
+		 * Selectize Instances: Multiple Values
+		 */
+		$( media_library_organizer_selectize.selectors.multiple.join( ', ' ) ).each( function() {
+
+			$( this ).selectize( {
+				maxItems: 99999,
+			} );
 			
 		} );
 
 	    /**
 		 * Selectize Instances: WordPress AJAX Search
 		 */
-		$( 'select.media-library-organizer-selectize-search' ).each( function() {
+		$( media_library_organizer_selectize.selectors.ajax.join( ', ' ) ).each( function() {
 
 			var action 			= $( this ).data( 'action' ),
 				name 			= $( this ).attr( 'name' ),

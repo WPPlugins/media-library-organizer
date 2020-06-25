@@ -2,25 +2,26 @@
 Contributors: wpmedialibrary
 Donate link: https://wpmedialibrary.com
 Tags: media categories, media organizer, media search, media library
-Requires at least: 4.5
-Tested up to: 5.3.2
+Requires at least: 5.0
+Tested up to: 5.4.2
 Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
 
-Organize and Search your Media Library, quicker and easier.
+Categorize, Organize and Search your Media Library Images and Files, quicker and easier.
 
 == Description ==
 
 = Media Library Organization Plugin =
 
-Media Library Organizer is a simple, effective WordPress Plugin that allows you to categorize and search images, video and other media
-in your WordPress Media Library.
+Media Library Organizer is a simple, effective WordPress Plugin that allows you to categorize, organize and search images, video and 
+other media in your WordPress Media Library.
 
 = Features =
 
 * Categorize images, video and other media
 * Works with all Media Library views (Featured Image, Image Picker, Media Library List, Media Library Grid, Editing a Media Library item)
+* Works with most <a href="https://wpmedialibrary.com/documentation/media-library-organizer/page-builders/" rel="friend">Page Builders</a>
 * Search Media by Category
 * Sort Media by Category, Date or Name
 * Intuitive Category picker, seamlessly integrated into WordPress' native UI
@@ -35,17 +36,29 @@ Media Library Organizer has in built importers, allowing you to migrate from oth
 * Enhanced Media Library
 * Media Library Assistant
 
-> #### Premium Features
-> For additional features, <a href="https://wpmedialibrary.com/pricing" title="WordPress Media Library Organizer">purchase a license</a> to access Addons:<br />
+> #### Media Library Organizer Pro
+> <a href="https://wpmedialibrary.com/pricing" rel="friend" title="Media Library Organizer Pro">Media Library Organizer Pro</a> provides additional functionality:<br />
 >
-> - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Auto Categorize Media">Auto Categorization</a>:** Automatically categorize uploaded Images with automatic object detection (e.g. a boat, animal or person)<br />
-> - **<a href="https://wpmedialibrary.com/addons/bulk-quick-edit" title="WordPress Bulk and Quick Edit Media">Bulk & Quick Edit Addon</a>:**  Add Bulk and Quick Edit capabilities for Media in <b>both</b> List and Grid views, and define metadata and Categories<b>before</b> uploading to the Media Library<br />
-> - **<a href="https://wpmedialibrary.com/addons/defaults" title="WordPress Media Library Defaults">Defaults Addon</a>:** Define Default Metadata and Categories when uploading files, and default Attachment Display Settings (Alignment, Link To, Size) when inserting Media into Posts<br />
-> - **<a href="https://wpmedialibrary.com/addons/dynamic-galleries" title="WordPress Dynamic Galleries">Dynamic Galleries</a>:** Extends WordPress' native [gallery] shortcode, displaying Dynamic Galleries by Category, Author, Search Terms and more, with Pagination.<br />
-> - **<a href="https://wpmedialibrary.com/addons/auto-categorization" title="WordPress Unzip Archives to Media Library">ZIP Addon</a>:** Automatically extract files within a ZIP file when uploading it to the Media Library, and ZIP multiple existing files in the Media Library<br />
-> - **Support:** Access to one on one priority email support<br />
+> - **<a href="https://wpmedialibrary.com/features/auto-categorize-images/" rel="friend" title="Auto Categorize Media in WordPress">Auto Categorization</a>:** Automatically categorize images uploaded through WordPress using image recognition<br />
+> - **<a href="https://wpmedialibrary.com/features/bulk-quick-edit-media/" rel="friend" title="Auto Categorize Media in WordPress">Bulk and Quick Edit Media</a>:** Bulk and Quick Edit Titles, Descriptions, Categories and more<br />
+> - **<a href="https://wpmedialibrary.com/features/default-attributes/" rel="friend" title="Auto Categorize Media in WordPress">Default Attributes</a>:** Define Default Titles, Alt Tags, Captions, Descriptions and Categories for newly uploaded files where no data is specified<br />
+> - **<a href="https://wpmedialibrary.com/features/dynamic-galleries/" rel="friend" title="Auto Categorize Media in WordPress">Dynamic Galleries</a>:** Extend WordPress' [gallery] shortcode, building paginated, dynamic galleries by Media Category, Author, Search Terms and more.<br />
+> - **<a href="https://wpmedialibrary.com/features/exif-iptc/" rel="friend" title="Auto Categorize Media in WordPress">EXIF and IPTC</a>:** Read, write and display EXIF and IPTC image data<br />
+> - **<a href="https://wpmedialibrary.com/features/zip-unzip/" rel="friend" title="Auto Categorize Media in WordPress">ZIP and Unzip</a>:** Automatically unzip files when uploaded to the Media Library, and zip multiple Media Library files<br />
 >
-> [Upgrade](https://wpmedialibrary.com/pricing)
+> - **Support**<br />Access to one on one email support<br />
+> - **Documentation**<br />Detailed documentation on how to install and configure the plugin<br />
+> - **Updates**<br />Receive one click update notifications, right within your WordPress Adminstration panel<br />
+> - **Seamless Upgrade**<br />Retain all current settings when upgrading to Pro<br />
+>
+> [Upgrade to Media Library Organizer Pro](https://wpmedialibrary.com/pricing/)
+
+= Support =
+
+We will do our best to provide support through the WordPress forums. However, please understand that this is a free plugin, 
+so support will be limited. Please read this article on <a href="http://www.wpbeginner.com/beginners-guide/how-to-properly-ask-for-wordpress-support-and-get-it/">how to properly ask for WordPress support and get it</a>.
+
+If you require one to one email support, please consider <a href="http://wpmedialibrary.com/pricing" rel="friend">upgrading to the Pro version</a>.
 
 = Fully Documented =
 
@@ -54,11 +67,7 @@ covering all aspects of Media Library Organizer:
 
 <a href="https://wpmedialibrary.com/documentation" title="Media Library Organizer Documentation">https://wpmedialibrary.com/documentation</a>
 
-Best of all, you'll find contextual Documentation links from within Media Library Organizer's interface.
-
-= Fully Supported =
-
-> We truly want Media Library Organizer to be the best WordPress Media Library Organization Plugin.  If you have any questions, or something goes wrong, please reach out to us through the wordpress.org Support Forums. This not only helps fix your support issue, but improves Media Library Organizer for everyone.
+You'll also find contextual Documentation links from within Media Library Organizer's interface.
 
 == Installation ==
 
@@ -68,29 +77,7 @@ ZIP file via Plugins > Add New > Upload Plugin.
 
 == Frequently Asked Questions ==
 
-= Where can I find Bulk Categorization? =
 
-Bulk Editing existing files in the Media Library can be enabled by using the Bulk & Quick Edit Addon.
-
-With the Bulk & Quick Edit Addon, you're able to Bulk Edit Titles, Captions, Alt Tags, Descriptions and Categories for any number of selected files.
-
-The Quick Edit functionality provides the same Quick Edit option you're used to for your Posts and Pages, just applied to your Media Library. 
-
-= Can I define metadata and categories before uploading to the Media Library? =
-
-Yes! This can be enabled by using the Defaults Addon.
-
-On the Media > Add New upload screen, you can define the Title, Caption, Alt Tag, Description and Categories to apply to the file(s) that you upload.
-
-= How do I output Images by Media Category? =
-
-The Dynamic Galleries Addon adds support to WordPress' [gallery] shortcode, where you can specify one or more Media Categories to display Images from.
-
-Other options include displaying by uploader, search terms and paginating Galleries.
-
-= Can I edit and display EXIF metadata? =
-
-Yes! This can be enabled by using the EXIF and IPTC Addon.
 
 == Screenshots ==
 
@@ -100,6 +87,15 @@ Yes! This can be enabled by using the EXIF and IPTC Addon.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.1.1 (2020-06-25) =
+* Added: Filters: Option to enable or disable File Types filter
+* Added: Filters: File Type: Documents, Spreadsheets, Presentations and Text File Types
+* Fix: JS and CSS: Differentiate between Upload/Media and Edit Attachment screens for performance
+* Fix: Minified Javascript and CSS for performance
+
+= 1.1.0 (2020-06-04) =
+* Fix: Settings: General: Autocomplete Search option wouldn't always display for Media Categories Dropdown when enabled
 
 = 1.0.9 =
 * Added: Settings: General: Autocomplete Search option for Media Categories Dropdown

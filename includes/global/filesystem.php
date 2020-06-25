@@ -196,25 +196,4 @@ class Media_Library_Organizer_Filesystem {
 
     }
 
-    /**
-     * Returns the singleton instance of the class.
-     *
-     * @since       1.0.0
-     * @deprecated  1.0.5
-     *
-     * @return      object Class.
-     */
-    public static function get_instance() {
-
-        // Define class name
-        $name = 'filesystem';
-
-        // Warn the developer that they shouldn't use this function.
-        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
-
-        // Return the class
-        return Media_Library_Organizer()->get_class( $name );
-
-    }
-
 }

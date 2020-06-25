@@ -231,11 +231,11 @@ class Media_Library_Organizer_Attachment {
 
         // Bail if no media categories were assigned
         if ( ! is_array( $media_categories ) ) {
-            $this->media_categories = false;
+            $this->media_categories = array();
             return;
         }
         if ( count( $media_categories ) == 0 ) {
-            $this->media_categories = false;
+            $this->media_categories = array();
             return;
         }
 
@@ -245,6 +245,33 @@ class Media_Library_Organizer_Attachment {
         }
 
         $this->media_categories = $media_categories;
+        
+    }
+
+    /**
+     * Appends Media Categories for the current Attachment, preseving
+     * any existing Media Categories.
+     *
+     * To save the Media Categories, subsequently call update().
+     *
+     * @since   1.1.1
+     *
+     * @param   array   $media_categories   Media Categories
+     */
+    public function append_media_categories( $media_categories ) {
+
+        // Bail if no media categories were assigned
+        if ( ! is_array( $media_categories ) ) {
+            return;
+        }
+        if ( count( $media_categories ) == 0 ) {
+            return;
+        }
+
+        // Cast media categories as Term IDs
+        foreach ( $media_categories as $index => $term_id ) {
+            $this->media_categories[] = absint( sanitize_text_field( $term_id ) );
+        }
         
     }
 
@@ -321,25 +348,39 @@ class Media_Library_Organizer_Attachment {
      * Updates the Attachment in the WordPress database.
      *
      * @since   1.0.5
+     *
+     * @return  mixed   WP_Error | bool
      */
     public function update() {
 
         // Update the Post (Attachment)
-        wp_update_post( array(
+        $result = wp_update_post( array(
             'ID'                        => (int) $this->attachment_id,
             'post_title'                => $this->title,
             'post_excerpt'              => $this->caption,
             'post_content'              => $this->description,
-        ) );
+        ), true );
+
+        // Bail if an error occured
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
 
         // Update the Alt Tag
         update_post_meta( $this->attachment_id, '_wp_attachment_image_alt', $this->alt_text );
 
-        // Update the Media Categories
-        if ( ! $this->media_categories ) {
-            return;
+        // Exit if we don't need to update the Media Categories
+        if ( ! $this->has_media_categories() ) {
+            return true;
         }
-        wp_set_object_terms( $this->attachment_id, $this->media_categories, $this->taxonomy->name, false );
+        
+        // Update Media Categories
+        $result = wp_set_object_terms( $this->attachment_id, $this->media_categories, $this->taxonomy->name, false );
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        return true;
 
     }
 

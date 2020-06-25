@@ -29,12 +29,14 @@ class Media_Library_Organizer_Import {
         // Store base class
         $this->base = $base;
 
+        // Define Import Sources
+        add_filter( 'media_library_organizer_import_sources', array( $this, 'import_sources' ) );
+
         // Importers
         add_action( 'media_library_organizer_import', array( $this, 'import' ), 10, 2 );
 
         // Enhanced Media Library
-        add_action( 'media_library_organizer_import_view_enhanced_media_library', array( $this, 'import_enhanced_media_library_view' ) );
-        add_filter( 'media_library_organizer_import_enhanced_media_library', array( $this, 'import_enhanced_media_library' ) );
+        add_filter( 'media_library_organizer_import_third_party', array( $this, 'import_third_party' ), 10, 2 );
 
     }
 
@@ -47,32 +49,24 @@ class Media_Library_Organizer_Import {
      *
      * @since   1.0.0
      *
-     * @return  array   Import Sources
+     * @param   array   $import_sources     Import Sources
+     * @return  array                       Import Sources
      */
-    public function get_import_sources() {
-
-        // Determine which Plugins the user might be able to import data from
-        $import_sources = array();
+    public function import_sources( $import_sources ) {
 
         // Enhanced Media Library
         $eml = get_option( 'wpuxss_eml_version' );
         if ( ! empty( $eml ) && $eml != false ) {
-            $import_sources['enhanced_media_library'] = array(
-                'name'          => 'enhanced_media_library',
-                'label'         => __( 'Enhanced Media Library', 'media-library-organizer' ),
-                'documentation' => 'https://wpmedialibrary.com/documentation/import-export/import-from-enhanced-media-library/',
+            $import_sources['import_enhanced_media_library'] = array(
+                'name'          => 'import_enhanced_media_library',
+                'label'         => __( 'Import from Enhanced Media Library', 'media-library-organizer' ),
+                'view'          => $this->base->plugin->folder . 'views/admin/import-enhanced-media-library.php',
+                'data'          => array(
+                    'taxonomies' => get_option( 'wpuxss_eml_taxonomies' ),
+                ),
+                'documentation' => $this->base->plugin->documentation_url . '/import-export/import-from-enhanced-media-library/',
             );
         }
-
-        /**
-         * Define supported Import Sources, where data can be imported from into this Plugin (for example,
-         * from another Media Library based Plugin).
-         *
-         * @since   1.0.7
-         *
-         * @param   array   $import_sources     Supported Import Sources
-         */
-        $import_sources = apply_filters( 'media_library_organizer_import_get_import_sources', $import_sources );
 
         // Return
         return $import_sources;
@@ -85,18 +79,19 @@ class Media_Library_Organizer_Import {
      * @since   1.0.0
      *
      * @param   bool    $success    Success
-     * @param   array   $data       Array
+     * @param   array   $import     Array
      * @return  mixed               WP_Error | bool
      */
-    public function import( $success, $data ) {
+    public function import( $success, $import ) {
 
-        // Check data is an array
-        if ( ! is_array( $data ) ) {
-            return new WP_Error( 'media_library_organizer_error', __( 'Supplied file is not a valid JSON settings file, or has become corrupt.', 'media-library-organizer' ) );
+        // Bail if no data
+        if ( ! is_array( $import['data'] ) ) {
+            $this->errorMessage = __( 'Supplied file is not a valid JSON settings file, or has become corrupt.', 'media-library-organizer' );
+            return;
         }
 
         // Iterate through settings screens ($data), saving the settings
-        foreach ( $data as $type => $value ) {
+        foreach ( $import['data'] as $type => $value ) {
             $this->base->get_class( 'settings' )->update_settings( $type, $value );
         }
 
@@ -106,17 +101,20 @@ class Media_Library_Organizer_Import {
     }
 
     /**
-     * Outputs options on the Import screen for Enhanced Media Library
+     * Import data from a third party
      *
-     * @since   1.0.0
+     * @since   1.1.0
+     *
+     * @param   mixed   $success    WP_Error | bool
+     * @param   array   $import     Import Parameters
+     * @return  mixed               WP_Error | bool
      */
-    public function import_enhanced_media_library_view() {
+    public function import_third_party( $success, $import ) {
 
-        // Get the Taxonomies that Enhanced Media Library has registered
-        $taxonomies = get_option( 'wpuxss_eml_taxonomies' );
-
-        // Load view
-        include_once( $this->base->plugin->folder . 'views/admin/settings-import-enhanced-media-library.php' ); 
+        // Check which importer we need to run
+        if ( isset( $import['import_enhanced_media_library'] ) ) {
+            return $this->import_enhanced_media_library( $import );
+        }
 
     }
 
@@ -125,17 +123,14 @@ class Media_Library_Organizer_Import {
      *
      * @since   1.0.0
      *
-     * @param   bool    Success
-     * @return  mixed   WP_Error | bool
+     * @param   array   $import     Import Parameters
+     * @return  mixed               WP_Error | bool
      */
-    public function import_enhanced_media_library( $success = false ) {
-
-        // Get POST data
-        $data = $_POST;
+    public function import_enhanced_media_library( $import ) {
 
         // Bail if no Taxonomies were selected
-        if ( ! isset( $data['taxonomies'] ) || empty( $data['taxonomies'] ) ) {
-            return new WP_Error( 'media_library_organizer_import_enhanced_media_library', __( 'Please select at least one Taxonomy to import.', 'media-library-organizer' ) );
+        if ( ! isset( $import['taxonomies'] ) || empty( $import['taxonomies'] ) ) {
+            return new WP_Error( 'media_library_organizer_import_enhanced_media_library', __( 'Import from Enhanced Media Library: Please select at least one Taxonomy to import.', 'media-library-organizer' ) );
         }
 
         /**
@@ -146,7 +141,7 @@ class Media_Library_Organizer_Import {
         /**
          * 2. Taxonomy Terms
          */
-        foreach ( $data['taxonomies'] as $taxonomy ) {
+        foreach ( $import['taxonomies'] as $taxonomy ) {
 
             // Fetch Taxonomy Terms
             $terms = $this->get_terms( $taxonomy );
@@ -365,27 +360,6 @@ class Media_Library_Organizer_Import {
 
         // Return
         return $attachments_assoc;
-
-    }
-
-    /**
-     * Returns the singleton instance of the class.
-     *
-     * @since       1.0.0
-     * @deprecated  1.0.5
-     *
-     * @return      object Class.
-     */
-    public static function get_instance() {
-
-        // Define class name
-        $name = 'import';
-
-        // Warn the developer that they shouldn't use this function.
-        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
-
-        // Return the class
-        return Media_Library_Organizer()->get_class( $name );
 
     }
 

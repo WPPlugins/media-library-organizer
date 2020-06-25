@@ -123,6 +123,46 @@ class Media_Library_Organizer_Common {
     }
 
     /**
+     * Helper method to return the file type options for WP_Query calls
+     *
+     * @since   1.1.1
+     *
+     * @return  array   File Type options
+     */
+    public function get_file_type_options() {
+
+        global $post_mime_types, $avail_post_mime_types;
+
+        $options = array(
+            'all' => __( 'All media items' ),
+        );
+
+        foreach ( $post_mime_types as $mime_type => $label ) {
+            
+            $options[ 'post_mime_type:' . esc_attr( $mime_type ) ] = $label[0];
+        }
+
+        $options['detached'] = __( 'Unattached' );
+        $options['mine'] = _x( 'Mine', 'media items' );
+
+        /**
+         * Defines the available file type options for WP_Query calls
+         *
+         * @since   1.1.1
+         *
+         * @param   array   $options                File Type Options
+         * @param   array   $post_mime_types        Post MIME Types
+         * @param   array   $avail_post_mime_types  Available Post MIME Types
+         * @return  array                           File Type Options
+         */
+        $options = apply_filters( 'media_library_organizer_common_get_file_type_options', $options, $post_mime_types, $avail_post_mime_types );
+
+        // Return filtered results
+        return $options;
+
+    }
+
+    /**
      * Helper method to return the orderby options for WP_Query calls
      *
      * @since   1.0.0
@@ -473,7 +513,7 @@ class Media_Library_Organizer_Common {
          *
          * @param   string  $media_view     Media View
          */
-        $media_view = apply_filters( 'media_library_organizer_common_get_terms_hierarchical', $media_view );
+        $media_view = apply_filters( 'media_library_organizer_common_get_media_view', $media_view );
 
         // Return filtered result
         return $media_view;
@@ -481,23 +521,59 @@ class Media_Library_Organizer_Common {
     }
 
     /**
-     * Returns the singleton instance of the class.
+     * Determines if the WordPress URL is a local, non-web accessible URL.
      *
-     * @since       1.0.0
-     * @deprecated  1.0.5
+     * @since   1.1.0
      *
-     * @return      object Class.
+     * @return  bool    Locally Hosted Site
      */
-    public static function get_instance() {
+    public function is_local_host() {
 
-        // Define class name
-        $name = 'common';
+        // Get URL of site and its information
+        $url = parse_url( get_bloginfo( 'url' ) );
 
-        // Warn the developer that they shouldn't use this function.
-        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+        // Iterate through local host addresses to check if they exist
+        // in part of the site's URL host
+        foreach ( $this->get_local_hosts() as $local_host ) {
+            if ( strpos( $url['host'], $local_host ) !== false ) {
+                return true;
+            }
+        }
 
-        // Return the class
-        return Media_Library_Organizer()->get_class( $name );
+        // If here, we're not on a local host
+        return false;
+
+    }
+
+    /**
+     * Returns an array of domains and IP addresses that are non-web accessible
+     *
+     * @since   1.1.0
+     *
+     * @return  array   Non-web accessible Domains and IP addresses
+     */
+    private function get_local_hosts() {
+
+        // If domain is 127.0.0.1, localhost or .dev, don't count it towards the domain limit
+        // The user has a valid license key if they're here, so that's enough
+        // See: https://www.sqa.org.uk/e-learning/WebTech01CD/page_12.htm
+        $local_hosts = array(
+            'localhost',
+            '127.0.0.1',
+            '10.0.',            
+            '192.168.',
+            '.dev',
+            '.local',
+            '.localhost',
+            '.test',
+        );
+
+        // Add 172.16.0.* to 172.16.31.*
+        for ( $i = 0; $i <= 31; $i++ ) {
+            $local_hosts[] = '172.16.' . $i . '.';
+        }
+
+        return $local_hosts;
 
     }
 

@@ -29,15 +29,17 @@
                     </p>
                 </header>
 
-                <div class="option">
+                <div class="wpzinc-option">
                     <div class="left">
                         <label for="file"><?php _e( 'JSON File', 'media-library-organizer' ); ?></label>
                     </div>
                     <div class="right">
                         <input type="file" id="file" name="import" />
-                        <br />
-                        <input name="submit" type="submit" class="button button-primary" value="<?php _e( 'Import', 'media-library-organizer' ); ?>" />              
                     </div>
+                </div>
+
+                <div class="wpzinc-option">
+                    <input name="submit" type="submit" class="button button-primary" value="<?php _e( 'Import', 'media-library-organizer' ); ?>" />              
                 </div>
             </div>
         </div>
@@ -61,7 +63,7 @@
                         do_action( 'media_library_organizer_import_view_' . $import_source['name'] );
                         ?>
 
-                        <div class="option">
+                        <div class="wpzinc-option">
                             <input name="import_<?php echo $import_source['name']; ?>" type="submit" class="button button-primary" value="<?php _e( 'Import', 'media-library-organizer' ); ?>" />
                         </div>
                     </div>
@@ -83,7 +85,7 @@
                     </p>
                 </header>
 
-                <div class="option">
+                <div class="wpzinc-option">
                     <a href="admin.php?page=<?php echo $this->base->plugin->name; ?>-import-export&export=1" class="button button-primary" title="<?php _e( 'Export', 'media-library-organizer' ); ?>">
                         <?php _e( 'Export', 'media-library-organizer' ); ?>
                     </a>

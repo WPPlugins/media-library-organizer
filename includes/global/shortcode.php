@@ -30,20 +30,7 @@ class Media_Library_Organizer_Shortcode {
         $this->base = $base;
 
         // Register [gallery] shortcode filters
-        $this->register_gallery_filters();
-
-    }
-
-    /**
-     * Registers filters for the [gallery] shortcode output, allowing Addons
-     * to change the items output and their HTML
-     *
-     * @since   1.0.9
-     */
-    public function register_gallery_filters() {
-
         add_filter( 'post_gallery', array( $this, 'output_gallery' ), 10, 3 );
-        do_action( 'media_library_organizer_shortcode_register_gallery_filters' );
 
     }
 
@@ -55,6 +42,18 @@ class Media_Library_Organizer_Shortcode {
     public function unregister_gallery_filters() {
 
         remove_all_filters( 'media_library_organizer_shortcode_output_gallery' );
+
+    }
+
+    /**
+     * Re-registers filters for the [gallery] shortcode output if they have been removed
+     * using unregister_gallery_filters() during a request.
+     *
+     * @since   1.0.9
+     */
+    public function reregister_gallery_filters() {
+
+        do_action( 'media_library_organizer_shortcode_reregister_gallery_filters' );
 
     }
 

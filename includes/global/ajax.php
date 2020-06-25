@@ -29,8 +29,124 @@ class Media_Library_Organizer_AJAX {
         // Store base class
         $this->base = $base;
 
+        add_action( 'wp_ajax_media_library_organizer_add_term', array( $this, 'add_term' ) );
+        add_action( 'wp_ajax_media_library_organizer_edit_term', array( $this, 'edit_term' ) );
+        add_action( 'wp_ajax_media_library_organizer_delete_term', array( $this, 'delete_term' ) );
+        add_action( 'wp_ajax_media_library_organizer_categorize_attachments', array( $this, 'categorize_attachments' ) );
         add_action( 'wp_ajax_media_library_organizer_search_authors', array( $this, 'search_authors' ) );
         add_action( 'wp_ajax_media_library_organizer_search_taxonomy_terms', array( $this, 'search_taxonomy_terms' ) );
+
+    }
+
+    /**
+     * Adds a Term
+     *
+     * @since   1.1.1
+     */
+    public function add_term() {
+
+        // Check nonce
+        check_ajax_referer( 'media_library_organizer_add_term', 'nonce' );
+
+        // Get vars
+        $term_name = sanitize_text_field( $_REQUEST['term_name'] );
+        $term_parent_id = sanitize_text_field( $_REQUEST['term_parent_id'] );
+
+        $result = $this->base->get_class( 'taxonomy' )->create_term( $term_name, $term_parent_id );
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( $result->get_error_message() );
+        }
+
+        // Done
+        wp_send_json_success();
+
+    }
+
+    /**
+     * Edit a Term
+     *
+     * @since   1.1.1
+     */
+    public function edit_term() {
+
+        // Check nonce
+        check_ajax_referer( 'media_library_organizer_edit_term', 'nonce' );
+
+        // Get vars
+        $term_id = sanitize_text_field( $_REQUEST['term_id'] );
+        $term_name = sanitize_text_field( $_REQUEST['term_name'] );
+        
+        $result = $this->base->get_class( 'taxonomy' )->update_term( $term_id, $term_name );
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( $result->get_error_message() );
+        }
+
+        // Done
+        wp_send_json_success();
+
+    }
+
+    /**
+     * Delete a Term
+     *
+     * @since   1.1.1
+     */
+    public function delete_term() {
+
+        // Check nonce
+        check_ajax_referer( 'media_library_organizer_delete_term', 'nonce' );
+
+        // Get vars
+        $term_id = sanitize_text_field( $_REQUEST['term_id'] );
+        
+        $result = $this->base->get_class( 'taxonomy' )->delete_term( $term_id );
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( $result->get_error_message() );
+        }
+
+        // Done
+        wp_send_json_success();
+
+    }
+
+    /**
+     * Categorizes the given Attachment IDs with the given Term ID
+     *
+     * @since   1.1.1
+     */
+    public function categorize_attachments() {
+
+        // Check nonce
+        check_ajax_referer( 'media_library_organizer_categorize_attachments', 'nonce' );
+
+        // Get vars
+        $attachment_ids = $_REQUEST['attachment_ids'];
+        $term_id = sanitize_text_field( $_REQUEST['term_id'] );
+
+        foreach ( $attachment_ids as $attachment_id ) {
+            // Get taxonomy
+            $taxonomy = Media_Library_Organizer()->get_class( 'taxonomy' )->get_taxonomy();
+
+            // Get attachment
+            $attachment = new Media_Library_Organizer_Attachment( absint( $attachment_id ) );
+
+            // Set Categories
+            $attachment->append_media_categories( array( $term_id ) );
+            
+            // Update the Attachment
+            $result = $attachment->update();
+
+            // Bail if an error occured
+            if ( is_wp_error( $result ) ) {
+                wp_send_json_error( $result->get_error_message() );
+            }
+
+            // Destroy the class
+            unset( $attachment );
+        }
+        
+        // Done
+        wp_send_json_success();
 
     }
 

@@ -264,7 +264,6 @@ class Media_Library_Organizer_Settings {
             // General
             'general'   => array(
                 'taxonomy_enabled'      => 1,
-                'taxonomy_autocomplete' => 0,
                 'orderby_enabled'       => 1,
                 'order_enabled'         => 1,
             ),

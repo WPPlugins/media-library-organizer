@@ -29,21 +29,72 @@ class Media_Library_Organizer_Admin {
         // Store base class
         $this->base = $base;
 
-        // Actions
-        add_action( 'admin_enqueue_scripts', array( $this, 'scripts_css' ) );
-        add_action( 'admin_menu', array( $this, 'admin_menu' ) );
-        add_action( 'media_library_organizer_admin_scripts_css_general', array( $this, 'enqueue_css_settings' ) );
-        add_action( 'media_library_organizer_admin_scripts_css_import-export', array( $this, 'enqueue_css_settings' ) );
+        // Admin CSS, JS and Menu
+        add_filter( 'wpzinc_admin_body_class', array( $this, 'admin_body_class' ) ); // WordPress Admin
+        add_filter( 'body_class', array( $this, 'body_class' ) ); // Frontend Editors
 
-        // Screens
-        add_filter( 'media_library_organizer_admin_get_current_screen_import-export', array( $this, 'get_current_screen_import_export' ), 10, 2 );
+        // Actions
+        add_action( 'admin_enqueue_scripts', array( $this, 'scripts_css' ) ); // WordPress Admin
+        add_action( 'wp_enqueue_scripts', array( $this, 'scripts_css' ) ); // Frontend Editors
+
+        // Menu
+        add_action( 'admin_menu', array( $this, 'admin_menu' ) );
+
+        // Menu Screens
+        add_action( 'media_library_organizer_admin_scripts_css_general', array( $this, 'enqueue_css_settings' ) );
+
+        // Addon Screens
+        add_action( 'media_library_organizer_admin_output_settings_panel_general', array( $this, 'output_addon_settings_panel_general' ) );
+        add_action( 'media_library_organizer_admin_output_settings_panels', array( $this, 'output_addon_panels' ) );
+        
 
     }
 
     /**
-     * Enqueues JS and CSS if we're on a plugin screen or the welcome screen.
+     * Registers screen names that should add the wpzinc class to the <body> tag
      *
-     * @since 1.0.0
+     * @since   1.1.0
+     *
+     * @param   array   $screens    Screen Names
+     * @return  array               Screen Names
+     */
+    public function admin_body_class( $screens ) {
+
+        /**
+         * Registers screen names that should add the wpzinc class to the <body> tag
+         *
+         * @since   2.5.7
+         *
+         * @param   array   $screens    Screen Names
+         * @return  array               Screen Names
+         */
+        $screens = apply_filters( 'media_library_organizer_admin_body_class', $screens );
+
+        // Return
+        return $screens;
+
+    }
+
+    /**
+     * Defines CSS classes for the frontend output
+     *
+     * @since   1.1.0
+     *
+     * @param   array   $classes    CSS Classes
+     * @return  array               CSS Classes
+     */
+    public function body_class( $classes ) {
+
+        $classes[] = 'wpzinc';
+
+        return $classes;
+
+    }
+
+    /**
+     * Enqueues JS and CSS depending on the screen that's being viewed
+     *
+     * @since   1.0.0
      */
     public function scripts_css() {
 
@@ -59,12 +110,18 @@ class Media_Library_Organizer_Admin {
         $mode = $this->base->get_class( 'common' )->get_media_view();
 
         // If we're on the Media screen, enqueue
-        if ( $screen->id == 'upload' || $screen->id == 'media' || $screen->id == 'attachment' ) {
+        if ( $screen->id == 'upload' || $screen->id == 'media' ) {
             $this->enqueue_scripts_css( 'media', $screen, $screens, $mode );
             return;
         }
 
-        // If we're on the top level screen, enqueue
+        // If we're on the Edit Attachment screen, enqueue
+        if ( $screen->id == 'attachment' ) {
+            $this->enqueue_scripts_css( 'attachment', $screen, $screens, $mode );
+            return;
+        }
+
+        // If we're on the top level Plugin screen, enqueue
         if ( $screen->base == 'toplevel_page_' . $this->base->plugin->name ) {
             $this->enqueue_scripts_css( 'general', $screen, $screens, $mode );
             return;
@@ -86,7 +143,7 @@ class Media_Library_Organizer_Admin {
      *
      * @since   1.0.0
      *
-     * @param   string      $plugin_screen_name     Plugin Screen Name (general|import-export|media)
+     * @param   string      $plugin_screen_name     Plugin Screen Name (general|media)
      * @param   WP_Screen   $screen                 Current WordPress Screen object
      * @param   array       $screens                Registered Plugin Screens (optional)
      * @param   string      $mode                   Media View Mode (list|grid)
@@ -95,13 +152,19 @@ class Media_Library_Organizer_Admin {
 
         global $post;
 
-        // Enqueue JS
-        // These scripts are registered in _modules/licensing/lum.php
-        wp_enqueue_script( 'lum-admin-tabs' );
-        wp_enqueue_script( 'lum-admin-conditional' );
-        wp_enqueue_script( 'lum-admin' );
+        // If SCRIPT_DEBUG is enabled, load unminified versions
+        if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
+            $ext = '';
+        } else {
+            $ext = 'min';
+        }
 
-        
+        // Enqueue JS
+        // These scripts are registered in the Dashboard module
+        wp_enqueue_script( 'wpzinc-admin-conditional' );
+        wp_enqueue_script( 'wpzinc-admin-tabs' );
+        wp_enqueue_script( 'wpzinc-admin' );
+
         /**
          * Enqueue Javascript for the given screen and Media View mode
          *
@@ -110,8 +173,9 @@ class Media_Library_Organizer_Admin {
          * @param   WP_Screen   $screen                 Current WordPress Screen object
          * @param   array       $screens                Registered Plugin Screens (optional)
          * @param   string      $mode                   Media View Mode (list|grid)
+         * @param   string      $ext                    If defined, load minified JS
          */
-        do_action( 'media_library_organizer_admin_scripts_js', $screen, $screens, $mode );
+        do_action( 'media_library_organizer_admin_scripts_js', $screen, $screens, $mode, $ext );
 
         /**
          * Enqueue Javascript for the given screen and Media View mode by Plugin
@@ -122,8 +186,9 @@ class Media_Library_Organizer_Admin {
          * @param   WP_Screen   $screen                 Current WordPress Screen object
          * @param   array       $screens                Registered Plugin Screens (optional)
          * @param   string      $mode                   Media View Mode (list|grid)
+         * @param   string      $ext                    If defined, load minified JS
          */
-        do_action( 'media_library_organizer_admin_scripts_js_' . $plugin_screen_name, $screen, $screens, $mode );
+        do_action( 'media_library_organizer_admin_scripts_js_' . $plugin_screen_name, $screen, $screens, $mode, $ext );
         
         /**
          * Enqueue Stylesheets (CSS) for the given screen and Media View mode
@@ -223,26 +288,6 @@ class Media_Library_Organizer_Admin {
          */
         $screens = apply_filters( 'media_library_organizer_admin_get_screens', $screens );
 
-        // Finally, add the Import & Export and Support Screens
-        // This ensures they are always at the end of the admin menu
-        $screens['import-export'] = array(
-            'name'          => 'import-export',
-            'label'         => __( 'Import &amp; Export', 'media-library-organizer' ),
-            'description'   => 
-                __( 'Import configuration data from another Media Library Organizer installation, or a third party Media Library plugin 
-                    that has been previously used on this site.
-                    <br />
-                    Export Media Library Organizer configuration data to a JSON file.', 'media-library-organizer' ),
-            'view'          => $this->base->plugin->folder . 'views/admin/settings-import-export.php',
-            'columns'       => 1,
-            'data'          => array(),
-            'documentation' => 'https://wpmedialibrary.com/documentation',
-        );
-        $screens['support'] = array(
-            'name'          => 'support',
-            'label'         => __( 'Support', 'media-library-organizer' ),
-        );
-
         // Return
         return $screens;
 
@@ -293,25 +338,6 @@ class Media_Library_Organizer_Admin {
 
         // Return the screen
         return $screens[ $screen ];
-
-    }
-
-    /**
-     * Injects Import Sources information into the Import / Export screen data, for use by the view.
-     *
-     * @since   1.0.0
-     *
-     * @param   array   $screen         Screen
-     * @param   string  $screen_name    Screen Name
-     * @return  array                   Screen
-     */
-    public function get_current_screen_import_export( $screen, $screen_name ) {
-
-        $screen['data'] = array(
-            'import_sources' => $this->base->get_class( 'import' )->get_import_sources(),
-        );
-
-        return $screen;
 
     }
 
@@ -372,7 +398,7 @@ class Media_Library_Organizer_Admin {
     }
 
     /**
-     * Returns an array of tabs for each plugin section
+     * Returns an array of tabs, depending on the Plugin Screen being viewed
      *
      * @since   1.0.0
      *
@@ -394,55 +420,17 @@ class Media_Library_Organizer_Admin {
                 $tabs = array(
                     'settings' => array(
                         'name'          => 'general',
-                        'label'         => __( 'General', 'media-library-organizer' ),
-                        'documentation' => $this->base->plugin->support_url,
+                        'label'         => __( 'Filters', 'media-library-organizer' ),
+                        'documentation' => $this->base->plugin->documentation_url . '/settings/#general',
                         'menu_icon'     => 'general',
                     ),
                     'user-options' => array(
                         'name'          => 'user-options',
                         'label'         => __( 'User Options', 'media-library-organizer' ),
-                        'documentation' => $this->base->plugin->support_url,
+                        'documentation' => $this->base->plugin->documentation_url . '/settings/#user-options',
                         'menu_icon'     => 'user',
                     ),
                 );
-                break;
-
-            /**
-             * Import & Export
-             */
-            case 'import-export':
-                // Default tabs
-                $tabs = array(
-                    'import' => array(
-                        'name'          => 'import',
-                        'label'         => sprintf( __( 'Import from %s', 'media-library-organizer' ), $this->base->plugin->displayName ),
-                        'documentation' => 'https://wpmedialibrary.com/documentation/import-wp-media-library-pro/',
-                        'menu_icon'     => 'minimize-2',
-                    ),
-                );
-
-                // Depending on whether any third party SEO plugin data is present in this install,
-                // add additional tabs.
-                $import_sources = $this->base->get_class( 'import' )->get_import_sources();
-                if ( count( $import_sources ) > 0 ) {
-                    foreach ( $import_sources as $import_source ) {
-                        $tabs[ 'import-' . $import_source['name'] ] = array(
-                            'name'          => 'import-' . $import_source['name'],
-                            'label'         => sprintf( __( 'Import from %s', 'media-library-organizer' ), $import_source['label'] ),
-                            'documentation' => $import_source['documentation'],
-                            'menu_icon'     => 'minimize-2',
-                        );
-                    }
-                }
-
-                // Finally, add the export tab
-                $tabs['export'] = array(
-                    'name'          => 'export',
-                    'label'         => __( 'Export', 'media-library-organizer' ),
-                    'documentation' => 'https://wpmedialibrary.com/documentation/export-configuration/',
-                    'menu_icon'     => 'maximize-2',
-                );
-
                 break;
 
         }
@@ -459,6 +447,65 @@ class Media_Library_Organizer_Admin {
 
         // Return
         return $tabs;
+
+    }
+
+    /**
+     * Returns an array of Addon tabs, depending on the Plugin Screen being viewed
+     *
+     * @since   1.1.0
+     *
+     * @param   string  $screen     Screen
+     * @return  array               Tabs
+     */
+    private function get_screen_addon_tabs( $screen ) {
+
+        // Define additional tabs
+        $addon_tabs = array(
+            'auto-categorization' => array(
+                'name'          => 'auto-categorization',
+                'label'         => __( 'Auto Categorization', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/auto-categorization/setup',
+                'menu_icon'     => 'tag',
+            ),
+            'defaults' => array(
+                'name'          => 'defaults',
+                'label'         => __( 'Defaults', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/defaults/setup',
+            ),
+            'exif_iptc' => array(
+                'name'          => 'exif_iptc',
+                'label'         => __( 'EXIF & IPTC', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/exif-iptc/setup',
+                'menu_icon'     => 'camera',
+            ),
+            'tree-view' => array(
+                'name'          => 'tree-view',
+                'label'         => __( 'Tree View', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/tree-view/setup',
+            ),
+            'zip'       => array(
+                'name'          => 'zip',
+                'label'         => __( 'ZIP', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/zip-unzip/setup',
+            ),
+        );
+
+        /**
+         * Define Addon tabs in the Plugin Settings section.
+         *
+         * @since   1.1.0
+         *
+         * @param   array   $tabs       Settings Tabs
+         * @param   string  $screen     Current Screen Name to define Tabs for
+         */
+        $addon_tabs = apply_filters( 'media_library_organizer_admin_get_screen_addon_tabs', $addon_tabs, $screen );
+
+        // Sort additional tabs alphabetically
+        ksort( $addon_tabs );
+
+        // Return
+        return $addon_tabs;
 
     }
 
@@ -490,6 +537,7 @@ class Media_Library_Organizer_Admin {
 
         // Get the tabs for the given screen
         $tabs = $this->get_screen_tabs( $screen['name'] );
+        $addon_tabs = $this->get_screen_addon_tabs( $screen['name'] );
 
         // Get the current tab
         // If no tab specified, get the first tab
@@ -497,6 +545,7 @@ class Media_Library_Organizer_Admin {
 
         // Define a string of conditional tabs
         // The tabs are only displayed if the General > Enabled option is checked
+        // @TODO is this needed?
         $conditional_tabs = '';
         foreach ( $tabs as $tab_key => $data ) {
             if ( $tab_key == 'settings' ) {
@@ -513,11 +562,35 @@ class Media_Library_Organizer_Admin {
     }
 
     /**
+     * Outputs General Settings for Addons
+     *
+     * @since   1.1.1
+     */
+    public function output_addon_settings_panel_general() {
+
+        // Load View
+        require_once( $this->base->plugin->folder . '/views/admin/settings-general-upgrade.php' ); 
+
+    }
+
+    /**
+     * Outputs Settings Panel(s) for Addons
+     *
+     * @since   1.1.0
+     */
+    public function output_addon_panels() {
+
+        // Load View
+        require_once( $this->base->plugin->folder . '/views/admin/settings-upgrade.php' ); 
+
+    }
+
+    /**
      * Save settings for the given screen
      *
      * @since 1.0
      *
-     * @param string     $screen     Screen (settings|import-export)
+     * @param string     $screen     Screen Name
      */
     public function save_settings( $screen = 'settings' ) {
 
@@ -574,70 +647,13 @@ class Media_Library_Organizer_Admin {
                 // Exit
                 return;
                 break;
-  
-            /**
-             * Import
-             */
-            case 'import-export':
-                // Determine which plugin we're importing settings from
-                $import_sources = $this->base->get_class( 'import' )->get_import_sources();
-                if ( is_array( $import_sources ) && count( $import_sources ) > 0 ) {
-                    foreach ( $import_sources as $import_source => $label ) {
-                        // If a POST variable is set, import from this Plugin
-                        if ( isset( $_POST['import_' . $import_source ] ) ) {
-                            /**
-                             * Run the Import Routine for the given Import Source
-                             *
-                             * @since   1.0.7
-                             *
-                             * @param   mixed   $result    Result of importing data (true or WP_Error)
-                             */
-                            $result = apply_filters( 'media_library_organizer_import_' . $import_source, false );
-                            break;
-                        }
-                    }
-
-                    if ( isset( $result ) ) {
-                        break;
-                    }
-                }
-
-                // If here, we might be importing a JSON file
-                // Check if a file was uploaded
-                if ( ! is_array( $_FILES ) ) {
-                    $result = new WP_Error( __( 'No JSON file uploaded.', 'media-library-organizer' ) );
-                    break;
-                }
-
-                // Check if the uploaded file encountered any errors
-                if ( $_FILES['import']['error'] != 0 ) {
-                    $result = new WP_Error( __( 'Error when attempting to upload JSON file for import.', 'media-library-organizer' ) );
-                    break;
-                }
-
-                // Read file
-                $handle = fopen( $_FILES['import']['tmp_name'], 'r' );
-                $json = fread( $handle, $_FILES['import']['size'] );
-                fclose( $handle );
-                $data = json_decode( $json, true );
-
-                /**
-                 * Import the given data
-                 *
-                 * @since   1.0.7
-                 *
-                 * @param   mixed   $result     Result of importing data (true or WP_Error)
-                 * @param   array   $data       Data to Import
-                 */
-                $result = apply_filters( 'media_library_organizer_import', false, $data );
-                break;
 
             /**
-             * Addons
+             * Other Screens
              */
             default:
                 /**
-                 * Saves Settings for an Addon
+                 * Saves Settings for a non-setting screen
                  *
                  * @since   1.0.7
                  *
@@ -672,27 +688,6 @@ class Media_Library_Organizer_Admin {
     public function get_setting( $screen = '', $key = '' ) {
 
         return $this->base->get_class( 'settings' )->get_setting( $screen, $key );
-
-    }
-
-    /**
-     * Returns the singleton instance of the class.
-     *
-     * @since       1.0.0
-     * @deprecated  1.0.5
-     *
-     * @return      object Class.
-     */
-    public static function get_instance() {
-
-        // Define class name
-        $name = 'admin';
-
-        // Warn the developer that they shouldn't use this function.
-        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
-
-        // Return the class
-        return Media_Library_Organizer()->get_class( $name );
 
     }
 

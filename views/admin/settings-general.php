@@ -14,6 +14,23 @@
             </li>
             <?php
         }
+
+        // Iterate through this screen's addon tabs
+        foreach ( (array) $addon_tabs as $addon_name => $tab_item ) {
+            $css_classes = array();
+            if ( $tab_item['name'] == $tab['name'] ) {
+                $css_classes[] = 'wpzinc-nav-tab-vertical-active';
+            }
+            ?>
+            <li class="wpzinc-nav-tab <?php echo ( isset( $tab_item['menu_icon'] ) ? $tab_item['menu_icon'] : 'default' ); ?>">
+                <a href="#<?php echo $tab_item['name']; ?>" class="<?php echo implode( ' ', $css_classes ); ?>" <?php echo ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
+                    <?php
+                    echo $tab_item['label'];
+                    ?>
+                </a>
+            </li>
+            <?php
+        }
         ?>
     </ul>
 
@@ -29,7 +46,7 @@
                     </p>
                 </header>
 
-                <div class="option">
+                <div class="wpzinc-option">
                     <div class="left">
                         <label for="general_taxonomy_enabled"><?php _e( 'Media Categories', 'media-library-organizer' ); ?></label>
                     </div>
@@ -38,26 +55,14 @@
                             <option value="1"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'general', 'taxonomy_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
                         </select>
-                    </div>
-                </div>
-
-                <div class="option">
-                    <div class="left">
-                        <label for="general_taxonomy_autocomplete"><?php _e( 'Autocomplete Search', 'media-library-organizer' ); ?></label>
-                    </div>
-                    <div class="right">
-                        <select name="general[taxonomy_autocomplete]" id="general_taxonomy_autocomplete" size="1">
-                            <option value="1"<?php selected( $this->get_setting( 'general', 'taxonomy_autocomplete' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
-                            <option value="0"<?php selected( $this->get_setting( 'general', 'taxonomy_autocomplete' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
-                        </select>
 
                         <p class="description">
-                            <?php _e( 'If enabled, the Media Categories dropdown filter provides an autocomplete search option. This is useful if your site has lots of Media Categories', 'media-library-organizer' ); ?>
+                            <?php _e( 'If enabled, displays a dropdown option to filter Media Library items by Category', 'media-library-organizer' ); ?>
                         </p>
                     </div>
                 </div>
 
-                <div class="option">
+                <div class="wpzinc-option">
                     <div class="left">
                         <label for="general_orderby_enabled"><?php _e( 'Sorting', 'media-library-organizer' ); ?></label>
                     </div>
@@ -66,10 +71,14 @@
                             <option value="1"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'general', 'orderby_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
                         </select>
+
+                        <p class="description">
+                            <?php _e( 'If enabled, displays a dropdown option to select how to order Media Library items', 'media-library-organizer' ); ?>
+                        </p>
                     </div>
                 </div>
 
-                <div class="option">
+                <div class="wpzinc-option">
                     <div class="left">
                         <label for="general_order_enabled"><?php _e( 'Sort Order', 'media-library-organizer' ); ?></label>
                     </div>
@@ -78,8 +87,14 @@
                             <option value="1"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 1 ); ?>><?php _e( 'Enabled', 'media-library-organizer' ); ?></option>
                             <option value="0"<?php selected( $this->get_setting( 'general', 'order_enabled' ), 0 ); ?>><?php _e( 'Disabled', 'media-library-organizer' ); ?></option>
                         </select>
+
+                        <p class="description">
+                            <?php _e( 'If enabled, displays a dropdown option to select whether to order Media Library items ascending or descending', 'media-library-organizer' ); ?>
+                        </p>
                     </div>
                 </div>
+
+                <?php do_action( 'media_library_organizer_admin_output_settings_panel_general' ); ?>
             </div>
         </div>
 
@@ -93,7 +108,7 @@
                     </p>
                 </header>
 
-                <div class="option">
+                <div class="wpzinc-option">
                     <div class="left">
                         <label for="user_options_orderby_enabled"><?php _e( 'Sorting', 'media-library-organizer' ); ?></label>
                     </div>
@@ -109,7 +124,7 @@
                     </div>
                 </div>
 
-                <div class="option">
+                <div class="wpzinc-option">
                     <div class="left">
                         <label for="user_options_order_enabled"><?php _e( 'Sort Order', 'media-library-organizer' ); ?></label>
                     </div>
@@ -124,6 +139,8 @@
                         </p>
                     </div>
                 </div>
+
+                <?php do_action( 'media_library_organizer_admin_output_settings_panel_user_options' ); ?>
             </div>
         </div>
 
@@ -134,6 +151,6 @@
 </div>
 
 <!-- Save -->
-<div class="submit">
-    <input type="submit" name="submit" value="<?php _e( 'Save', 'media-library-organizer' ); ?>" class="button button-primary" />
+<div>
+    <input type="submit" name="submit" value="<?php _e( 'Save', $this->base->plugin->name ); ?>" class="button button-primary" />
 </div>

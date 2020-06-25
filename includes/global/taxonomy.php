@@ -20,13 +20,49 @@ class Media_Library_Organizer_Taxonomy {
     public $base;
 
     /**
-     * Holds the Post Type name.
+     * Holds the Taxonomy name.
      *
      * @since   1.0.0
      *
      * @var     string
      */
     public $taxonomy_name = 'mlo-category';
+
+    /**
+     * Holds the Taxonomy Singular Label.
+     *
+     * @since   1.1.1
+     *
+     * @var     string
+     */
+    public $taxonomy_label_singular = '';
+
+    /**
+     * Holds the Taxonomy Plural Label.
+     *
+     * @since   1.1.1
+     *
+     * @var     string
+     */
+    public $taxonomy_label_plural = '';
+
+    /**
+     * Holds the Taxonomy Short Singular Label.
+     *
+     * @since   1.1.1
+     *
+     * @var     string
+     */
+    public $taxonomy_label_short_singular = '';
+
+    /**
+     * Holds the Taxonomy Short Plural Label.
+     *
+     * @since   1.1.1
+     *
+     * @var     string
+     */
+    public $taxonomy_label_short_plural = '';
 
     /**
      * Constructor
@@ -40,6 +76,12 @@ class Media_Library_Organizer_Taxonomy {
         // Store base class
         $this->base = $base;
 
+        // Define Taxonomy Labels
+        $this->taxonomy_label_singular          = __( 'Media Category', 'media-library-organizer' );
+        $this->taxonomy_label_plural            = __( 'Media Categories', 'media-library-organizer' );
+        $this->taxonomy_label_short_singular    = __( 'Category', 'media-library-organizer' );
+        $this->taxonomy_label_short_plural      = __( 'Categories', 'media-library-organizer' );
+
         // Actions
         add_action( 'init', array( $this, 'register_taxonomy' ), 20 );
 
@@ -52,20 +94,20 @@ class Media_Library_Organizer_Taxonomy {
      */
     public function register_taxonomy() {
 
-        // Register taxonomy
-        register_taxonomy( $this->taxonomy_name, array( 'attachment' ), array(
+        // Define taxonomy arguments
+        $args = array(
             'labels'                => array(
-                'name'              => __( 'Media Categories', 'media-library-organizer' ),
-                'singular_name'     => __( 'Media Category', 'media-library-organizer' ),
-                'search_items'      => __( 'Search Media Categories', 'media-library-organizer' ),
-                'all_items'         => __( 'All Media Categories', 'media-library-organizer' ),
-                'parent_item'       => __( 'Parent Media Category', 'media-library-organizer' ),
-                'parent_item_colon' => __( 'Parent Media Category:', 'media-library-organizer' ),
-                'edit_item'         => __( 'Edit Media Category', 'media-library-organizer' ),
-                'update_item'       => __( 'Update Media Category', 'media-library-organizer' ),
-                'add_new_item'      => __( 'Add New Media Category', 'media-library-organizer' ),
-                'new_item_name'     => __( 'New Media Category', 'media-library-organizer' ),
-                'menu_name'         => __( 'Media Categories', 'media-library-organizer' ),
+                'name'              => $this->taxonomy_label_plural,
+                'singular_name'     => $this->taxonomy_label_singular,
+                'search_items'      => sprintf( __( 'Search %s', 'media-library-organizer' ), $this->taxonomy_label_plural ),
+                'all_items'         => sprintf( __( 'All %s', 'media-library-organizer' ), $this->taxonomy_label_plural ),
+                'parent_item'       => sprintf( __( 'Parent %s', 'media-library-organizer' ), $this->taxonomy_label_singular ),
+                'parent_item_colon' => sprintf( __( 'Parent %s:', 'media-library-organizer' ), $this->taxonomy_label_singular ),
+                'edit_item'         => sprintf( __( 'Edit %s', 'media-library-organizer' ), $this->taxonomy_label_singular ),
+                'update_item'       => sprintf( __( 'Update %s', 'media-library-organizer' ), $this->taxonomy_label_singular ),
+                'add_new_item'      => sprintf( __( 'Add New %s', 'media-library-organizer' ), $this->taxonomy_label_singular ),
+                'new_item_name'     => sprintf( __( 'New %s', 'media-library-organizer' ), $this->taxonomy_label_singular ),
+                'menu_name'         => $this->taxonomy_label_plural,
             ),
             'public'                => false,
             'publicly_queryable'    => false,
@@ -81,7 +123,20 @@ class Media_Library_Organizer_Taxonomy {
 
             // Force counts on Terms
             'update_count_callback' => '_update_generic_term_count',
-        ) );
+        );
+
+        /**
+         * Defines the parameters for registering the Media Categories Taxonomy
+         *
+         * @since   1.1.0
+         *
+         * @param   array   $args   Arguments
+         * @return  array           Arguments
+         */
+        $args = apply_filters( 'media_library_organizer_taxonomy_register_taxonomy', $args );
+
+        // Register taxonomy
+        register_taxonomy( $this->taxonomy_name, array( 'attachment' ), $args );
 
     }
 
@@ -135,23 +190,111 @@ class Media_Library_Organizer_Taxonomy {
     }
 
     /**
-     * Returns the singleton instance of the class.
+     * Creates a Term for this Taxonomy
      *
-     * @since       1.0.0
-     * @deprecated  1.0.5
+     * @since   1.1.1
      *
-     * @return      object Class.
+     * @param   string  $name           Name
+     * @param   int     $parent         Parent Term
+     * @return  mixed                   WP_Error | bool
      */
-    public static function get_instance() {
+    public function create_term( $name, $parent = 0 ) {
 
-        // Define class name
-        $name = 'taxonomy';
+        $result = wp_insert_term( $name, $this->taxonomy_name, array(
+            'parent'        => (int) $parent,
+        ) );
 
-        // Warn the developer that they shouldn't use this function.
-        _deprecated_function( __FUNCTION__, '1.0.5', 'Media_Library_Organizer()->get_class( \'' . $name . '\' )' );
+        // Bail if an error occured
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
 
-        // Return the class
-        return Media_Library_Organizer()->get_class( $name );
+        // Return Term ID
+        return $result['term_id'];
+
+    }
+
+    /**
+     * Updates a Term for this Taxonomy
+     *
+     * @since   1.1.1
+     *
+     * @param   int     $term_id        Term ID
+     * @param   string  $name           Name
+     * @param   int     $parent         Parent Term
+     * @return  mixed                   WP_Error | bool
+     */
+    public function update_term( $term_id, $name, $parent = 0 ) {
+
+        // Build args
+        $args = array(
+            'name'          => $name,
+        );
+        if ( $parent > 0 ) {
+            $args['parent'] = $parent;
+        }
+
+        // Update
+        $result = wp_update_term( $term_id, $this->taxonomy_name, $args );
+
+        // Bail if an error occured
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        // Return Term ID
+        return $result['term_id'];
+
+    }
+
+    /**
+     * Deletes Term for this Taxonomy
+     *
+     * @since   1.1.1
+     *
+     * @param   int     $term_id        Term ID
+     * @return  mixed                   WP_Error | bool
+     */
+    public function delete_term( $term_id ) {
+
+        return wp_delete_term( $term_id, $this->taxonomy_name );
+
+    }
+
+    /**
+     * Wrapper for wp_set_object_terms(), which also sets the metadata on any newly created terms
+     * to denote which Addon created them
+     *
+     * @since   1.1.0
+     *
+     * @param   int     $attachment_id  Attachment ID
+     * @param   array   $terms          Terms
+     * @param   string  $meta_key       Meta Key to store against each created Term (false = don't store Meta)
+     * @param   mixed   $meta_value     Meta Value to store against the Meta Key for each created Term
+     * @return  mixed                   WP_Error | array
+     */
+    public function append_attachment_terms( $attachment_id, $terms, $meta_key = false, $meta_value = 1 ) {
+    
+        // Set attachment terms
+        $result = wp_set_object_terms( $attachment_id, $terms, $this->taxonomy_name, true );
+
+        // Bail if an error occured
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        // Return result if we're not defining metadata
+        if ( ! $meta_key ) {
+            return $result;
+        }
+
+        // Define meta key/value pair for each taxonomy term
+        foreach ( $result as $taxonomy_term_id ) {
+            update_term_meta( $taxonomy_term_id, $meta_key, $meta_value );
+        }
+
+        // Return original result
+        return $result;
 
     }
 
