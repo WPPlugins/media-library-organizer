@@ -15,7 +15,7 @@
 		<a href="https://wordpress.org/support/plugin/<?php echo $this->plugin->review_name; ?>/reviews/?filter=5#new-post" class="button button-primary" target="_blank">
 			<?php _e( 'Yes, Leave Review', $this->plugin->name ); ?>
 		</a>
-		<a href="<?php echo $this->plugin->support_url; ?>" class="button" target="_blank">
+		<a href="<?php echo $this->plugin->support_url; ?>" class="button" rel="noopener" target="_blank">
 			<?php echo sprintf( __( 'No, I\'m having issues with %s', $this->plugin->name ), $this->plugin->displayName ); ?>
 		</a>
 	</p>

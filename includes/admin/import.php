@@ -68,6 +68,39 @@ class Media_Library_Organizer_Import {
             );
         }
 
+        // FileBird
+        $filebird_terms = $this->get_terms( 'nt_wmc_folder' );
+        if ( $filebird_terms != false ) {
+            $import_sources['import_filebird'] = array(
+                'name'          => 'import_filebird',
+                'label'         => __( 'Import from FileBird', 'media-library-organizer' ),
+                'view'          => $this->base->plugin->folder . 'views/admin/import-filebird.php',
+                'documentation' => $this->base->plugin->documentation_url . '/import-export/import-from-filebird/',
+            );
+        }
+
+        // Folders
+        $folders_terms = $this->get_terms( 'media_folder' );
+        if ( $folders_terms != false ) {
+            $import_sources['v'] = array(
+                'name'          => 'import_folders',
+                'label'         => __( 'Import from Folders (Premio)', 'media-library-organizer' ),
+                'view'          => $this->base->plugin->folder . 'views/admin/import-folders.php',
+                'documentation' => $this->base->plugin->documentation_url . '/import-export/import-from-folders-premio/',
+            );
+        }
+
+        // Wicked Folders
+        $wicked_folders_terms = $this->get_terms( 'wf_attachment_folders' );
+        if ( $wicked_folders_terms != false ) {
+            $import_sources['import_wicked_folders'] = array(
+                'name'          => 'import_wicked_folders',
+                'label'         => __( 'Import from Wicked Folders', 'media-library-organizer' ),
+                'view'          => $this->base->plugin->folder . 'views/admin/import-wicked-folders.php',
+                'documentation' => $this->base->plugin->documentation_url . '/import-export/import-from-wicked-folders/',
+            );
+        }
+
         // Return
         return $import_sources;
         
@@ -116,6 +149,18 @@ class Media_Library_Organizer_Import {
             return $this->import_enhanced_media_library( $import );
         }
 
+        if ( isset( $import['import_filebird'] ) ) {
+            return $this->import_third_party_taxonomy_terms( 'nt_wmc_folder' );
+        }
+
+        if ( isset( $import['import_folders'] ) ) {
+            return $this->import_third_party_taxonomy_terms( 'media_folder' );
+        }
+
+        if ( isset( $import['import_wicked_folders'] ) ) {
+            return $this->import_third_party_taxonomy_terms( 'wf_attachment_folders' );
+        }
+
     }
 
     /**
@@ -142,101 +187,118 @@ class Media_Library_Organizer_Import {
          * 2. Taxonomy Terms
          */
         foreach ( $import['taxonomies'] as $taxonomy ) {
-
-            // Fetch Taxonomy Terms
-            $terms = $this->get_terms( $taxonomy );
-
-            // Define an array to store old to new Term mappings
-            $terms_mappings = array();
-
-            // If no Terms were found, skip
-            if ( empty( $terms ) || ! $terms ) {
-                continue;
-            }
-
-            // For each Term, add it to this Plugin's Taxonomy
-            foreach ( $terms as $import_term_id => $import_term ) {
-
-                // For this Term, iterate through any parent term(s) that might exist
-                // until the Top Level Term is reached.  This builds an array
-                // of child --> child --> parent.
-                $terms_stack = array();
-                $has_parent = true;
-                while ( $has_parent ) {
-                    // Note that this is a Child Term
-                    $terms_stack[ $import_term->term_taxonomy_id ] = $import_term;
-
-                    // If this Term does not have a Parent, exit the loop
-                    if ( $import_term->parent == 0 ) {
-                        $has_parent = true;
-                        break;
-                    }
-
-                    // If here, a Parent Term exists.
-                    // Get Parent Term
-                    $import_term = $terms[ $import_term->parent ];
-                }
-
-                // Reverse the array of stacked terms, so we're working from Parent --> Child --> Child etc
-                $terms_stack = array_reverse( $terms_stack );
-
-                // We can now safely iterate through this collection of Terms, assigning each to its parent
-                // if a Parent exists.
-                // Because it's ordered Parent --> Child --> Child, no Child Term can be assigned to a Parent
-                // that does not exist.
-
-                // Iterate through the Terms Stack, creating them for this Plugin's Taxonomy
-                foreach ( $terms_stack as $child_term ) {
-                    // Create Term
-                    $result = $this->create_term( $child_term->name, $child_term->description, ( isset( $term_mappings[ $child_term->parent ] ) ? $term_mappings[ $child_term->parent ] : '' ) );
-
-                    // Bail if an error occured
-                    if ( is_wp_error( $result ) ) {
-                        return $result;
-                    }
-
-                    // Map this Term
-                    $term_mappings[ $child_term->term_taxonomy_id ] = $result;
-                }
-                
-            }
-
-            // Get Term Relationships with Attachments
-            $attachments = $this->get_term_relationships( array_keys( $term_mappings ) );
-
-            // Iterate through Attachments, creating new Term Relationships
-            if ( is_array( $attachments ) && count( $attachments ) > 0 ) {
-                foreach ( $attachments as $attachment_id => $old_term_ids ) {
-                    // Build an array of the new Plugin Taxonomy Term IDs for this Attachment
-                    $term_ids = array();
-                    foreach ( $old_term_ids as $old_term_id ) {
-                        // Skip if, for some reason, the old Term doesn't have a new Plugin Taxonomy Term ID
-                        if ( ! isset( $term_mappings[ $old_term_id ] ) ) {
-                            continue;
-                        }
-
-                        // Add the new Plugin Taxonomy Term ID to the Attachment
-                        $term_ids[] = absint( $term_mappings[ $old_term_id ] );
-                    }
-
-                    // If no Plugin Taxonomy Term IDs were mapped, skip
-                    if ( count( $term_ids ) == 0 ) {
-                        continue;
-                    }
-
-                    // Assign the Plugin Taxonomy Term IDs to the Attachment
-                    $result = wp_set_object_terms( $attachment_id, $term_ids, $this->base->get_class( 'taxonomy' )->taxonomy_name, false );
-
-                    // Bail if something went wrong
-                    if ( is_wp_error( $result ) ) {
-                        return $result;
-                    }
-                }
-            }
-
+            $this->import_third_party_taxonomy_terms( $taxonomy );
         }
 
         // Done
+        return true;
+
+    }
+
+    /**
+     * Copies Taxonomy Terms from the third party Taxonomy into Media Library Organizer,
+     * assigning them to Attachments they were previously assigned to.
+     *
+     * Doesn't need the third party Taxonmoy to be registered, and honors Term hierarchies.
+     *
+     * @since   1.1.2
+     *
+     * @param   string  $taxonomy   Taxonomy
+     * @return  bool                Success
+     */
+    private function import_third_party_taxonomy_terms( $taxonomy ) {
+        
+        // Fetch Taxonomy Terms
+        $terms = $this->get_terms( $taxonomy );
+
+        // Define an array to store old to new Term mappings
+        $terms_mappings = array();
+
+        // If no Terms were found, skip
+        if ( empty( $terms ) || ! $terms ) {
+            return false;
+        }
+
+        // For each Term, add it to this Plugin's Taxonomy
+        foreach ( $terms as $import_term_id => $import_term ) {
+
+            // For this Term, iterate through any parent term(s) that might exist
+            // until the Top Level Term is reached.  This builds an array
+            // of child --> child --> parent.
+            $terms_stack = array();
+            $has_parent = true;
+            while ( $has_parent ) {
+                // Note that this is a Child Term
+                $terms_stack[ $import_term->term_taxonomy_id ] = $import_term;
+
+                // If this Term does not have a Parent, exit the loop
+                if ( $import_term->parent == 0 ) {
+                    $has_parent = true;
+                    break;
+                }
+
+                // If here, a Parent Term exists.
+                // Get Parent Term
+                $import_term = $terms[ $import_term->parent ];
+            }
+
+            // Reverse the array of stacked terms, so we're working from Parent --> Child --> Child etc
+            $terms_stack = array_reverse( $terms_stack );
+
+            // We can now safely iterate through this collection of Terms, assigning each to its parent
+            // if a Parent exists.
+            // Because it's ordered Parent --> Child --> Child, no Child Term can be assigned to a Parent
+            // that does not exist.
+
+            // Iterate through the Terms Stack, creating them for this Plugin's Taxonomy
+            foreach ( $terms_stack as $child_term ) {
+                // Create Term
+                $result = $this->create_term( $child_term->name, $child_term->description, ( isset( $term_mappings[ $child_term->parent ] ) ? $term_mappings[ $child_term->parent ] : '' ) );
+
+                // Bail if an error occured
+                if ( is_wp_error( $result ) ) {
+                    return $result;
+                }
+
+                // Map this Term
+                $term_mappings[ $child_term->term_taxonomy_id ] = $result;
+            }
+            
+        }
+
+        // Get Term Relationships with Attachments
+        $attachments = $this->get_term_relationships( array_keys( $term_mappings ) );
+
+        // Iterate through Attachments, creating new Term Relationships
+        if ( is_array( $attachments ) && count( $attachments ) > 0 ) {
+            foreach ( $attachments as $attachment_id => $old_term_ids ) {
+                // Build an array of the new Plugin Taxonomy Term IDs for this Attachment
+                $term_ids = array();
+                foreach ( $old_term_ids as $old_term_id ) {
+                    // Skip if, for some reason, the old Term doesn't have a new Plugin Taxonomy Term ID
+                    if ( ! isset( $term_mappings[ $old_term_id ] ) ) {
+                        continue;
+                    }
+
+                    // Add the new Plugin Taxonomy Term ID to the Attachment
+                    $term_ids[] = absint( $term_mappings[ $old_term_id ] );
+                }
+
+                // If no Plugin Taxonomy Term IDs were mapped, skip
+                if ( count( $term_ids ) == 0 ) {
+                    continue;
+                }
+
+                // Assign the Plugin Taxonomy Term IDs to the Attachment
+                $result = wp_set_object_terms( $attachment_id, $term_ids, $this->base->get_class( 'taxonomy' )->taxonomy_name, false );
+
+                // Bail if something went wrong
+                if ( is_wp_error( $result ) ) {
+                    return $result;
+                }
+            }
+        }
+
         return true;
 
     }
@@ -285,7 +347,7 @@ class Media_Library_Organizer_Import {
      * @since   1.0.0
      *
      * @param   string  $taxonomy   Taxonomy Name
-     * @return  array               Taxonomy Term IDs
+     * @return  mixed               false | array of Taxonomy Term IDs
      */
     private function get_terms( $taxonomy ) {
 
@@ -306,7 +368,7 @@ class Media_Library_Organizer_Import {
 
         // If no Terms, bail
         if ( empty( $terms ) ) {
-            return $terms;
+            return false;
         }
 
         // Make Terms associative, so the keys are the Term IDs

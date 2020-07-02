@@ -433,7 +433,7 @@ class WPZincDashboardWidget {
         add_action( 'admin_footer', array( $this, 'output_deactivation_modal' ) );
 
         // Add Links
-        $links[] = '<a href="' . $this->get_upgrade_url( 'plugins' ) . '" target="_blank">' . __( 'Upgrade', $this->plugin->name ) . '</a>';
+        $links[] = '<a href="' . $this->get_upgrade_url( 'plugins' ) . '" rel="noopener" target="_blank">' . __( 'Upgrade', $this->plugin->name ) . '</a>';
 
         /**
          * Filter the action links
@@ -711,19 +711,45 @@ class WPZincDashboardWidget {
     private function import() {
 
         if ( ! is_array( $_FILES ) ) {
-            $this->errorMessage = __( 'No JSON file was uploaded', $this->plugin->name );
+            $this->errorMessage = __( 'No file was uploaded', $this->plugin->name );
             return;
         }
 
         if ( $_FILES['import']['error'] != 0 ) {
-            $this->errorMessage = __( 'Error when uploading JSON file.', $this->plugin->name );
+            $this->errorMessage = __( 'Error when uploading file.', $this->plugin->name );
             return;
         }
 
-        // Read file
-        $handle = fopen( $_FILES['import']['tmp_name'], 'r' );
-        $json = fread( $handle, $_FILES['import']['size'] );
-        fclose( $handle );
+        // Determine if the file is JSON or ZIP
+        switch ( $_FILES['import']['type'] ) {
+            /**
+             * ZIP File
+             */
+            case 'application/zip':
+                // Open ZIP file
+                $zip = new ZipArchive;
+                if ( $zip->open( $_FILES['import']['tmp_name'] ) !== true ) {
+                    $this->errorMessage = __( 'Could not extract the supplied ZIP file.', $this->plugin->name );
+                    return;
+                }
+
+                // Extract and close
+                $zip->extractTo( sys_get_temp_dir() );
+                $zip->close();
+
+                // Read JSON file
+                $handle = fopen( sys_get_temp_dir() . '/export.json', 'r' );
+                $json = fread( $handle, filesize( sys_get_temp_dir() . '/export.json' ) );
+                fclose( $handle );
+                break;
+
+            default:
+                // Read file
+                $handle = fopen( $_FILES['import']['tmp_name'], 'r' );
+                $json = fread( $handle, $_FILES['import']['size'] );
+                fclose( $handle );
+
+        }
 
         // Remove UTF8 BOM chars
         $bom = pack( 'H*','EFBBBF' );
@@ -787,18 +813,65 @@ class WPZincDashboardWidget {
         if ( ! isset( $_GET['export'] ) ) {
             return;
         }
-        if ( sanitize_text_field( $_GET['export'] ) != 1 ) {
-            return;
-        }
-        
+
         // Get any other data from the main plugin
         // Main plugin can hook into this filter and return an array of data
         $data = apply_filters( str_replace( '-', '_', $this->plugin->name ) . '_export', array() );
-        
-        // Output JSON and force file download
-        $this->force_file_download( json_encode( array(
-            'data'      => $data,
-        ) ) );
+
+        // Force a file download, depending on the export format
+        switch ( sanitize_text_field( $_GET['export'] ) ) {
+            /**
+             * JSON, Zipped
+             */
+            case 'zip':
+                $this->force_zip_file_download( json_encode( array(
+                    'data'      => $data,
+                ) ) );
+                break;
+
+            /**
+             * JSON
+             */
+            case 'json':
+            default:
+                $this->force_json_file_download( json_encode( array(
+                    'data'      => $data,
+                ) ) );
+                break;
+        }
+
+    }
+
+    /**
+     * Force a browser download comprising of the given file, zipped
+     *
+     * @since   1.0.0
+     *
+     * @param   string  $data   Uncompressed Data
+     */
+    public function force_zip_file_download( $json ) {
+
+        // Create new ZIP file
+        $zip = new ZipArchive();
+        $filename = 'export.zip';
+
+        // Bail if ZIP file couldn't be created
+        if ( $zip->open( $filename, ZipArchive::CREATE ) !== true ) {
+            return;
+        }
+
+        // Add JSON data to export.json and close
+        $zip->addFromString( 'export.json', $json );
+        $zip->close();
+
+        // Output ZIP data, prompting the browser to auto download as a ZIP file now
+        header( "Content-type: application/zip" );
+        header( "Content-Disposition: attachment; filename=export.zip" );
+        header( "Pragma: no-cache" );
+        header( "Expires: 0" );
+        readfile( $filename );
+        unlink( $filename );
+        exit();
 
     }
 
@@ -809,9 +882,9 @@ class WPZincDashboardWidget {
      *
      * @param   string  $json   JSON Data for file
      */
-    public function force_file_download( $json ) {
+    public function force_json_file_download( $json ) {
 
-        // Output JSON, prompting the browser to auto download as a JSON file now
+        // Output JSON data, prompting the browser to auto download as a JSON file now
         header( "Content-type: application/x-msdownload" );
         header( "Content-Disposition: attachment; filename=export.json" );
         header( "Pragma: no-cache" );

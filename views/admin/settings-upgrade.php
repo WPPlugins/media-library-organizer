@@ -52,7 +52,7 @@
     </div>
 </div>
 
-<div id="tree_view" class="panel">
+<div id="tree-view" class="panel">
     <div class="postbox">
         <header>
             <h3><?php _e( 'Tree View', 'media-library-organizer' ); ?></h3>

@@ -88,6 +88,11 @@ ZIP file via Plugins > Add New > Upload Plugin.
 
 == Changelog ==
 
+= 1.1.2 (2020-07-02) =
+* Added: Import & Export: Import from FileBird.  See Docs: https://wpmedialibrary.com/documentation/import-export/import-from-filebird/
+* Added: Import & Export: Import from Wicked Folders.  See Docs: https://wpmedialibrary.com/documentation/import-export/import-from-wicked-folders/
+* Added: Import & Export: Import from Folders (Premio).  See Docs: https://wpmedialibrary.com/documentation/import-export/import-from-folders-premio/
+
 = 1.1.1 (2020-06-25) =
 * Added: Filters: Option to enable or disable File Types filter
 * Added: Filters: File Type: Documents, Spreadsheets, Presentations and Text File Types
