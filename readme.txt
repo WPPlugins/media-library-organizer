@@ -33,8 +33,11 @@ other media in your WordPress Media Library.
 
 Media Library Organizer has in built importers, allowing you to migrate from other WordPress Media Library Plugins:
 
-* Enhanced Media Library
-* Media Library Assistant
+* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-enhanced-media-library/" rel="friend" title="Import from Enhanced Media Library">Enhanced Media Library</a>
+* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-filebird/" rel="friend" title="Import from FileBird">FileBird</a>
+* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-folders-premio/" rel="friend" title="Import from Folders (Premio)">Folders (Premio)</a>
+* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-happyfiles/" rel="friend" title="Import from HappyFiles">HappyFiles</a>
+* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-wicked-folders/" rel="friend" title="Import from Wicked Folders">Wicked Folders</a>
 
 > #### Media Library Organizer Pro
 > <a href="https://wpmedialibrary.com/pricing" rel="friend" title="Media Library Organizer Pro">Media Library Organizer Pro</a> provides additional functionality:<br />
@@ -42,12 +45,15 @@ Media Library Organizer has in built importers, allowing you to migrate from oth
 > - **<a href="https://wpmedialibrary.com/features/auto-categorize-images/" rel="friend" title="Auto Categorize Media in WordPress">Auto Categorization</a>:** Automatically categorize images uploaded through WordPress using image recognition<br />
 > - **<a href="https://wpmedialibrary.com/features/bulk-quick-edit-media/" rel="friend" title="Auto Categorize Media in WordPress">Bulk and Quick Edit Media</a>:** Bulk and Quick Edit Titles, Descriptions, Categories and more<br />
 > - **<a href="https://wpmedialibrary.com/features/default-attributes/" rel="friend" title="Auto Categorize Media in WordPress">Default Attributes</a>:** Define Default Titles, Alt Tags, Captions, Descriptions and Categories for newly uploaded files where no data is specified<br />
+> - **<a href="https://wpmedialibrary.com/features/duplicate-attachments/" rel="friend" title="Duplicate WordPress Attachments">Duplicate Attachments</a>:** Duplicate one or more attachments in the Media Library<br />
 > - **<a href="https://wpmedialibrary.com/features/dynamic-galleries/" rel="friend" title="Auto Categorize Media in WordPress">Dynamic Galleries</a>:** Extend WordPress' [gallery] shortcode, building paginated, dynamic galleries by Media Category, Author, Search Terms and more.<br />
 > - **<a href="https://wpmedialibrary.com/features/exif-iptc/" rel="friend" title="Auto Categorize Media in WordPress">EXIF and IPTC</a>:** Read, write and display EXIF and IPTC image data<br />
+> - **<a href="https://wpmedialibrary.com/features/output/" rel="friend" title="Customize Media Library Output">Output</a>:** Change the size of thumbnails in the Media Library<br />
+> - **<a href="https://wpmedialibrary.com/features/tree-view/" rel="friend" title="Tree View in WordPress">Tree View</a>:** Categories can be displayed in the Media Library's sidebar in a tree view<br />
 > - **<a href="https://wpmedialibrary.com/features/zip-unzip/" rel="friend" title="Auto Categorize Media in WordPress">ZIP and Unzip</a>:** Automatically unzip files when uploaded to the Media Library, and zip multiple Media Library files<br />
 >
-> - **Support**<br />Access to one on one email support<br />
-> - **Documentation**<br />Detailed documentation on how to install and configure the plugin<br />
+> - **<a href="https://wpmedialibrary.com/support" rel="friend" title="WordPress Media Library Support">Support</a>**: Access to one on one email support<br />
+> - **<a href="https://wpmedialibrary.com/documentation" rel="friend" title="WordPress Media Library Support">Documentation</a>**: Detailed documentation on how to install and configure the plugin<br />
 > - **Updates**<br />Receive one click update notifications, right within your WordPress Adminstration panel<br />
 > - **Seamless Upgrade**<br />Retain all current settings when upgrading to Pro<br />
 >
@@ -87,6 +93,10 @@ ZIP file via Plugins > Add New > Upload Plugin.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.1.3 (2020-07-09) =
+* Added: Import & Export: Import from HappyFiles.  See Docs: https://wpmedialibrary.com/documentation/import-export/import-from-happyfiles/
+* Fix: Grid View / Modal: Edit Attachment: Don't display Media Categories if the User's Role doesn't permit editing Attachments
 
 = 1.1.2 (2020-07-02) =
 * Added: Import & Export: Import from FileBird.  See Docs: https://wpmedialibrary.com/documentation/import-export/import-from-filebird/

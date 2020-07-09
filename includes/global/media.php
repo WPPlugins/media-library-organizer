@@ -527,6 +527,16 @@ class Media_Library_Organizer_Media {
      */
     public function attachment_edit_modal_form_fields( $form_fields, $post = null ) {
 
+        // Don't add Media Categories if the current user can't edit this Attachment
+        if ( ! is_null( $post ) && ! current_user_can( 'edit_post', $post->ID ) ) {
+            return $form_fields;
+        }
+
+        // Don't add Media Categories if the current user can't edit any Attachments
+        if ( is_null( $post ) && ! current_user_can( 'edit_post' ) ) {
+            return $form_fields;
+        }
+
         // Determine the current screen we're on
         $screen = get_current_screen();
 

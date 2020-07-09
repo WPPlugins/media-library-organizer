@@ -90,6 +90,17 @@ class Media_Library_Organizer_Import {
             );
         }
 
+        // HappyFiles
+        $happyfiles_terms = $this->get_terms( 'happyfiles_category' );
+        if ( $happyfiles_terms != false ) {
+            $import_sources['import_happyfiles'] = array(
+                'name'          => 'import_happyfiles',
+                'label'         => __( 'Import from HappyFiles', 'media-library-organizer' ),
+                'view'          => $this->base->plugin->folder . 'views/admin/import-happyfiles.php',
+                'documentation' => $this->base->plugin->documentation_url . '/import-export/import-from-happyfiles/',
+            );
+        }
+
         // Wicked Folders
         $wicked_folders_terms = $this->get_terms( 'wf_attachment_folders' );
         if ( $wicked_folders_terms != false ) {
@@ -155,6 +166,10 @@ class Media_Library_Organizer_Import {
 
         if ( isset( $import['import_folders'] ) ) {
             return $this->import_third_party_taxonomy_terms( 'media_folder' );
+        }
+
+        if ( isset( $import['import_happyfiles'] ) ) {
+            return $this->import_third_party_taxonomy_terms( 'happyfiles_category' );
         }
 
         if ( isset( $import['import_wicked_folders'] ) ) {

@@ -274,7 +274,8 @@ class Media_Library_Organizer_Admin {
                 'description'   => __( 'Defines Plugin-wide settings for Media Library Organizer.', 'media-library-organizer' ),
                 'view'          => $this->base->plugin->folder . 'views/admin/settings-general.php',
                 'columns'       => 2,
-                'data'          => array(),
+                'data'          => array(
+                ),
                 'documentation' => 'https://wpmedialibrary.com/documentation/settings',
             ),
         );
@@ -478,6 +479,11 @@ class Media_Library_Organizer_Admin {
                 'label'         => __( 'EXIF & IPTC', 'media-library-organizer' ),
                 'documentation' => $this->base->plugin->documentation_url . '/exif-iptc/setup',
                 'menu_icon'     => 'camera',
+            ),
+            'output' => array(
+                'name'          => 'output',
+                'label'         => __( 'Output', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/output/setup',
             ),
             'tree-view' => array(
                 'name'          => 'tree-view',

@@ -159,7 +159,6 @@ class Media_Library_Organizer_Taxonomy {
      * @since   1.0.5
      *
      * @param   string  $name           Name
-     * @param   string  $description    Description
      * @param   int     $parent         Parent Term
      * @return  mixed                   WP_Error | Term ID
      */
