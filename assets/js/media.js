@@ -95,6 +95,38 @@ jQuery( document ).ready( function( $ ) {
 				// Set this filter's data to the terms we've just built
 				this.filters = filters;
 
+			},
+
+			/**
+			 * When the selected filter changes, update the Attachment Query properties to match.
+			 */
+			change: function() {
+				var filter = this.filters[ this.el.value ];
+				if ( filter ) {
+					this.model.set( filter.props );
+				}
+			},
+
+			/**
+			 * Required for the Media Category selected option to be defined
+			 * when mlo-category is in the $_REQUEST via e.g. Tree View
+			 */
+			select: function() {
+				var model = this.model,
+					value = 'all',
+					props = model.toJSON();
+
+				_.find( this.filters, function( filter, id ) {
+					var equal = _.all( filter.props, function( prop, key ) {
+						return prop === ( _.isUndefined( props[ key ] ) ? null : props[ key ] );
+					});
+
+					if ( equal ) {
+						return value = id;
+					}
+				});
+
+				this.$el.val( value );
 			}
 
 		} );

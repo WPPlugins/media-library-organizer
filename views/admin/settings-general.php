@@ -26,6 +26,12 @@
                 <a href="#<?php echo $tab_item['name']; ?>" class="<?php echo implode( ' ', $css_classes ); ?>" <?php echo ( isset( $tab_item['documentation'] ) ? ' data-documentation="' . $tab_item['documentation'] . '"' : '' ); ?>>
                     <?php
                     echo $tab_item['label'];
+
+                    if ( isset( $tab_item['is_pro'] ) && $tab_item['is_pro'] ) {
+                        ?>
+                        <span class="tag"><?php _e( 'Pro', 'media-library-organizer' ); ?></span>
+                        <?php
+                    }
                     ?>
                 </a>
             </li>

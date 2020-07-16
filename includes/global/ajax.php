@@ -73,16 +73,28 @@ class Media_Library_Organizer_AJAX {
         check_ajax_referer( 'media_library_organizer_edit_term', 'nonce' );
 
         // Get vars
-        $term_id = sanitize_text_field( $_REQUEST['term_id'] );
+        $term_id = absint( $_REQUEST['term_id'] );
         $term_name = sanitize_text_field( $_REQUEST['term_name'] );
+
+        // Get what will become the Old Term
+        $old_term = get_term_by( 'id', $term_id, $this->base->get_class( 'taxonomy' )->taxonomy_name );
+
+        // Bail if the (Old) Term doesn't exist
+        if ( ! $old_term ) {
+            wp_send_json_error( __( 'Category does not exist, so cannot be deleted', 'media-library-organizer' ) );
+        }
         
+        // Update Term
         $result = $this->base->get_class( 'taxonomy' )->update_term( $term_id, $term_name );
         if ( is_wp_error( $result ) ) {
             wp_send_json_error( $result->get_error_message() );
         }
 
         // Done
-        wp_send_json_success();
+        wp_send_json_success( array(
+            'old_term'  => $old_term,
+            'term'      => get_term_by( 'id', $term_id, $this->base->get_class( 'taxonomy' )->taxonomy_name ),
+        ) );
 
     }
 
@@ -97,15 +109,26 @@ class Media_Library_Organizer_AJAX {
         check_ajax_referer( 'media_library_organizer_delete_term', 'nonce' );
 
         // Get vars
-        $term_id = sanitize_text_field( $_REQUEST['term_id'] );
-        
+        $term_id = absint( $_REQUEST['term_id'] );
+
+        // Get Term
+        $term = get_term_by( 'id', $term_id, $this->base->get_class( 'taxonomy' )->taxonomy_name );
+
+        // Bail if the Term doesn't exist
+        if ( ! $term ) {
+            wp_send_json_error( __( 'Category does not exist, so cannot be deleted', 'media-library-organizer' ) );
+        }
+      
+        // Delete Term
         $result = $this->base->get_class( 'taxonomy' )->delete_term( $term_id );
         if ( is_wp_error( $result ) ) {
             wp_send_json_error( $result->get_error_message() );
         }
 
         // Done
-        wp_send_json_success();
+        wp_send_json_success( array(
+            'term' => $term,
+        ) );
 
     }
 
@@ -123,10 +146,8 @@ class Media_Library_Organizer_AJAX {
         $attachment_ids = $_REQUEST['attachment_ids'];
         $term_id = sanitize_text_field( $_REQUEST['term_id'] );
 
+        $return = array();
         foreach ( $attachment_ids as $attachment_id ) {
-            // Get taxonomy
-            $taxonomy = Media_Library_Organizer()->get_class( 'taxonomy' )->get_taxonomy();
-
             // Get attachment
             $attachment = new Media_Library_Organizer_Attachment( absint( $attachment_id ) );
 
@@ -141,12 +162,20 @@ class Media_Library_Organizer_AJAX {
                 wp_send_json_error( $result->get_error_message() );
             }
 
+            // Add to return data
+            $return[] = array(
+                'id'    => $attachment_id,
+                'terms' => wp_get_post_terms( $attachment_id, Media_Library_Organizer()->get_class( 'taxonomy' )->taxonomy_name ),
+            );
+
             // Destroy the class
             unset( $attachment );
         }
         
-        // Done
-        wp_send_json_success();
+        // Return the Attachment IDs and their Categories
+        wp_send_json_success( array(
+            'attachments' => $return
+        ) );
 
     }
 

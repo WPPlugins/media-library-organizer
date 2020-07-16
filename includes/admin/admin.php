@@ -109,8 +109,16 @@ class Media_Library_Organizer_Admin {
         $screens = $this->get_screens();
         $mode = $this->base->get_class( 'common' )->get_media_view();
 
+        
         // If we're on the Media screen, enqueue
         if ( $screen->id == 'upload' || $screen->id == 'media' ) {
+            // Add New
+            if ( $screen->action == 'add' ) {
+                $this->enqueue_scripts_css( 'media_add_new', $screen, $screens, $mode );   
+                return;
+            }
+
+            // List or Grid View
             $this->enqueue_scripts_css( 'media', $screen, $screens, $mode );
             return;
         }
@@ -468,32 +476,32 @@ class Media_Library_Organizer_Admin {
                 'label'         => __( 'Auto Categorization', 'media-library-organizer' ),
                 'documentation' => $this->base->plugin->documentation_url . '/auto-categorization/setup',
                 'menu_icon'     => 'tag',
+                'is_pro'        => true,
             ),
             'defaults' => array(
                 'name'          => 'defaults',
                 'label'         => __( 'Defaults', 'media-library-organizer' ),
                 'documentation' => $this->base->plugin->documentation_url . '/defaults/setup',
+                'is_pro'        => true,
             ),
             'exif_iptc' => array(
                 'name'          => 'exif_iptc',
                 'label'         => __( 'EXIF & IPTC', 'media-library-organizer' ),
                 'documentation' => $this->base->plugin->documentation_url . '/exif-iptc/setup',
                 'menu_icon'     => 'camera',
+                'is_pro'        => true,
             ),
             'output' => array(
                 'name'          => 'output',
                 'label'         => __( 'Output', 'media-library-organizer' ),
                 'documentation' => $this->base->plugin->documentation_url . '/output/setup',
-            ),
-            'tree-view' => array(
-                'name'          => 'tree-view',
-                'label'         => __( 'Tree View', 'media-library-organizer' ),
-                'documentation' => $this->base->plugin->documentation_url . '/tree-view/setup',
+                'is_pro'        => true,
             ),
             'zip'       => array(
                 'name'          => 'zip',
                 'label'         => __( 'ZIP', 'media-library-organizer' ),
                 'documentation' => $this->base->plugin->documentation_url . '/zip-unzip/setup',
+                'is_pro'        => true,
             ),
         );
 

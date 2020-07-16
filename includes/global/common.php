@@ -521,6 +521,25 @@ class Media_Library_Organizer_Common {
     }
 
     /**
+     * Insert an array value after the given key for the given array
+     *
+     * @since   1.1.4
+     *
+     * @param   array   $array      Current Array
+     * @param   string  $key        Key (new array will be inserted after this key)
+     * @param   array   $insert     Array data to insert
+     * @return  array               New Array
+     */
+    public function array_insert_after( array $array, $key, array $new ) {
+        
+        $keys = array_keys( $array );
+        $index = array_search( $key, $keys );
+        $pos = false === $index ? count( $array ) : $index + 1;
+        return array_merge( array_slice( $array, 0, $pos ), $new, array_slice( $array, $pos ) );
+
+    }
+
+    /**
      * Determines if the WordPress URL is a local, non-web accessible URL.
      *
      * @since   1.1.0

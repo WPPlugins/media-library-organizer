@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.1.3
+* Version: 1.1.4
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -65,8 +65,8 @@ class Media_Library_Organizer {
         $this->plugin->name             = 'media-library-organizer';
         $this->plugin->displayName      = 'Media Library Organizer';
         $this->plugin->author_name      = 'Media Library Organizer';
-        $this->plugin->version          = '1.1.3';
-        $this->plugin->buildDate        = '2020-07-09 18:00:00';
+        $this->plugin->version          = '1.1.4';
+        $this->plugin->buildDate        = '2020-07-16 18:00:00';
         $this->plugin->requires         = '5.0';
         $this->plugin->tested           = '5.4.2';
         $this->plugin->folder           = plugin_dir_path( __FILE__ );
@@ -89,6 +89,9 @@ class Media_Library_Organizer {
             $this->licensing = Media_Library_Organizer_Pro()->licensing;
         }
 
+        // Initialize Free Addons
+        $this->initialize_free_addons();
+
         // Defer loading of Plugin Classes
         add_action( 'init', array( $this, 'initialize' ), 1 );
         add_action( 'init', array( $this, 'upgrade' ), 2 );
@@ -96,7 +99,38 @@ class Media_Library_Organizer {
     }
 
     /**
-     * Initializes required and licensed classes
+     * Initialize Free Addons
+     *
+     * @since   1.1.4
+     */
+    private function initialize_free_addons() {
+
+        // Define Addons Directory
+        $addons_dir = dirname( __FILE__ ) . '/addons/';
+
+        // Iterate through Addons Directory
+        $files_dirs = scandir( $addons_dir );
+        foreach ( $files_dirs as $file_dir ) {
+            if ( $file_dir == '.' || $file_dir == '..' ) {
+                continue;
+            }
+
+            if ( ! is_dir( $addons_dir . $file_dir ) ) {
+                continue;
+            }
+
+            if ( ! file_exists( $addons_dir . $file_dir . '/' . $file_dir . '.php' ) ) {
+                continue;
+            }
+
+            // Load Addon
+            require_once( $addons_dir . $file_dir . '/' . $file_dir . '.php' );
+        }
+
+    }
+
+    /**
+     * Initializes classes and Free Addons
      *
      * @since   1.0.5
      */
@@ -181,6 +215,7 @@ class Media_Library_Organizer {
         $this->classes->ajax            = new Media_Library_Organizer_AJAX( self::$instance );
         $this->classes->editor          = new Media_Library_Organizer_Editor( self::$instance );
         $this->classes->media           = new Media_Library_Organizer_Media( self::$instance );
+        $this->classes->page_builders   = new Media_Library_Organizer_Page_Builders( self::$instance );
         $this->classes->taxonomy_walker = new Media_Library_Organizer_Taxonomy_Walker( self::$instance );
         $this->classes->upload          = new Media_Library_Organizer_Upload( self::$instance );
         

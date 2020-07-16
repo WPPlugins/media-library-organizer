@@ -8,26 +8,60 @@ Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
 
-Categorize, Organize and Search your Media Library Images and Files, quicker and easier.
+Categorize, Organize and Search your Media Library Images and Files, quicker and easier, with unlimited Categories.
 
 == Description ==
 
 = Media Library Organization Plugin =
 
-Media Library Organizer is a simple, effective WordPress Plugin that allows you to categorize, organize and search images, video and 
-other media in your WordPress Media Library.
+Media Library Organizer is a simple, effective WordPress Plugin that allows you to categorize, organize and search images, video, 
+other media and attachments in your WordPress Media Library.
+
+There's no limit on the number of Categories or Subcategories.
+
+[youtube https://www.youtube.com/watch?v=HkbiiBtIa_k]
 
 = Features =
 
-* Categorize images, video and other media
+* Categorize images, video, other media and attachments
 * Works with all Media Library views (Featured Image, Image Picker, Media Library List, Media Library Grid, Editing a Media Library item)
 * Works with most <a href="https://wpmedialibrary.com/documentation/media-library-organizer/page-builders/" rel="friend">Page Builders</a>
+* Tree View for easy filtering and Bulk Categorization with no limit on the number of Categories or Subcategories
 * Search Media by Category
 * Sort Media by Category, Date or Name
 * Intuitive Category picker, seamlessly integrated into WordPress' native UI
-* Import Categories and Categorization Data from JSON or WordPress standards export file
-* Import Categories and Categorization Data from Enhanced Media Library and Media Library Assistant
-* Export Categories and Categorization Data to JSON or a WordPress standards export file
+* Import and Export Categories and Categorization Data from JSON or WordPress standards export file
+
+= Page Builders =
+
+Media Library Organizer's category filters and sorting options are supported in the following Page Builders:
+* Ark (Theme)
+* Avada 5.0+ (Theme)
+* Avia Layout Builder (Plugin)
+* Beaver Builder (Plugin)
+* BeTheme 21.1.x+ (Theme)
+* Bold Page Builder (Plugin)
+* Divi 3.0+ (Theme) and The Divi Builder (Plugin)
+* Elementor and Elementor Pro(Plugin)
+* Enfold (Theme)
+* Flatsome (Theme)
+* Fusion Builder (Plugin)
+* Fresh Builder (Plugin)
+* Kallyas Theme (using Zion Page Builder)
+* KuteThemes (Themes using Ovic Addons Toolkit Plugin)
+* Live Composer (Plugin)
+* Muffin Page Builder (Plugin)
+* Oxygen Page Builder (Plugin)
+* SiteOrigin Page Builder (Plugin)
+* The7 (Theme)
+* TheBuilt (Theme)
+* Thrive Architect (Plugin)
+* Visual Composer (Plugin)
+* WPBakery Page Builder (Plugin)
+
+This is not an exhaustive list; your Page Builder may work!  Media Library Organizer is coded to WordPress standards, ensuring best 
+possible compatibility with other Themes and Plugins not listed here.  Feel free to try your Page Builder of choice, 
+and contact us if you run into any issues.
 
 = Migrations =
 
@@ -49,7 +83,6 @@ Media Library Organizer has in built importers, allowing you to migrate from oth
 > - **<a href="https://wpmedialibrary.com/features/dynamic-galleries/" rel="friend" title="Auto Categorize Media in WordPress">Dynamic Galleries</a>:** Extend WordPress' [gallery] shortcode, building paginated, dynamic galleries by Media Category, Author, Search Terms and more.<br />
 > - **<a href="https://wpmedialibrary.com/features/exif-iptc/" rel="friend" title="Auto Categorize Media in WordPress">EXIF and IPTC</a>:** Read, write and display EXIF and IPTC image data<br />
 > - **<a href="https://wpmedialibrary.com/features/output/" rel="friend" title="Customize Media Library Output">Output</a>:** Change the size of thumbnails in the Media Library<br />
-> - **<a href="https://wpmedialibrary.com/features/tree-view/" rel="friend" title="Tree View in WordPress">Tree View</a>:** Categories can be displayed in the Media Library's sidebar in a tree view<br />
 > - **<a href="https://wpmedialibrary.com/features/zip-unzip/" rel="friend" title="Auto Categorize Media in WordPress">ZIP and Unzip</a>:** Automatically unzip files when uploaded to the Media Library, and zip multiple Media Library files<br />
 >
 > - **<a href="https://wpmedialibrary.com/support" rel="friend" title="WordPress Media Library Support">Support</a>**: Access to one on one email support<br />
@@ -93,6 +126,19 @@ ZIP file via Plugins > Add New > Upload Plugin.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.1.4 (2020-07-16) =
+* Added: Elementor: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Elementor
+* Added: Thrive Architect: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Thrive Architect
+* Added: Tree View, including Bulk Adding Media to Categories.  See Docs: https://wpmedialibrary.com/documentation/tree-view
+* Fix: List View: Display Selected Category in Media Categories Dropdown when a Category was clicked on in the table's Media Categories column 
+* Fix: Grid View: Display Selected Category in Media Categories Dropdown when a Category was clicked on in the Tree View
+* Fix: Tree View: List View: Update Attachment Media Categories Name and Link when a Category is edited in the Tree View
+* Fix: Tree View: List View: Remove Attachment Media Categories Name and Link when a Category is deleted in the Tree View
+* Fix: Tree View: Grid View: Set selected state of a Category in the sidebar
+* Fix: Tree View: Grid View: Update Attachment Media Categories Name and Link when a Category is edited in the Tree View
+* Fix: Tree View: Grid View: Remove Attachment Media Categories Name and Link when a Category is deleted in the Tree View
+* Fix: Frontend Page Builders: Prevent Theme styles from overriding Attachment Modal
 
 = 1.1.3 (2020-07-09) =
 * Added: Import & Export: Import from HappyFiles.  See Docs: https://wpmedialibrary.com/documentation/import-export/import-from-happyfiles/

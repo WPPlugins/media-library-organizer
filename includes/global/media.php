@@ -50,6 +50,10 @@ class Media_Library_Organizer_Media {
             add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_js_css' ) );
         }
 
+        // Manage Columns displayed on in the List View
+        add_filter( 'manage_media_columns', array( $this, 'define_list_view_columns' ), 10, 2 );
+        add_action( 'manage_media_custom_column', array( $this, 'define_list_view_columns_output' ), 10, 2 );
+
         // Alter query arguments in WP_Query which is run when filtering Attachments in the Grid View
         add_filter( 'ajax_query_attachments_args', array( $this, 'filter_attachments_grid' ) );
 
@@ -65,7 +69,7 @@ class Media_Library_Organizer_Media {
         // Define fields to display when editing an attachment in a modal
         add_filter( 'attachment_fields_to_edit', array( $this, 'attachment_edit_modal_form_fields' ), 10, 2 );
 
-        // Save Categories when the attachment is saved in a modal
+        // Save Categories when the attachment is saved in a modal or via Quick Edit
         add_filter( 'attachment_fields_to_save', array( $this, 'attachment_edit_modal_save_fields' ), 10, 2 );
 
         // Register Backbone Media Modal Views
@@ -94,12 +98,6 @@ class Media_Library_Organizer_Media {
         // Bail if we're not in the bar view
         if ( $view_name != 'bar' ) {
             return;
-        }
-
-        // Determine the currently selected Taxonomy Term Slug, orderby and order parameters
-        $current_term_slug = false;
-        if ( isset( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
-            $current_term_slug = sanitize_text_field( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] );
         }
 
         // Determine the current orderby
@@ -141,7 +139,7 @@ class Media_Library_Organizer_Media {
                 'show_count'        => true,
                 'hide_empty'        => false,
                 'echo'              => true,
-                'selected'          => $current_term_slug,
+                'selected'          => $this->get_selected_term_slug(),
                 'hierarchical'      => true,
                 'name'              => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'id'                => $this->base->get_class( 'taxonomy' )->taxonomy_name,
@@ -263,6 +261,60 @@ class Media_Library_Organizer_Media {
          * @param   string  $ext    If defined, output minified JS and CSS
          */
         do_action( 'media_library_organizer_media_enqueue_js_css', $ext );
+
+    }
+
+    /**
+     * Defines the Columns to display in the List View WP_List_Table
+     *
+     * @since   1.1.4
+     *
+     * @param   array   $columns        Columns
+     * @param   bool    $is_detached    Is Attachment Detached
+     * @return  array                   Columns
+     */
+    public function define_list_view_columns( $columns, $is_detached = false ) {
+
+        /**
+         * Defines the Columns to display in the List View WP_List_Table
+         *
+         * @since   1.1.4
+         *
+         * @param   array   $columns        Columns
+         * @param   bool    $is_detached    Is Attachment Detached
+         * @return  array                   Columns
+         */
+        $columns = apply_filters( 'media_library_organizer_media_define_list_view_columns', $columns, $is_detached );
+
+        // Return
+        return $columns;
+
+    }
+
+    /**
+     * Defines the data to display in the List View WP_List_Table Column, for the given column
+     * and Attachment
+     *
+     * @since   1.1.4
+     *
+     * @param   array   $column_name    Column Name
+     * @param   int     $id             Attachment ID
+     */
+    public function define_list_view_columns_output( $column_name, $id ) {
+
+        /**
+         * Defines the data to display in the List View WP_List_Table Column, for the given column
+         * and Attachment
+         *
+         * @since   1.1.4
+         *
+         * @param   int     $id             Attachment ID
+         * @return  array                   Columns
+         */
+        $output = apply_filters( 'media_library_organizer_media_define_list_view_columns_output_' . $column_name, $id );
+
+        // Output
+        echo $output;
 
     }
 
@@ -658,7 +710,7 @@ class Media_Library_Organizer_Media {
     }
 
     /**
-     * Saves the Terms to the Attachment when we're in the Attachment Modal view.
+     * Saves the Terms to the Attachment when we're in the Attachment Modal or Quick Edit view.
      *
      * Because the Backbone Modal view doesn't support field names of e.g. attachments[post_id][taxonomy],
      * we send the data as $_REQUEST['taxonomy_termID'] - so the $attachment argument is of no use to us.
@@ -670,6 +722,11 @@ class Media_Library_Organizer_Media {
      * @return  array                       Attachment Post
      */
     public function attachment_edit_modal_save_fields( $post, $attachment ) {
+
+        error_log( 'attachment save' );
+        error_log( print_r( $post, true ) );
+        error_log( print_r( $attachment, true ) );
+        error_log( print_r( $_REQUEST, true ) );
 
         // Determine the current screen we're on
         $screen = get_current_screen();
@@ -701,16 +758,13 @@ class Media_Library_Organizer_Media {
         // If no Term IDs exist, delete all Terms associated with this Attachment
         if ( empty( $term_ids ) ) {
             wp_delete_object_term_relationships( $post['ID'], $this->base->get_class( 'taxonomy' )->taxonomy_name );
-
-            // Return
-            return $post;
+        } else {
+            // Term IDs were selected, so associate them with this Attachment
+            wp_set_object_terms( $post['ID'], $term_ids, $this->base->get_class( 'taxonomy' )->taxonomy_name, false );
         }
 
-        // Term IDs were selected, so associate them with this Attachment
-        wp_set_object_terms( $post['ID'], $term_ids, $this->base->get_class( 'taxonomy' )->taxonomy_name, false );
-
         /**
-         * Save form field data from the Attachment modal against the Attachment.
+         * Save form field data from the Attachment modal or Quick Edit Form against the Attachment.
          *
          * @since   1.0.9
          *
@@ -757,6 +811,94 @@ class Media_Library_Organizer_Media {
          * @since   1.1.1.
          */
         do_action( 'media_library_organizer_media_media_library_footer' );
+
+    }
+
+    /**
+     * Returns the selected term ID, covering several different ways that WordPress might
+     * filter by Taxonomy Term:
+     * - List View: mlo-category=slug (via Dropdown or Tree View)
+     * - List View: taxonomy=mlo-category&term=slug (via WP_List_Table)
+     * - Grid View: mlo-category=slug (via Tree View)
+     *
+     * @since   1.1.4
+     *
+     * @return  mixed   false | int
+     */
+    public function get_selected_term_id() {
+
+        $selected_term = $this->get_selected_term();
+
+        if ( ! $selected_term ) {
+            return false;
+        }
+
+        return $selected_term->term_id;
+
+    }
+
+    /**
+     * Returns the selected term slug, covering several different ways that WordPress might
+     * filter by Taxonomy Term:
+     * - List View: mlo-category=slug (via Dropdown or Tree View)
+     * - List View: taxonomy=mlo-category&term=slug (via WP_List_Table)
+     * - Grid View: mlo-category=slug (via Tree View)
+     *
+     * @since   1.1.4
+     *
+     * @return  mixed   false | string
+     */
+    public function get_selected_term_slug() {
+
+        $selected_term = $this->get_selected_term();
+
+        if ( ! $selected_term ) {
+            return false;
+        }
+
+        return $selected_term->slug;
+
+    }
+
+    /**
+     * Returns the selected term, covering several different ways that WordPress might
+     * filter by Taxonomy Term:
+     * - List View: mlo-category=slug (via Dropdown or Tree View)
+     * - List View: taxonomy=mlo-category&term=slug (via WP_List_Table)
+     * - Grid View: mlo-category=slug (via Tree View)
+     *
+     * @since   1.1.4
+     *
+     * @return  mixed   false | WP_Term
+     */
+    public function get_selected_term() {
+
+        // Assume no Term is selected
+        $selected_term = false;
+
+        // Check some request variables
+        if ( isset( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
+            $selected_term = $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ];
+        }
+
+        if ( isset( $_REQUEST['taxonomy'] ) && isset( $_REQUEST['term'] ) ) {
+            if ( sanitize_text_field( $_REQUEST['taxonomy'] ) == $this->base->get_class( 'taxonomy' )->taxonomy_name ) {
+                $selected_term = sanitize_text_field( $_REQUEST['term'] );
+            }
+        }
+
+        // If no Term has been selected, bail
+        if ( ! $selected_term ) {
+            return false;
+        }
+
+        // If Term is numeric, get Term by ID
+        if ( is_numeric( $selected_term ) ) {
+            return get_term_by( 'term_id', absint( $selected_term ), $this->base->get_class( 'taxonomy' )->taxonomy_name );
+        }
+
+        // Get Term by Slug
+        return get_term_by( 'slug', $selected_term, $this->base->get_class( 'taxonomy' )->taxonomy_name );
 
     }
 
