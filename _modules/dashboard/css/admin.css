@@ -1290,6 +1290,29 @@ body.wpzinc.block-editor-page .edit-post-meta-boxes-area {
     display: none; }
 
 /**
+ * Notifications
+ */
+.wpzinc-notification {
+  display: none;
+  position: fixed;
+  z-index: 9999999;
+  bottom: 20px;
+  right: 20px;
+  color: #fff;
+  background-color: #585e65;
+  padding: 10px;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  border-radius: 4px;
+  box-shadow: 0 20px 30px -16px rgba(9, 9, 16, 0.8); }
+  .wpzinc-notification.wpzinc-notification-success {
+    border-left: 4px solid #46b450; }
+  .wpzinc-notification.wpzinc-notification-warning {
+    border-left: 4px solid orange; }
+  .wpzinc-notification.wpzinc-notification-error {
+    border-left: 4px solid #dc3232; }
+
+/**
  * Red Button
  */
 .wp-core-ui .wpzinc-button-red {

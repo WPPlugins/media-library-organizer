@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.1.4
+* Version: 1.1.5
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -65,8 +65,8 @@ class Media_Library_Organizer {
         $this->plugin->name             = 'media-library-organizer';
         $this->plugin->displayName      = 'Media Library Organizer';
         $this->plugin->author_name      = 'Media Library Organizer';
-        $this->plugin->version          = '1.1.4';
-        $this->plugin->buildDate        = '2020-07-16 18:00:00';
+        $this->plugin->version          = '1.1.5';
+        $this->plugin->buildDate        = '2020-07-17 18:00:00';
         $this->plugin->requires         = '5.0';
         $this->plugin->tested           = '5.4.2';
         $this->plugin->folder           = plugin_dir_path( __FILE__ );

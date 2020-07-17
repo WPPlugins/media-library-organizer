@@ -44,8 +44,7 @@ class Media_Library_Organizer_Tree_View_Settings {
 
         // Define Defaults
         $defaults['tree-view'] = array(
-            'enabled'                   => 0,
-            'default_view'              => 'mlo-category',
+            'enabled'                   => 1,
         );
 
         // Return

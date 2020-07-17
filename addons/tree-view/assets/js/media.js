@@ -266,11 +266,17 @@ function mediaLibraryOrganizerTreeViewAssignAttachmentsToCategory( attachment_id
             },
             function( response ) {
 
+                console.log( response );
+
                 // Bail if an error occured
                 if ( ! response.success ) {
                    alert( response.data );
+                   wpzinc_notification_show_error_message( response.data );
                    return;
                 }
+
+                // Show notification
+                wpzinc_notification_show_success_message( response.data.attachments.length + ' Attachments Categorized.' );
 
                 // If the response contains Attachments, update each Attachment in the UI with the new Categories
                 if ( response.data.attachments.length > 0 ) {
@@ -371,6 +377,9 @@ function mediaLibraryOrganizerTreeViewGet( current_term_id ) {
                 // Enable or Disable Rename and Delete when a Category is selected
                 mediaLibraryOrganizerTreeViewContextualButtons();
 
+                // Rebind Droppable
+                mediaLibraryOrganizerTreeViewInitDroppable();
+
             }
         );
 
@@ -388,10 +397,15 @@ function mediaLibraryOrganizerTreeViewListInitDraggable() {
     ( function( $ ) {
 
         $( 'td.title.column-title strong.has-media-icon, td.tree-view-move span.dashicons-move' ).draggable( {
+            appendTo: 'body', // Ensure dragging div is above all other elements
             revert: true,
+            cursorAt: { 
+                top: 10,
+                left: 10
+            },
             helper: function() {
-            var attachment_id = $( this ).closest( 'tr' ).attr( 'id' ).split( '-' )[1],
-                attachment_ids = [ attachment_id ];
+                var attachment_id = $( this ).closest( 'tr' ).attr( 'id' ).split( '-' )[1],
+                    attachment_ids = [ attachment_id ];
 
                 // See if any Media Library items' checkboxes have been checked
                 // If so, include them
@@ -435,6 +449,10 @@ function mediaLibraryOrganizerTreeViewGridInitDraggable() {
         $( 'li.attachment' ).draggable( {
             appendTo: 'body', // Ensure dragging div is above all other elements
             revert: true,
+            cursorAt: { 
+                top: 40,
+                left: 10
+            },
             helper: function() {
                 var attachment_id = $( this ).data( 'id' ),
                     attachment_ids = [ attachment_id ];

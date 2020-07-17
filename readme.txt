@@ -127,6 +127,12 @@ ZIP file via Plugins > Add New > Upload Plugin.
 
 == Changelog ==
 
+= 1.1.5 (2020-07-17) =
+* Added: Tree View: Enable by default on new installations
+* Added: Tree View: Inline notification displayed when Attachments are categorized successfully
+* Fix: Tree View: Drag and drop would fail after the first categorization
+* Fix: Tree View: Position "Categorize X Items" relative to cursor when dragging Attachments
+
 = 1.1.4 (2020-07-16) =
 * Added: Elementor: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Elementor
 * Added: Thrive Architect: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Thrive Architect

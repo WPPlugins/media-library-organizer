@@ -54,6 +54,10 @@ class Media_Library_Organizer_Tree_View_Media {
      */  
     public function enqueue_js( $screen, $screens, $mode, $ext ) {
 
+        // WP Zinc
+        wp_enqueue_script( 'wpzinc-admin-notification' );
+
+        // jQuery UI
         wp_enqueue_script( 'jquery-ui-core' );
         wp_enqueue_script( 'jquery-ui-draggable' );
         wp_enqueue_script( 'jquery-ui-droppable' );
@@ -196,6 +200,9 @@ class Media_Library_Organizer_Tree_View_Media {
 
         // Output
         require_once( $this->base->plugin->folder . '/views/admin/media.php' );
+
+        // Output Notification
+        require_once( Media_Library_Organizer()->plugin->folder . '/_modules/dashboard/views/notification.php' );
 
     }
 
