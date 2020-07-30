@@ -95,6 +95,20 @@ class Media_Library_Organizer_Attachment {
         $this->set_media_categories( wp_get_object_terms( $this->attachment_id, $this->taxonomy->name, array(
             'fields' => 'ids',
         ) ) );
+        $this->set_filename( basename( get_attached_file( $attachment_id ) ) );
+
+    }
+
+    /**
+     * Returns the ID for the current Attachment
+     *
+     * @since   1.1.6
+     *
+     * @return  int  ID
+     */
+    public function get_attachment_id() {
+
+        return $this->attachment_id;
 
     }
 
@@ -160,6 +174,19 @@ class Media_Library_Organizer_Attachment {
     public function get_media_categories() {
 
         return $this->media_categories;
+
+    }
+
+    /**
+     * Returns the Filename for the current Attachment
+     *
+     * @since   1.1.6
+     *
+     * @return  string  Filename
+     */
+    public function get_filename() {
+
+        return $this->filename;
 
     }
 
@@ -245,6 +272,19 @@ class Media_Library_Organizer_Attachment {
         }
 
         $this->media_categories = $media_categories;
+        
+    }
+
+    /**
+     * Sets the Filename for the current Attachment
+     *
+     * @since   1.1.6
+     *
+     * @param   string  $filename    Filename
+     */
+    public function set_filename( $filename ) {
+
+        $this->filename = $filename;
         
     }
 

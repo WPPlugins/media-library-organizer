@@ -228,8 +228,9 @@ class Media_Library_Organizer_AJAX {
 
         // Get results
         $terms = new WP_Term_Query( array(
-            'taxonomy'  => Media_Library_Organizer()->get_class( 'taxonomy' )->taxonomy_name,
-            'search'    => $query,
+            'taxonomy'      => Media_Library_Organizer()->get_class( 'taxonomy' )->taxonomy_name,
+            'search'        => $query,
+            'hide_empty'    => false,
         ) );
 
         // If an error occured, bail

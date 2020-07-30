@@ -250,6 +250,33 @@ class Media_Library_Organizer_Settings {
     }
 
     /**
+     * Converts multidimensional form data, that is stored in a JSON string using JS' JSON.stringify(),
+     * into a PHP multidimensional array
+     *
+     * Typically used on settings screens where form data is submitted using AJAX
+     *
+     * @since   1.1.6
+     *
+     * @param   string  $json   JSON String
+     * @return  array           Multidimensional array
+     */
+    public function convert_multidimensional_form_data_json_string_to_array( $json ) {
+
+        $string = '';
+        foreach ( json_decode( wp_unslash( $json ) ) as $key => $setting ) {
+            $string .= $setting->name . '=' . $setting->value . '&';
+        }
+        parse_str( rtrim( $string, '&' ), $settings );
+
+        // Drop some keys that aren't setting related
+        unset( $settings['media-library-organizer_nonce'], $settings['_wp_http_referer'] );
+
+        // Return
+        return $settings;
+
+    }
+
+    /**
      * Returns the default settings for the given Type
      *
      * @since   1.0.0

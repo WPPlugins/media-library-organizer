@@ -40,7 +40,8 @@ class Media_Library_Organizer_Admin {
         // Menu
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
 
-        // Menu Screens
+        // Settings Screen
+        add_action( 'media_library_organizer_admin_scripts_js_general', array( $this, 'enqueue_js_settings' ), 10, 4 );
         add_action( 'media_library_organizer_admin_scripts_css_general', array( $this, 'enqueue_css_settings' ) );
 
         // Addon Screens
@@ -219,6 +220,36 @@ class Media_Library_Organizer_Admin {
          * @param   string      $mode                   Media View Mode (list|grid)
          */
         do_action( 'media_library_organizer_admin_scripts_css_' . $plugin_screen_name, $screen, $screens, $mode );
+
+    }
+
+    /**
+     * Enqueues JS for the Settings screen
+     *
+     * @since   1.1.6
+     *
+     * @param   obj     $screen     get_current_screen()
+     * @param   array   $screens    Available Plugin Screens
+     * @param   string  $mode       Media View Mode (list|grid)
+     * @param   string  $ext        If defined, loads minified JS
+     */
+    public function enqueue_js_settings( $screen, $screens, $mode, $ext ) {
+
+        // JS
+        wp_enqueue_script( 'wpzinc-admin-modal' );
+
+        // Plugin JS
+        wp_enqueue_script( $this->base->plugin->name . '-settings', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'settings' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'jquery' ), $this->base->plugin->version, true );
+        
+        // Localize
+        wp_localize_script( $this->base->plugin->name . '-settings', 'media_library_organizer_settings', array(
+            'save_settings_action'      => 'media_library_organizer_save_settings',
+            'save_settings_nonce'       => wp_create_nonce( $this->base->plugin->name . '-save-settings' ),
+            'save_settings_modal'       => array(
+                'title'         => __( 'Saving', 'media-library-organizer' ),
+                'title_success' => __( 'Saved!', 'media-library-organizer' ),
+            ),
+        ) );
 
     }
 
@@ -573,6 +604,21 @@ class Media_Library_Organizer_Admin {
         // Load View
         require_once( $this->base->plugin->folder . '/views/admin/settings.php' ); 
     
+        // Add footer action to output overlay modal markup
+        add_action( 'admin_footer', array( $this, 'output_modal' ) );
+        
+    }
+
+    /**
+     * Outputs the hidden Javascript Modal and Overlay in the Footer
+     *
+     * @since   1.1.6
+     */
+    public function output_modal() {
+
+        // Load view
+        require_once( $this->base->plugin->folder . '_modules/dashboard/views/modal.php' );
+
     }
 
     /**

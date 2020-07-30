@@ -667,10 +667,10 @@ class Media_Library_Organizer_Media {
      *
      * @since   1.0.0
      *
-     * @param   string      $taxonomy           Taxonomy
-     * @param   string      $field_name         Field Name
-     * @param   array       $selected_term_ids  Selected Term IDs
-     * @return  string                          Taxonomy HTML Checkboxes
+     * @param   string      $taxonomy                       Taxonomy
+     * @param   string      $field_name                     Field Name
+     * @param   array       $selected_term_ids              Selected Term IDs
+     * @return  string                                      Taxonomy HTML Checkboxes
      */
     public function terms_checkbox( $taxonomy, $field_name, $selected_term_ids = array() ) {
 
@@ -691,7 +691,7 @@ class Media_Library_Organizer_Media {
                     foreach ( $terms as $term_key => $term ) {
                         $html .= '<li>
                             <label class="selectit">
-                                <input type="checkbox" name="' . $field_name . '[]" value="' . $term->term_id . '"' . ( in_array( $term->term_id, $selected_term_ids ) ? ' checked' : '' ) . ' />
+                                <input type="checkbox" name="' . $field_name . '[]" value="' . $term->term_id . '"' . ( is_array( $selected_term_ids ) && in_array( $term->term_id, $selected_term_ids ) ? ' checked' : '' ) . ' />
                                 ' . $term->name . '   
                             </label>
                         </li>';
@@ -722,11 +722,6 @@ class Media_Library_Organizer_Media {
      * @return  array                       Attachment Post
      */
     public function attachment_edit_modal_save_fields( $post, $attachment ) {
-
-        error_log( 'attachment save' );
-        error_log( print_r( $post, true ) );
-        error_log( print_r( $attachment, true ) );
-        error_log( print_r( $_REQUEST, true ) );
 
         // Determine the current screen we're on
         $screen = get_current_screen();
