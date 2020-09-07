@@ -45,6 +45,8 @@ function wpzinc_modal_close() {
 		jQuery( '.wpzinc-modal-overlay, .wpzinc-modal' ).hide();	
 	} );
 
+
+
 }
 
 /**
@@ -69,6 +71,7 @@ function wpzinc_modal_update_title( title ) {
  */
 function wpzinc_modal_update_message( message ) {
 
+	jQuery( '.wpzinc-modal' ).removeClass( 'wpzinc-modal-mini' );
 	jQuery( '.wpzinc-modal p.message' ).text( message );
 
 }
@@ -82,6 +85,7 @@ function wpzinc_modal_update_message( message ) {
  */
 function wpzinc_modal_show_success_message( message ) {
 
+	jQuery( '.wpzinc-modal' ).removeClass( 'wpzinc-modal-mini' );
 	jQuery( '.wpzinc-modal h2.title div.spinner' ).css( 'display', 'none' ).css( 'visibility', 'hidden' );
 	jQuery( '.wpzinc-modal h2.title div.tick' ).css( 'display', 'inline-block' ).css( 'visibility', 'visible' );
 	jQuery( '.wpzinc-modal p.message' ).text( '' );
@@ -99,6 +103,7 @@ function wpzinc_modal_show_success_message( message ) {
  */
 function wpzinc_modal_show_error_message( message ) {
 
+	jQuery( '.wpzinc-modal' ).removeClass( 'wpzinc-modal-mini' );
 	jQuery( '.wpzinc-modal h2.title div.spinner' ).css( 'display', 'none' ).css( 'visibility', 'hidden' );
 	jQuery( '.wpzinc-modal h2.title div.tick' ).css( 'display', 'none' ).css( 'visibility', 'hidden' );
 	jQuery( '.wpzinc-modal p.message' ).text( '' );
@@ -117,8 +122,19 @@ function wpzinc_modal_show_error_message( message ) {
  */
 function wpzinc_modal_show_success_message_and_exit( message ) {
 
+	jQuery( '.wpzinc-modal' ).removeClass( 'wpzinc-modal-mini' );
+
+	// If no notice container exists, create one now
+	if ( ! jQuery( '.js-notices' ).length ) {
+		if ( jQuery( 'hr.wp-header-end' ).length > 0 ) {
+			jQuery( 'hr.wp-header-end' ).after( '<div class="js-notices"></div>' );
+		} else if ( jQuery( '.wrap > h1:first' ).length > 0 ) {
+			jQuery( '.wrap > h1:first' ).after( '<div class="js-notices"></div>' );
+		}
+	}
+
 	// Define notice
-	jQuery( '.js-notices' ).html( '<div class="updated notice"><p>' + message + '</p></div>' );
+	jQuery( '.js-notices' ).html( '<div class="updated notice is-dismissible wpzinc-is-dismissible"><p>' + message + '</p><button type="button" class="notice-dismiss"></button></div>' );
 
 	// Scroll to notice
 	jQuery( 'html,body' ).animate( {
@@ -142,8 +158,10 @@ function wpzinc_modal_show_success_message_and_exit( message ) {
  */
 function wpzinc_modal_show_error_message_and_exit( message ) {
 
+	jQuery( '.wpzinc-modal' ).removeClass( 'wpzinc-modal-mini' );
+
 	// Define notice
-	jQuery( '.js-notices' ).html( '<div class="notice notice-error is-dismissible"><p>' + message + '</p></div>' );
+	jQuery( '.js-notices' ).html( '<div class="notice notice-error is-dismissible wpzinc-is-dismissible"><p>' + message + '</p></div>' );
 
 	// Scroll to notice
 	jQuery( 'html,body' ).animate( {
@@ -168,7 +186,14 @@ function wpzinc_modal_show_success_and_exit( title, message ) {
 
 	// Update message
 	wpzinc_modal_update_title( title );
-	wpzinc_modal_update_message( message );
+
+	// If there's no message, show the mini version of the modal
+	if ( typeof message === 'undefined' || ! message.length ) {
+		jQuery( '.wpzinc-modal' ).addClass( 'wpzinc-modal-mini' );	
+	} else {
+		jQuery( '.wpzinc-modal' ).removeClass( 'wpzinc-modal-mini' );	
+		wpzinc_modal_update_message( message );
+	}
 
 	// Hide spinner, show tick
 	jQuery( '.wpzinc-modal h2.title div.spinner' ).css( 'display', 'none' ).css( 'visibility', 'hidden' );
@@ -187,10 +212,21 @@ function wpzinc_modal_show_success_and_exit( title, message ) {
 
 jQuery( document ).ready(function( $ ) {
 
+	// Close the modal when its close button is clicked
 	$( 'body' ).on( 'click', '.wpzinc-modal button.close', function( e ) {
 
 		wpzinc_modal_close();
 
+	} );
+
+	// Allow notices added by this file using JS to be dismissed, as WordPress won't recognise
+	// the button.notice-dismiss being clicked for notices added after the page load
+	$( 'body' ).on( 'click', '.wpzinc-is-dismissible button.notice-dismiss', function( e ) {
+
+		e.preventDefault();
+		
+		$( this ).closest( '.js-notices' ).remove();
+		
 	} );
 
 } );

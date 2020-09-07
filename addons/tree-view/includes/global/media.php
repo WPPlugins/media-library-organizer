@@ -54,6 +54,11 @@ class Media_Library_Organizer_Tree_View_Media {
      */  
     public function enqueue_js( $screen, $screens, $mode, $ext ) {
 
+        // Bail if Tree View isn't enabled
+        if ( ! Media_Library_Organizer()->get_class( 'settings' )->get_setting( 'tree-view', 'enabled' ) ) {
+            return;
+        }
+
         // WP Zinc
         wp_enqueue_script( 'wpzinc-admin-notification' );
 
@@ -136,6 +141,11 @@ class Media_Library_Organizer_Tree_View_Media {
      */  
     public function enqueue_css( $screen, $screens, $mode ) {
 
+        // Bail if Tree View isn't enabled
+        if ( ! Media_Library_Organizer()->get_class( 'settings' )->get_setting( 'tree-view', 'enabled' ) ) {
+            return;
+        }
+
         // CSS
         wp_enqueue_style( $this->base->plugin->name . '-media', $this->base->plugin->url . '/assets/css/media.css' );
 
@@ -152,6 +162,11 @@ class Media_Library_Organizer_Tree_View_Media {
      */
     public function define_list_view_columns( $columns, $is_detached ) {
 
+        // Bail if Tree View isn't enabled
+        if ( ! Media_Library_Organizer()->get_class( 'settings' )->get_setting( 'tree-view', 'enabled' ) ) {
+            return $columns;
+        }
+
         // Inject Move Column after the checkbox
         return Media_Library_Organizer()->get_class( 'common' )->array_insert_after( $columns, 'cb', array( 
             'tree-view-move' => '<span class="dashicons dashicons-move"></span>',
@@ -167,6 +182,11 @@ class Media_Library_Organizer_Tree_View_Media {
      * @param   int     $id             Attachment ID
      */
     public function define_list_view_columns_output_tree_view_move(  $id ) {
+
+        // Bail if Tree View isn't enabled
+        if ( ! Media_Library_Organizer()->get_class( 'settings' )->get_setting( 'tree-view', 'enabled' ) ) {
+            return;
+        }
     
         return '<span class="dashicons dashicons-move"></span>';
 
@@ -178,6 +198,11 @@ class Media_Library_Organizer_Tree_View_Media {
      * @since   1.1.1
      */
     public function media_library_footer() {
+
+        // Bail if Tree View isn't enabled
+        if ( ! Media_Library_Organizer()->get_class( 'settings' )->get_setting( 'tree-view', 'enabled' ) ) {
+            return;
+        }
 
         // Assume no Category is selected in the Media Library
         $selected_term_id = false;

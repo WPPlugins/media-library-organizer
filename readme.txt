@@ -3,7 +3,7 @@ Contributors: wpmedialibrary
 Donate link: https://wpmedialibrary.com
 Tags: media categories, media organizer, media search, media library
 Requires at least: 5.0
-Tested up to: 5.5
+Tested up to: 5.5.1
 Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
@@ -126,6 +126,9 @@ ZIP file via Plugins > Add New > Upload Plugin.
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.1.7 (2020-09-07) =
+* Fix: Tree View: Enabled by default on Plugin Activation, but wouldn't display until settings were saved
 
 = 1.1.6 (2020-07-30) =
 * Added: Attachment: Get/set filename

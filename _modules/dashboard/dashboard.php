@@ -286,6 +286,7 @@ class WPZincDashboardWidget {
         wp_register_script( 'wpzinc-admin-tabs', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'tabs' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'wpzinc-admin-tags', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'tags' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'wpzinc-admin-tinymce-modal', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'tinymce-modal' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery' ), $this->plugin->version, true );
+        wp_register_script( 'wpzinc-admin-toggle', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'toggle' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'wpzinc-admin', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'admin' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery' ), $this->plugin->version, true );
            
         // CSS
@@ -297,7 +298,11 @@ class WPZincDashboardWidget {
             return;
         }
         
+        // Bail if we couldn't get the current screen
         $screen = get_current_screen();
+        if ( is_null( $screen ) ) {
+            return;
+        }
 
         switch ( $screen->id ) {
 
@@ -306,6 +311,7 @@ class WPZincDashboardWidget {
              */
             case $this->plugin->name . '_page_' . $this->plugin->name . '-import-export':
                wp_enqueue_script( 'wpzinc-admin-tabs' );
+               wp_enqueue_script( 'wpzinc-admin-toggle' );
                break;
 
         }
@@ -650,7 +656,7 @@ class WPZincDashboardWidget {
 
         if ( ! empty( $_POST ) ) {
             // Check nonce
-            $result = $this->import_security_check();
+            $result = $this->import_export_security_check();
 
             if ( is_wp_error( $result ) ) {
                 $this->errorMessage = $result->get_error_message();
@@ -681,13 +687,13 @@ class WPZincDashboardWidget {
     }
 
     /**
-     * Check the nonce before importing
+     * Check the nonce before importing or exporting
      *
      * @since   1.0.0
      *
      * @return  mixed   WP_Error | bool
      */
-    private function import_security_check() {
+    private function import_export_security_check() {
 
         // Check nonce
         if ( ! isset( $_POST[ $this->plugin->name . '_nonce' ] ) ) {
@@ -804,23 +810,39 @@ class WPZincDashboardWidget {
      */ 
     public function export() {
 
-        // Check we are on the right page
-        if ( ! isset( $_GET['page'] ) ) {
-            return;
-        }
-        if ( sanitize_text_field( $_GET['page'] ) != $this->plugin->name . '-import-export' ) {
-            return;
-        }
-        if ( ! isset( $_GET['export'] ) ) {
+        // Bail if no POST data
+        if ( empty( $_POST ) ) {
             return;
         }
 
-        // Get any other data from the main plugin
-        // Main plugin can hook into this filter and return an array of data
-        $data = apply_filters( str_replace( '-', '_', $this->plugin->name ) . '_export', array() );
+        // Bail if not exporting
+        if ( ! isset( $_POST['export'] ) ) {
+            return;
+        }
+
+        // Bail if nonce check fails
+        $result = $this->import_export_security_check();
+        if ( is_wp_error( $result ) ) {
+            $this->errorMessage = $result->get_error_message();
+            return;
+        }
+
+        // Define the array to hold the export data
+        $data = array();
+
+        /**
+         * Defines the data to include in the export file. Plugins hook into this
+         * to define the data.
+         *
+         * @since   1.0.0
+         *
+         * @param   array   $data   Data
+         * @param   array   $_POST  POST Data
+         */
+        $data = apply_filters( str_replace( '-', '_', $this->plugin->name ) . '_export', $data, $_POST );
 
         // Force a file download, depending on the export format
-        switch ( sanitize_text_field( $_GET['export'] ) ) {
+        switch ( sanitize_text_field( $_POST['format'] ) ) {
             /**
              * JSON, Zipped
              */

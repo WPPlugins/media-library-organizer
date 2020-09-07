@@ -11,4 +11,13 @@ jQuery( document ).ready( function( $ ) {
         } );
     }
 
+    // Populate field on click
+    $( 'body' ).on( 'click', 'a.wpzinc-populate-field-value', function( e ) {
+
+    	e.preventDefault();
+
+    	$( $( this ).data( 'field' ) ).val( $( this ).data( 'value' ) );
+
+    } );
+
 } );

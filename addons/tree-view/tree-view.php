@@ -62,28 +62,12 @@ class Media_Library_Organizer_Tree_View {
 
         $this->classes = new stdClass;
 
-        // Set enabled flag, based on Addon's Settings
-        $this->enabled = Media_Library_Organizer()->get_class( 'settings' )->get_setting( 'tree-view', 'enabled' );
-
         $this->initialize_admin();
         $this->initialize_frontend();
         $this->initialize_admin_or_frontend_editor();
         $this->initialize_cli();
         $this->initialize_global();
     
-    }
-
-    /**
-     * Returns whether this Addon has been enabled in the Settings screen
-     *
-     * @since   1.1.1
-     *
-     * @return  bool    Enabled
-     */
-    public function is_enabled() {
-
-        return $this->enabled;
-
     }
 
     /**
@@ -99,11 +83,6 @@ class Media_Library_Organizer_Tree_View {
         }
 
         $this->classes->admin               = new Media_Library_Organizer_Tree_View_Admin( self::$instance );
-
-        // Bail if Tree View isn't enabled
-        if ( ! $this->is_enabled() ) {
-            return;
-        }
 
     }
 
@@ -150,15 +129,9 @@ class Media_Library_Organizer_Tree_View {
             return;
         }
 
-        $this->classes->settings = new Media_Library_Organizer_Tree_View_Settings( self::$instance );
-
-        // Bail if Tree View isn't enabled
-        if ( ! $this->is_enabled() ) {
-            return;
-        }
-
         $this->classes->ajax = new Media_Library_Organizer_Tree_View_AJAX( self::$instance );
         $this->classes->media = new Media_Library_Organizer_Tree_View_Media( self::$instance );
+        $this->classes->settings = new Media_Library_Organizer_Tree_View_Settings( self::$instance );
         
     }
 

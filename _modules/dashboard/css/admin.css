@@ -188,13 +188,20 @@ body.wpzinc {
   body.wpzinc .ui-autocomplete {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
     font-size: 15px;
-    z-index: 999999999;
+    z-index: 999999;
     max-height: 120px;
     overflow-x: hidden;
     overflow-y: auto;
     border: 1px solid #dddddd;
     background: #f2f2f2;
     color: #333333; }
+
+/**
+ * jQuery UI Autocomplete
+ * - Increase z-index on results so they appear over the TinyMCE Modal outside of the Plugin
+ */
+.ui-autocomplete {
+  z-index: 999999; }
 
 /**
  * Media Library: Insert/Delete Image
@@ -317,7 +324,16 @@ div.wpzinc-vertical-tabbed-ui {
     div.wpzinc-vertical-tabbed-ui ul.wpzinc-nav-tabs li.wpzinc-nav-tab {
       width: 100%;
       margin: 0;
-      padding: 0; }
+      padding: 0;
+      /**
+			 * Icons for dashboard elements e.g. Import & Export
+			 */ }
+      div.wpzinc-vertical-tabbed-ui ul.wpzinc-nav-tabs li.wpzinc-nav-tab.download a {
+        background-image: url(../feather/download.svg);
+        background-size: 16px 16px; }
+      div.wpzinc-vertical-tabbed-ui ul.wpzinc-nav-tabs li.wpzinc-nav-tab.upload a {
+        background-image: url(../feather/upload.svg);
+        background-size: 16px 16px; }
       div.wpzinc-vertical-tabbed-ui ul.wpzinc-nav-tabs li.wpzinc-nav-tab a {
         position: relative;
         display: block;
@@ -541,6 +557,9 @@ div.wpzinc-vertical-tabbed-ui {
 	* Elements
 	*/
   /**
+	* Horizontal Selection
+	*/
+  /**
 	* Details
 	*/
   /**
@@ -632,6 +651,23 @@ div.wpzinc-vertical-tabbed-ui {
     white-space: pre;
     overflow-wrap: normal;
     overflow-x: scroll; }
+  .wpzinc-option .horizontal-selection {
+    display: flex;
+    flex-wrap: wrap; }
+    .wpzinc-option .horizontal-selection label {
+      width: 300px;
+      text-align: center;
+      margin: 0 20px 20px 0;
+      padding: 20px;
+      background-color: #fcfcfc;
+      border: 1px solid #ccc;
+      border-radius: 5px; }
+      .wpzinc-option .horizontal-selection label .image {
+        min-height: 105px; }
+      .wpzinc-option .horizontal-selection label span {
+        display: block; }
+  .wpzinc-option:nth-child(odd) .horizontal-selection label {
+    background-color: #f5f5f5; }
   .wpzinc-option details summary h3 {
     margin: 0; }
   .wpzinc-option .checklist {
@@ -760,6 +796,9 @@ form.wpzinc-tinymce-popup {
 	* Elements
 	*/
     /**
+	* Horizontal Selection
+	*/
+    /**
 	* Details
 	*/
     /**
@@ -851,6 +890,23 @@ form.wpzinc-tinymce-popup {
       white-space: pre;
       overflow-wrap: normal;
       overflow-x: scroll; }
+    form.wpzinc-tinymce-popup .wpzinc-option .horizontal-selection {
+      display: flex;
+      flex-wrap: wrap; }
+      form.wpzinc-tinymce-popup .wpzinc-option .horizontal-selection label {
+        width: 300px;
+        text-align: center;
+        margin: 0 20px 20px 0;
+        padding: 20px;
+        background-color: #fcfcfc;
+        border: 1px solid #ccc;
+        border-radius: 5px; }
+        form.wpzinc-tinymce-popup .wpzinc-option .horizontal-selection label .image {
+          min-height: 105px; }
+        form.wpzinc-tinymce-popup .wpzinc-option .horizontal-selection label span {
+          display: block; }
+    form.wpzinc-tinymce-popup .wpzinc-option:nth-child(odd) .horizontal-selection label {
+      background-color: #f5f5f5; }
     form.wpzinc-tinymce-popup .wpzinc-option details summary h3 {
       margin: 0; }
     form.wpzinc-tinymce-popup .wpzinc-option .checklist {
@@ -1246,15 +1302,15 @@ body.wpzinc.block-editor-page .edit-post-meta-boxes-area {
   top: 50vh;
   left: 50vw;
   width: 50vw;
-  height: 170px;
-  margin: -85px 0 0 -25vw;
+  height: 180px;
+  margin: -90px 0 0 -25vw;
   box-sizing: border-box;
   background-color: #f7f7f7;
   padding: 20px; }
   .wpzinc-modal.wpzinc-modal-mini {
     top: 50vh;
     left: 50vw;
-    width: 170px;
+    width: 200px;
     height: 70px;
     margin: -35px 0 0 -85px; }
   .wpzinc-modal h2 {
@@ -1265,7 +1321,8 @@ body.wpzinc.block-editor-page .edit-post-meta-boxes-area {
     padding: 0; }
     .wpzinc-modal h2 div.spinner {
       display: none;
-      visibility: hidden; }
+      visibility: hidden;
+      margin: 0; }
     .wpzinc-modal h2 div.tick {
       display: none;
       visibility: hidden;

@@ -41,7 +41,7 @@
 			            	<div class="postbox wpzinc-vertical-tabbed-ui">
 			            		<!-- Second level tabs -->
 							    <ul class="wpzinc-nav-tabs wpzinc-js-tabs" data-panels-container="#import-export-container" data-panel=".panel" data-active="wpzinc-nav-tab-vertical-active">
-							        <li class="wpzinc-nav-tab">
+							        <li class="wpzinc-nav-tab download">
 							            <a href="#import" class="wpzinc-nav-tab-vertical-active">
 							                 <?php _e( 'Import', $this->plugin->name ); ?>
 							            </a>
@@ -50,7 +50,7 @@
 							        if ( is_array( $import_sources ) && count( $import_sources ) > 0 ) {
 							        	foreach ( $import_sources as $import_source ) {
 							        		?>
-							        		<li class="wpzinc-nav-tab">
+							        		<li class="wpzinc-nav-tab <?php echo $import_source['name']; ?>">
 									            <a href="#<?php echo $import_source['name']; ?>">
 									                 <?php echo $import_source['label']; ?>
 									            </a>
@@ -59,7 +59,7 @@
 							        	}
 							        }
 							        ?>
-							        <li class="wpzinc-nav-tab">
+							        <li class="wpzinc-nav-tab upload">
 							            <a href="#export">
 							                 <?php _e( 'Export', $this->plugin->name ); ?>
 							            </a>
@@ -107,22 +107,37 @@
 							                <header>
 							                    <h3><?php _e( 'Export', $this->plugin->name ); ?></h3>
 							                    <p class="description">
-							                        <?php _e( 'To export this Plugin\'s settings, click either "Export as JSON" or "Export as JSON, Zipped".', $this->plugin->name ); ?>
+							                        <?php _e( 'To export this Plugin\'s settings, choose which item(s) to export, and click the Export button below.', $this->plugin->name ); ?>
 							                        <br />
 							                        <?php _e( 'You can then import the generated file into another Plugin installation.', $this->plugin->name ); ?>
 							                        <br />
-							                        <?php _e( 'Including this file in a support request? We recommend using "Export as JSON, Zipped".', $this->plugin->name ); ?>
+							                        <?php _e( 'Including this file in a support request? We recommend setting the Format option to "Export as JSON, Zipped".', $this->plugin->name ); ?>
 							                    </p>
 							                </header>
 
-							                <div class="wpzinc-option">
-							                    <a href="admin.php?page=<?php echo $this->plugin->name; ?>-import-export&export=json" class="button button-primary" title="<?php _e( 'Export', $this->plugin->name ); ?>">
-							                        <?php _e( 'Export as JSON', $this->plugin->name ); ?>
-							                    </a>
+							                <?php
+							                /**
+							                 * Add any form options to the Export screen
+							                 *
+							                 * @since 	1.0.0
+							                 */
+							                do_action( str_replace( '-', '_', $this->plugin->name ) . '_export_view' );
+							                ?>
 
-							                    <a href="admin.php?page=<?php echo $this->plugin->name; ?>-import-export&export=zip" class="button button-primary" title="<?php _e( 'Export', $this->plugin->name ); ?>">
-							                        <?php _e( 'Export as JSON, Zipped', $this->plugin->name ); ?>
-							                    </a>
+							                <div class="wpzinc-option">
+							                	<div class="left">
+							                		<label for="format"><?php _e( 'Format', $this->plugin->name ); ?></label>
+							                	</div>
+							                	<div class="right">
+							                		<select name="format" id="format" size="1">
+							                			<option value="json"><?php _e( 'JSON', $this->plugin->name ); ?></option>
+							                			<option value="zip"><?php _e( 'JSON, Zipped', $this->plugin->name ); ?></option>
+							                		</select>
+							                	</div>
+							                </div>
+
+							                <div class="wpzinc-option">
+							                	<input name="export" type="submit" class="button button-primary" value="<?php _e( 'Export', $this->plugin->name ); ?>" />              
 							                </div>
 							            </div>
 							        </div>
