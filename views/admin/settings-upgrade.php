@@ -34,16 +34,34 @@
     </div>
 </div>
 
-<div id="exif_iptc" class="panel">
+<div id="exif" class="panel">
     <div class="postbox">
         <header>
-            <h3><?php _e( 'EXIF &amp; IPTC Settings', 'media-library-organizer' ); ?></h3>
+            <h3><?php _e( 'EXIF Settings', 'media-library-organizer' ); ?></h3>
         </header>
 
         <div class="wpzinc-option highlight">
             <div class="full">
                 <p>
-                    <?php echo sprintf( __( 'Read, write and display EXIF and IPTC image data with %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
+                    <?php echo sprintf( __( 'Read, write and display EXIF image data with %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
+                </p>
+                
+                <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="iptc" class="panel">
+    <div class="postbox">
+        <header>
+            <h3><?php _e( 'IPTC Settings', 'media-library-organizer' ); ?></h3>
+        </header>
+
+        <div class="wpzinc-option highlight">
+            <div class="full">
+                <p>
+                    <?php echo sprintf( __( 'Read, write and display IPTC image data, compatible with Google Image\'s Image Licenses, in %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
                 </p>
                 
                 <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>

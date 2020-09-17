@@ -515,10 +515,17 @@ class Media_Library_Organizer_Admin {
                 'documentation' => $this->base->plugin->documentation_url . '/defaults/setup',
                 'is_pro'        => true,
             ),
-            'exif_iptc' => array(
-                'name'          => 'exif_iptc',
-                'label'         => __( 'EXIF & IPTC', 'media-library-organizer' ),
-                'documentation' => $this->base->plugin->documentation_url . '/exif-iptc/setup',
+            'exif' => array(
+                'name'          => 'exif',
+                'label'         => __( 'EXIF', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/exif/setup',
+                'menu_icon'     => 'camera',
+                'is_pro'        => true,
+            ),
+            'iptc' => array(
+                'name'          => 'iptc',
+                'label'         => __( 'IPTC', 'media-library-organizer' ),
+                'documentation' => $this->base->plugin->documentation_url . '/iptc/setup',
                 'menu_icon'     => 'camera',
                 'is_pro'        => true,
             ),

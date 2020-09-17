@@ -127,6 +127,9 @@ ZIP file via Plugins > Add New > Upload Plugin.
 
 == Changelog ==
 
+= 1.1.8 (2020-09-17) =
+* Fix: Grid View: Edit Attachment: Improved CSS layout for Media Categories and Fields
+
 = 1.1.7 (2020-09-07) =
 * Fix: Tree View: Enabled by default on Plugin Activation, but wouldn't display until settings were saved
 
