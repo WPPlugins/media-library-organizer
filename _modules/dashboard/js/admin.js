@@ -1,7 +1,9 @@
 jQuery( document ).ready( function( $ ) {
 
 	// Initialize conditionals
-	$( 'input,select' ).conditional();
+    if ( typeof conditional !== 'undefined' ) {
+	   $( 'input,select' ).conditional();
+    }
 
 	// Initialize Clipboard
     if ( typeof Clipboard !== 'undefined' && $( '.clipboard-js' ).length > 0 ) {

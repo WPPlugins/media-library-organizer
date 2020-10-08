@@ -71,7 +71,7 @@ class WPZincDashboardWidget {
      * @param   object  $plugin    WordPress Plugin
      * @param   string  $endpoint  LUM Deactivation Endpoint
      */
-    public function __construct( $plugin, $endpoint ) {
+    public function __construct( $plugin, $endpoint = false ) {
 
         // Plugin Details
         $this->plugin = $plugin;
@@ -273,6 +273,7 @@ class WPZincDashboardWidget {
         }
 
         // JS
+        wp_register_script( 'wpzinc-admin-autocomplete', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'autocomplete' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery', 'jquery-ui-autocomplete' ), $this->plugin->version, true );
         wp_register_script( 'wpzinc-admin-autosize', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'autosize' . ( $ext ? '-min' : '' ) . '.js', false, $this->plugin->version, true );
         wp_register_script( 'wpzinc-admin-conditional', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'jquery.form-conditionals' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery' ), $this->plugin->version, true );
         wp_register_script( 'wpzinc-admin-clipboard', $this->dashboard_url . 'js/' . ( $ext ? 'min/' : '' ) . 'clipboard' . ( $ext ? '-min' : '' ) . '.js', array( 'jquery' ), $this->plugin->version, true );
@@ -437,10 +438,14 @@ class WPZincDashboardWidget {
         ) );
 
         // Late bind loading the deactivation modal HTML
-        add_action( 'admin_footer', array( $this, 'output_deactivation_modal' ) );
+        if ( $this->endpoint ) {
+            add_action( 'admin_footer', array( $this, 'output_deactivation_modal' ) );
+        }
 
         // Add Links
-        $links[] = '<a href="' . $this->get_upgrade_url( 'plugins' ) . '" rel="noopener" target="_blank">' . __( 'Upgrade', $this->plugin->name ) . '</a>';
+        if ( $this->get_upgrade_url( 'plugins' ) ) {
+            $links[] = '<a href="' . $this->get_upgrade_url( 'plugins' ) . '" rel="noopener" target="_blank">' . __( 'Upgrade', $this->plugin->name ) . '</a>';
+        }
 
         /**
          * Filter the action links
@@ -635,9 +640,14 @@ class WPZincDashboardWidget {
      * @since   1.0.0
      *
      * @param   string  $utm_content    UTM Content Value
-     * @return  string                  Upgrade URL
+     * @return  mixed                   false | Upgrade URL
      */
     public function get_upgrade_url( $utm_content = '' ) {
+
+        // Bail if no Upgrade URL specified by the Plugin
+        if ( ! isset( $this->plugin->upgrade_url ) ) {
+            return false;
+        }
 
         // Build URL
         $url = $this->plugin->upgrade_url . '?utm_source=wordpress&utm_medium=link&utm_content=' . $utm_content . '&utm_campaign=general';

@@ -127,6 +127,9 @@ ZIP file via Plugins > Add New > Upload Plugin.
 
 == Changelog ==
 
+= 1.1.9 (2020-09-24) =
+* Added: Filters for modifying Attachment data when a file is uploaded or modified
+
 = 1.1.8 (2020-09-17) =
 * Fix: Grid View: Edit Attachment: Improved CSS layout for Media Categories and Fields
 

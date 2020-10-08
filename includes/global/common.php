@@ -33,6 +33,36 @@ class Media_Library_Organizer_Common {
     }
 
     /**
+     * Returns an array of Javascript DOM selectors to enable the keyword
+     * autocomplete functionality on.
+     *
+     * @since   1.1.6
+     *
+     * @return  array   Javascript DOM Selectors
+     */
+    public function get_autocomplete_enabled_fields() {
+
+        // Get fields
+        $fields = array(
+            'input.wpzinc-autocomplete',
+        );
+
+        /**
+         * Defines an array of Javascript DOM selectors to enable the keyword
+         * autocomplete functionality on.
+         *
+         * @since   1.1.6
+         *
+         * @param   array   $fields  Supported Fields
+         */
+        $fields = apply_filters( 'media_library_organizer_defaults_common_get_autocomplete_enabled_fields', $fields );
+
+        // Return filtered results
+        return $fields;
+
+    }
+
+    /**
      * Helper method to return the author options for WP_Query calls
      *
      * @since   1.0.0

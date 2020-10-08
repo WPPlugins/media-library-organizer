@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.1.8
+* Version: 1.1.9
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -65,8 +65,8 @@ class Media_Library_Organizer {
         $this->plugin->name             = 'media-library-organizer';
         $this->plugin->displayName      = 'Media Library Organizer';
         $this->plugin->author_name      = 'Media Library Organizer';
-        $this->plugin->version          = '1.1.8';
-        $this->plugin->buildDate        = '2020-09-17 18:00:00';
+        $this->plugin->version          = '1.1.9';
+        $this->plugin->buildDate        = '2020-09-24 18:00:00';
         $this->plugin->requires         = '5.0';
         $this->plugin->tested           = '5.5.1';
         $this->plugin->folder           = plugin_dir_path( __FILE__ );
@@ -230,6 +230,7 @@ class Media_Library_Organizer {
     private function initialize_global() {
 
         $this->classes->common              = new Media_Library_Organizer_Common( self::$instance );
+        $this->classes->dynamic_tags        = new Media_Library_Organizer_Dynamic_Tags( self::$instance );
         $this->classes->filesystem          = new Media_Library_Organizer_Filesystem( self::$instance );
         $this->classes->mime                = new Media_Library_Organizer_MIME( self::$instance );
         $this->classes->settings            = new Media_Library_Organizer_Settings( self::$instance );
@@ -299,6 +300,11 @@ class Media_Library_Organizer {
 
             // Oxygen
             if ( array_key_exists( 'ct_builder', $_REQUEST ) ) {
+                return true;
+            }
+
+            // Themify Builder
+            if ( array_key_exists( 'tb-preview', $_REQUEST ) && array_key_exists( 'tb-id', $_REQUEST ) ) {
                 return true;
             }
 

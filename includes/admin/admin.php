@@ -110,7 +110,6 @@ class Media_Library_Organizer_Admin {
         $screens = $this->get_screens();
         $mode = $this->base->get_class( 'common' )->get_media_view();
 
-        
         // If we're on the Media screen, enqueue
         if ( $screen->id == 'upload' || $screen->id == 'media' ) {
             // Add New
