@@ -105,6 +105,44 @@ class Media_Library_Organizer_Admin {
             return;
         }
 
+        // If SCRIPT_DEBUG is enabled, load unminified versions
+        if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
+            $ext = '';
+        } else {
+            $ext = 'min';
+        }
+
+        // JS: Register
+        wp_register_script( $this->base->plugin->name . '-selectize', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'selectize' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'wpzinc-admin-selectize', 'jquery', 'jquery-ui-sortable' ), false, true );
+        
+        // Define the selectize DOM selectors
+        $selectize_selectors = array(
+            'simple'    => array( 
+                '.media-library-organizer-selectize',
+            ),
+            'multiple'  => array(
+                '.media-library-organizer-selectize-multiple',
+            ),
+            'ajax'      => array(
+                '.media-library-organizer-selectize-search',
+            ),
+        );
+
+        /**
+         * Defines the selectize DOM selectors for various Selectize JS instances, such as
+         * Simple and AJAX implementations
+         *
+         * @since   1.1.1
+         *
+         * @param   array   $selectize_selectors    Selectize DOM Selectors
+         */
+        $selectize_selectors = apply_filters( 'media_library_organizer_media_enqueue_js_css_selectize_selectors', $selectize_selectors );
+
+        // JS: Localize
+        wp_localize_script( $this->base->plugin->name . '-selectize', 'media_library_organizer_selectize', array(
+            'selectors' => $selectize_selectors,
+        ) );
+
         // Get current screen, registered plugin screens and the media view (list or grid)
         $screen = get_current_screen();
         $screens = $this->get_screens();
@@ -114,24 +152,24 @@ class Media_Library_Organizer_Admin {
         if ( $screen->id == 'upload' || $screen->id == 'media' ) {
             // Add New
             if ( $screen->action == 'add' ) {
-                $this->enqueue_scripts_css( 'media_add_new', $screen, $screens, $mode );   
+                $this->enqueue_scripts_css( 'media_add_new', $screen, $screens, $mode, $ext );   
                 return;
             }
 
             // List or Grid View
-            $this->enqueue_scripts_css( 'media', $screen, $screens, $mode );
+            $this->enqueue_scripts_css( 'media', $screen, $screens, $mode, $ext );
             return;
         }
 
         // If we're on the Edit Attachment screen, enqueue
         if ( $screen->id == 'attachment' ) {
-            $this->enqueue_scripts_css( 'attachment', $screen, $screens, $mode );
+            $this->enqueue_scripts_css( 'attachment', $screen, $screens, $mode, $ext );
             return;
         }
 
         // If we're on the top level Plugin screen, enqueue
         if ( $screen->base == 'toplevel_page_' . $this->base->plugin->name ) {
-            $this->enqueue_scripts_css( 'general', $screen, $screens, $mode );
+            $this->enqueue_scripts_css( 'general', $screen, $screens, $mode, $ext );
             return;
         }
 
@@ -139,7 +177,7 @@ class Media_Library_Organizer_Admin {
         foreach ( $screens as $registered_screen ) {
             if ( $screen->id == 'media-library-organizer_page_media-library-organizer-' . $registered_screen['name'] ) {
                 // We're on a plugin screen
-                $this->enqueue_scripts_css( $registered_screen['name'], $screen, $screens, $mode );
+                $this->enqueue_scripts_css( $registered_screen['name'], $screen, $screens, $mode, $ext );
                 return;
             }
         }
@@ -155,17 +193,11 @@ class Media_Library_Organizer_Admin {
      * @param   WP_Screen   $screen                 Current WordPress Screen object
      * @param   array       $screens                Registered Plugin Screens (optional)
      * @param   string      $mode                   Media View Mode (list|grid)
+     * @param   string      $ext                    If defined, load minified JS
      */
-    public function enqueue_scripts_css( $plugin_screen_name, $screen, $screens = '', $mode ) {
+    public function enqueue_scripts_css( $plugin_screen_name, $screen, $screens = '', $mode, $ext = '' ) {
 
         global $post;
-
-        // If SCRIPT_DEBUG is enabled, load unminified versions
-        if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
-            $ext = '';
-        } else {
-            $ext = 'min';
-        }
 
         // Enqueue JS
         // These scripts are registered in the Dashboard module
@@ -238,6 +270,7 @@ class Media_Library_Organizer_Admin {
         wp_enqueue_script( 'wpzinc-admin-modal' );
 
         // Plugin JS
+        wp_enqueue_script( $this->base->plugin->name . '-selectize' );
         wp_enqueue_script( $this->base->plugin->name . '-settings', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'settings' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'jquery' ), $this->base->plugin->version, true );
         
         // Localize
@@ -249,6 +282,9 @@ class Media_Library_Organizer_Admin {
                 'title_success' => __( 'Saved!', 'media-library-organizer' ),
             ),
         ) );
+
+        // CSS
+        wp_enqueue_style( 'wpzinc-admin-selectize' );
 
     }
 
@@ -593,19 +629,6 @@ class Media_Library_Organizer_Admin {
         // Get the current tab
         // If no tab specified, get the first tab
         $tab = $this->get_current_screen_tab( $tabs );
-
-        // Define a string of conditional tabs
-        // The tabs are only displayed if the General > Enabled option is checked
-        // @TODO is this needed?
-        $conditional_tabs = '';
-        foreach ( $tabs as $tab_key => $data ) {
-            if ( $tab_key == 'settings' ) {
-                continue;
-            }
-
-            $conditional_tabs .= $tab_key . ',';
-        }
-        $conditional_tabs = trim( $conditional_tabs, ',' );
 
         // Load View
         require_once( $this->base->plugin->folder . '/views/admin/settings.php' ); 

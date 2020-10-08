@@ -12,7 +12,20 @@ function mediaLibraryOrganizerSelectizeInit() {
 		 */
 		$( media_library_organizer_selectize.selectors.simple.join( ', ' ) ).each( function() {
 
-			$( this ).selectize();
+			var delimiter = ',';
+			if ( typeof $( this ).data( 'delimiter' ) !== 'undefined' ) {
+				delimiter = $( this ).data( 'delimiter' );
+			}
+
+			$( this ).selectize( {
+				delimiter: delimiter,
+				create: function(input) {
+			        return {
+			            value: input,
+			            text: input
+			        }
+			    }
+			} );
 			
 		} );
 

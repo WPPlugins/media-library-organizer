@@ -5,8 +5,6 @@
  */
 jQuery( document ).ready( function( $ ) {
 
-	console.log( 'toggle.js loaded' );
-
 	/**
 	 * Toggle Checkboxes with Checkbox
 	 */

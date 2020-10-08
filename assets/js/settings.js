@@ -1,6 +1,13 @@
 jQuery( document ).ready( function( $ ) {
 
 	/**
+	 * Initialize Selectize Instances
+	 */
+	if ( typeof mediaLibraryOrganizerSelectizeInit !== 'undefined' ) {
+		mediaLibraryOrganizerSelectizeInit();
+	}
+
+	/**
 	 * Save Settings via AJAX
 	 */
 	$( 'form#media-library-organizer' ).on( 'submit', function( e ) {

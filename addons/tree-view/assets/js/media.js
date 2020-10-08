@@ -266,8 +266,6 @@ function mediaLibraryOrganizerTreeViewAssignAttachmentsToCategory( attachment_id
             },
             function( response ) {
 
-                console.log( response );
-
                 // Bail if an error occured
                 if ( ! response.success ) {
                    alert( response.data );

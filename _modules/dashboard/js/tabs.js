@@ -59,10 +59,8 @@ function wp_zinc_tabs_init() {
 
 			// Enable or Disable Tab
 			if ( enabled == 1 ) {
-				console.log( 'would add class' );
 				$( 'a[href=#' + tab_href + ']' ).addClass( 'enabled' );
 			} else {
-				console.log( 'would remove class' );
 				$( 'a[href=#' + tab_href + ']' ).removeClass( 'enabled' );
 			}
 

@@ -44,11 +44,7 @@ class Media_Library_Organizer_Media {
         add_action( 'restrict_manage_posts', array( $this, 'output_list_table_filters' ), 10, 2 );
 
         // Add the Taxonomy as a dropdown filter to the Grid view
-        if ( is_admin() ) {
-            add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_js_css' ) );
-        } else {
-            add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_js_css' ) );
-        }
+        add_action( 'wp_enqueue_media', array( $this, 'enqueue_js_css' ) );
 
         // Manage Columns displayed on in the List View
         add_filter( 'manage_media_columns', array( $this, 'define_list_view_columns' ), 10, 2 );
@@ -219,35 +215,6 @@ class Media_Library_Organizer_Media {
 
         // JS: Register
         wp_register_script( $this->base->plugin->name . '-modal', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'modal' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'media-editor', 'media-views' ), false, true );
-        wp_register_script( $this->base->plugin->name . '-selectize', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'selectize' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'wpzinc-admin-selectize', 'jquery' ), false, true );
-        
-        // Define the selectize DOM selectors
-        $selectize_selectors = array(
-            'simple'    => array( 
-                'select.media-library-organizer-selectize',
-            ),
-            'multiple'  => array(
-                'select.media-library-organizer-selectize-multiple',
-            ),
-            'ajax'      => array(
-                'select.media-library-organizer-selectize-search',
-            ),
-        );
-
-        /**
-         * Defines the selectize DOM selectors for various Selectize JS instances, such as
-         * Simple and AJAX implementations
-         *
-         * @since   1.1.1
-         *
-         * @param   array   $selectize_selectors    Selectize DOM Selectors
-         */
-        $selectize_selectors = apply_filters( 'media_library_organizer_media_enqueue_js_css_selectize_selectors', $selectize_selectors );
-        
-        // JS: Localize
-        wp_localize_script( $this->base->plugin->name . '-selectize', 'media_library_organizer_selectize', array(
-            'selectors' => $selectize_selectors,
-        ) );
 
         // CSS
         wp_enqueue_style( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/css/media.css' );
