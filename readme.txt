@@ -150,6 +150,9 @@ To auto categorize attachments, bulk edit other attributes, manage EXIF, GPS and
 
 == Changelog ==
 
+= 1.2.1 (2020-10-09) =
+* Fix: Grid View: Drag and drop categorization into Tree View
+
 = 1.2.0 (2020-10-08) =
 * Fix: List View: Ensure Quick Actions column isn't too narrow on smaller screen resolutions and/or when Tree View is enabled 
 

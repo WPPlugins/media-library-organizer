@@ -613,7 +613,6 @@ jQuery( document ).ready( function( $ ) {
         }
 
         // Draggable
-        mediaLibraryOrganizerTreeViewGridInitDraggable();
         mediaLibraryOrganizerTreeViewListInitDraggable();
 
         // Droppable

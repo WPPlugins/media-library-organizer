@@ -110,3 +110,12 @@
    	};
 
 })(jQuery);
+
+/**
+ * Initialize
+ */
+jQuery( document ).ready( function( $ ) {
+
+    $( 'input,select' ).conditional();
+
+} );
