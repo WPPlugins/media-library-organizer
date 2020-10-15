@@ -12,9 +12,9 @@ Categorize, Organize and Search your Media Library.
 
 == Description ==
 
-Media Library Organizer adds categorization to Media Library images, video, other media and attachments in your WordPress Media Library
+Media Library Organizer adds functionality to add Media Categories to Media Library images, video, other media and attachments in your WordPress Media Library
 
-=== Media Categories ==
+=== Key Features ===
 
 - Categorize images, video, other media and attachments with an unlimited number of categories and sub categories.
 - Search and filter attachments by category in all Media Library Views, including the Featured Image, Media Library List, Media Library Grid, Page Builders, ACF and more
@@ -42,7 +42,7 @@ Instead, Media Library Organizer enhances WordPress' native user interface, addi
 
 === What can I do with Media Library Organizer? ===
 
-- Categorize images, video, other media and attachments
+- Categorize images, video, other media and attachments by creating any number of Media Categories
 - Works with all Media Library views (Featured Image, Image Picker, Media Library List, Media Library Grid, Editing a Media Library item)
 - Works with most <a href="https://wpmedialibrary.com/documentation/media-library-organizer/page-builders/" rel="friend">Page Builders</a>
 - Tree View for easy searching, filtering and Bulk Categorization with no limit on the number of Categories or Subcategories
@@ -76,16 +76,16 @@ Instead, Media Library Organizer enhances WordPress' native user interface, addi
 Media Library Organizer's category search filters and sorting options have been tested with the following Page Builders:
 
 - Ark (Theme)
-- Avada 5.0+ (Theme)
+- Avada 7.0+ (Theme)
+- Avada Builder (Plugin, formerly called Fusion Builder)
 - Avia Layout Builder (Plugin)
 - Beaver Builder (Plugin)
 - BeTheme 21.1.x+ (Theme)
 - Bold Page Builder (Plugin)
 - Divi 3.0+ (Theme) and The Divi Builder (Plugin)
-- Elementor and Elementor Pro(Plugin)
+- Elementor and Elementor Pro (Plugin)
 - Enfold (Theme)
 - Flatsome (Theme)
-- Fusion Builder (Plugin)
 - Fresh Builder (Plugin)
 - Kallyas Theme (using Zion Page Builder)
 - KuteThemes (Themes using Ovic Addons Toolkit Plugin)
@@ -95,6 +95,8 @@ Media Library Organizer's category search filters and sorting options have been 
 - SiteOrigin Page Builder (Plugin)
 - The7 (Theme)
 - TheBuilt (Theme)
+- Themify Ultra (Theme)
+- Themify Builder (Plugin)
 - Thrive Architect (Plugin)
 - Visual Composer (Plugin)
 - WPBakery Page Builder (Plugin)
@@ -141,6 +143,18 @@ ZIP file via Plugins > Add New > Upload Plugin.
 
 To auto categorize attachments, bulk edit other attributes, manage EXIF, GPS and IPTC metadata, apply default attributes and more, [Upgrade to Media Library Organizer Pro](https://wpmedialibrary.com/pricing/)
 
+= What can I do with Media Library Organizer Pro? =
+
+- Auto Categorize images using image recognition
+- Bulk and Quick Edit Titles, Alt Tags, Captions, Descriptions, Categories, EXIF and IPTC metadata from the List and Grid Media Library Views
+- Conditionally define Default Titles, Alt Tags, Captions, Descriptions, Categories, EXIF and IPTC metadata for newly uploaded files
+- Duplicate one or more attachments in the Media Library
+- Extend WordPress' [gallery] shortcode, building paginated, dynamic galleries by Media Category, Author, Search Terms and more.
+- Change the size of thumbnails in Media Library Grid Views
+- Automatically unzip files when uploaded to the Media Library, and zip multiple Media Library files
+
+[Upgrade to Media Library Organizer Pro](https://wpmedialibrary.com/pricing/)
+
 == Screenshots ==
 
 1. Categorization Filters and Sort Filters on Media Screen
@@ -149,6 +163,15 @@ To auto categorize attachments, bulk edit other attributes, manage EXIF, GPS and
 4. Plugin-wide Settings
 
 == Changelog ==
+
+= 1.2.2 (2020-10-15) =
+* Added: Themify: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Themify
+* Added: Pro Theme: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Pro / Cornerstone Builder
+* Added: X Theme: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with X / Cornerstone Builder
+* Fix: List View: Load required libraries
+* Fix: List View: Autocomplete Dropdowns: Improved performance
+* Fix: Grid View: Update selected Category in Tree View when Category changed in filter dropdown
+* Fix: Grid View: Allow Categorization drag and drop after uploading file
 
 = 1.2.1 (2020-10-09) =
 * Fix: Grid View: Drag and drop categorization into Tree View

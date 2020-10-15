@@ -2,15 +2,19 @@
  * Initializes selectize instances
  *
  * @since 	1.0.7
+ *
+ * @param 	string 	container 	Only initialize selectize instances within the given DOM element ID/class (optional)
  */
-function mediaLibraryOrganizerSelectizeInit() {
+function mediaLibraryOrganizerSelectizeInit( container ) {
+
+	var media_library_organizer_selectize_container = ( typeof container != 'undefined' ? container : 'body' );
 
     ( function( $ ) {
 
     	/**
 		 * Selectize Instances: Simple
 		 */
-		$( media_library_organizer_selectize.selectors.simple.join( ', ' ) ).each( function() {
+		$( media_library_organizer_selectize.selectors.simple.join( ', ' ), $( media_library_organizer_selectize_container ) ).each( function() {
 
 			var delimiter = ',';
 			if ( typeof $( this ).data( 'delimiter' ) !== 'undefined' ) {
@@ -32,7 +36,7 @@ function mediaLibraryOrganizerSelectizeInit() {
 		/**
 		 * Selectize Instances: Multiple Values
 		 */
-		$( media_library_organizer_selectize.selectors.multiple.join( ', ' ) ).each( function() {
+		$( media_library_organizer_selectize.selectors.multiple.join( ', ' ), $( media_library_organizer_selectize_container ) ).each( function() {
 
 			$( this ).selectize( {
 				maxItems: 99999,
@@ -43,7 +47,7 @@ function mediaLibraryOrganizerSelectizeInit() {
 	    /**
 		 * Selectize Instances: WordPress AJAX Search
 		 */
-		$( media_library_organizer_selectize.selectors.ajax.join( ', ' ) ).each( function() {
+		$( media_library_organizer_selectize.selectors.ajax.join( ', ' ), $( media_library_organizer_selectize_container ) ).each( function() {
 
 			var action 			= $( this ).data( 'action' ),
 				name 			= $( this ).attr( 'name' ),
@@ -133,15 +137,19 @@ function mediaLibraryOrganizerSelectizeInit() {
  * Destroys selectize instances
  *
  * @since 	1.0.7
+ *
+ * @param 	string 	container 	Destroy selectize instances within the given DOM element ID/class (optional)
  */
-function mediaLibraryOrganizerSelectizeDestroy() {
+function mediaLibraryOrganizerSelectizeDestroy( container ) {
+
+	var media_library_organizer_selectize_container = ( typeof container != 'undefined' ? container : 'body' );
 
 	( function( $ ) {
 
     	/**
 		 * Selectize Instances: Simple
 		 */
-		$( media_library_organizer_selectize.selectors.simple.join( ', ' ) ).each( function() {
+		$( media_library_organizer_selectize.selectors.simple.join( ', ' ), $( media_library_organizer_selectize_container ) ).each( function() {
 
 			if ( typeof this.selectize !== 'undefined' ) {
 				this.selectize.destroy();
@@ -152,7 +160,7 @@ function mediaLibraryOrganizerSelectizeDestroy() {
 		/**
 		 * Selectize Instances: Multiple Values
 		 */
-		$( media_library_organizer_selectize.selectors.multiple.join( ', ' ) ).each( function() {
+		$( media_library_organizer_selectize.selectors.multiple.join( ', ' ), $( media_library_organizer_selectize_container ) ).each( function() {
 
 			if ( typeof this.selectize !== 'undefined' ) {
 				this.selectize.destroy();
@@ -163,7 +171,7 @@ function mediaLibraryOrganizerSelectizeDestroy() {
 		/**
 		 * Selectize Instances: WordPress AJAX Search
 		 */
-		$( media_library_organizer_selectize.selectors.ajax.join( ', ' ) ).each( function() {
+		$( media_library_organizer_selectize.selectors.ajax.join( ', ' ), $( media_library_organizer_selectize_container ) ).each( function() {
 
 			if ( typeof this.selectize !== 'undefined' ) {
 				this.selectize.destroy();

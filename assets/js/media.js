@@ -102,8 +102,14 @@ jQuery( document ).ready( function( $ ) {
 			 */
 			change: function() {
 				var filter = this.filters[ this.el.value ];
+				
 				if ( filter ) {
 					this.model.set( filter.props );
+
+					// Fire the grid:filter event that Addons can hook into and listen
+					wp.media.events.trigger( 'mlo:grid:filter:change:mlo-category', {
+						slug: filter.props['mlo-category']
+					} );
 				}
 			},
 

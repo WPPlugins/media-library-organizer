@@ -204,24 +204,8 @@ class Media_Library_Organizer_Tree_View_Media {
             return;
         }
 
-        // Assume no Category is selected in the Media Library
-        $selected_term_id = false;
-
-        // Fetch current category
-        if ( isset( $_REQUEST[ Media_Library_Organizer()->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
-            $current_term = get_term_by( 
-                'slug', 
-                sanitize_text_field( $_REQUEST[ Media_Library_Organizer()->get_class( 'taxonomy' )->taxonomy_name ] ),
-                Media_Library_Organizer()->get_class( 'taxonomy' )->taxonomy_name
-            );
-
-            if ( $current_term ) {
-                $selected_term_id = $current_term->term_id;
-            }
-        }
-
         // Get Tree View
-        $output = $this->get_tree_view( $selected_term_id );
+        $output = $this->get_tree_view( Media_Library_Organizer()->get_class( 'media' )->get_selected_terms_ids() );
 
         // Output
         require_once( $this->base->plugin->folder . '/views/admin/media.php' );
@@ -236,7 +220,7 @@ class Media_Library_Organizer_Tree_View_Media {
      *
      * @since   1.1.1
      *
-     * @param   mixed   $selected_term_ids    Selected Term ID(s) (false | int | array of integers)
+     * @param   array   $selected_term_ids    Selected Term ID(s) (false | int | array of integers)
      */
     public function get_tree_view( $selected_term_ids = false ) {
 

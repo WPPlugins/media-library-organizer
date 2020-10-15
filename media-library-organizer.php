@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Media Library Organizer
 * Plugin URI: https://wpmedialibrary.com
-* Version: 1.2.1
+* Version: 1.2.2
 * Author: WP Media Library
 * Author URI: https://wpmedialibrary.com
 * Description: Organize and Search your Media Library, quicker and easier.
@@ -65,8 +65,8 @@ class Media_Library_Organizer {
         $this->plugin->name             = 'media-library-organizer';
         $this->plugin->displayName      = 'Media Library Organizer';
         $this->plugin->author_name      = 'Media Library Organizer';
-        $this->plugin->version          = '1.2.1';
-        $this->plugin->buildDate        = '2020-10-09 18:00:00';
+        $this->plugin->version          = '1.2.2';
+        $this->plugin->buildDate        = '2020-10-15 18:00:00';
         $this->plugin->requires         = '5.0';
         $this->plugin->tested           = '5.5.1';
         $this->plugin->folder           = plugin_dir_path( __FILE__ );
@@ -215,7 +215,6 @@ class Media_Library_Organizer {
 
         $this->classes->ajax            = new Media_Library_Organizer_AJAX( self::$instance );
         $this->classes->editor          = new Media_Library_Organizer_Editor( self::$instance );
-        $this->classes->media           = new Media_Library_Organizer_Media( self::$instance );
         $this->classes->page_builders   = new Media_Library_Organizer_Page_Builders( self::$instance );
         $this->classes->taxonomy_walker = new Media_Library_Organizer_Taxonomy_Walker( self::$instance );
         $this->classes->upload          = new Media_Library_Organizer_Upload( self::$instance );
@@ -232,6 +231,7 @@ class Media_Library_Organizer {
         $this->classes->common              = new Media_Library_Organizer_Common( self::$instance );
         $this->classes->dynamic_tags        = new Media_Library_Organizer_Dynamic_Tags( self::$instance );
         $this->classes->filesystem          = new Media_Library_Organizer_Filesystem( self::$instance );
+        $this->classes->media               = new Media_Library_Organizer_Media( self::$instance );
         $this->classes->mime                = new Media_Library_Organizer_MIME( self::$instance );
         $this->classes->settings            = new Media_Library_Organizer_Settings( self::$instance );
         $this->classes->shortcode           = new Media_Library_Organizer_Shortcode( self::$instance );

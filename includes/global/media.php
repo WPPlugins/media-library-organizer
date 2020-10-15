@@ -43,8 +43,11 @@ class Media_Library_Organizer_Media {
         // Add the Taxonomy as a dropdown filter to the WP_List_Table List view
         add_action( 'restrict_manage_posts', array( $this, 'output_list_table_filters' ), 10, 2 );
 
-        // Add the Taxonomy as a dropdown filter to the Grid view
+        // Enqueue necessary JS and CSS for the taxonomy dropdown filter to the Grid view (selectize)
         add_action( 'wp_enqueue_media', array( $this, 'enqueue_js_css' ) );
+
+        // Enqueue necessary JS and CSS for the taxonomy dropdown filter to the List view (selectize)
+        add_action( 'media_library_organizer_admin_scripts_js_media', array( $this, 'enqueue_js_css' ), 10, 4 );
 
         // Manage Columns displayed on in the List View
         add_filter( 'manage_media_columns', array( $this, 'define_list_view_columns' ), 10, 2 );
@@ -135,7 +138,7 @@ class Media_Library_Organizer_Media {
                 'show_count'        => true,
                 'hide_empty'        => false,
                 'echo'              => true,
-                'selected'          => $this->get_selected_term_slug(),
+                'selected'          => $this->get_selected_terms_slugs(),
                 'hierarchical'      => true,
                 'name'              => $this->base->get_class( 'taxonomy' )->taxonomy_name,
                 'id'                => $this->base->get_class( 'taxonomy' )->taxonomy_name,
@@ -153,7 +156,13 @@ class Media_Library_Organizer_Media {
              */
             $taxonomy_filter_args = apply_filters( 'media_library_organizer_media_output_list_table_filters_taxonomy_filter_args', $taxonomy_filter_args );
 
+            // Filter the output of wp_dropdown_categories()
+            add_filter( 'wp_dropdown_cats', array( $this, 'output_list_table_filters_taxonomy' ), 10, 2 );
+
             wp_dropdown_categories( $taxonomy_filter_args );
+
+            // Remove filter for output of wp_dropdown_categories(), so we don't affect any other calls to this function
+            remove_filter( 'wp_dropdown_cats', array( $this, 'output_list_table_filters_taxonomy' ) );
         }
 
         /**
@@ -170,6 +179,34 @@ class Media_Library_Organizer_Media {
             include( $this->base->plugin->folder . '/views/global/media-list-view-order.php' );
 
         }
+
+    }
+
+    /**
+     * Filters the HTML output produced by wp_dropdown_categories() in the Media Library List View
+     * immediately before it's output.
+     *
+     * @since   1.2.2
+     *
+     * @param   string  $output     wp_dropdown_categories() HTML <select> output
+     * @param   array   $args       wp_dropdown_categories() arguments
+     * @return  string              wp_dropdown_categories() HTML <select> output
+     */
+    public function output_list_table_filters_taxonomy( $output, $args ) {
+
+        /**
+         * Filters the HTML output produced by wp_dropdown_categories() in the Media Library List View
+         * immediately before it's output.
+         *
+         * @since   1.2.2
+         *
+         * @param   string  $output     wp_dropdown_categories() HTML <select> output
+         * @param   array   $args       wp_dropdown_categories() arguments
+         * @return  string              wp_dropdown_categories() HTML <select> output
+         */
+        $output = apply_filters( 'media_library_organizer_media_output_list_table_filters_taxonomy', $output, $args );
+
+        return $output;
 
     }
 
@@ -787,15 +824,27 @@ class Media_Library_Organizer_Media {
      *
      * @return  mixed   false | int
      */
-    public function get_selected_term_id() {
+    public function get_selected_terms_ids() {
 
-        $selected_term = $this->get_selected_term();
+        // Get selected Terms
+        $selected_terms = $this->get_selected_terms();
 
-        if ( ! $selected_term ) {
+        // Bail if no selected Terms
+        if ( ! $selected_terms ) {
             return false;
         }
 
-        return $selected_term->term_id;
+        // If more than one Term selected, return ids for all selected Terms
+        if ( is_array( $selected_terms ) ) {
+            $ids = array();
+            foreach ( $selected_terms as $selected_term ) {
+                $ids[] = ( $selected_term->term_id );
+            }
+
+            return $ids;
+        }
+
+        return absint( $selected_terms->term_id );
 
     }
 
@@ -803,6 +852,7 @@ class Media_Library_Organizer_Media {
      * Returns the selected term slug, covering several different ways that WordPress might
      * filter by Taxonomy Term:
      * - List View: mlo-category=slug (via Dropdown or Tree View)
+     * - List View: mlo-category[]=slug&mlo-category[]=anotherslug (via Dropdown)
      * - List View: taxonomy=mlo-category&term=slug (via WP_List_Table)
      * - Grid View: mlo-category=slug (via Tree View)
      *
@@ -810,15 +860,27 @@ class Media_Library_Organizer_Media {
      *
      * @return  mixed   false | string
      */
-    public function get_selected_term_slug() {
+    public function get_selected_terms_slugs() {
 
-        $selected_term = $this->get_selected_term();
-
-        if ( ! $selected_term ) {
+        // Get selected Terms
+        $selected_terms = $this->get_selected_terms();
+        
+        // Bail if no selected Terms
+        if ( ! $selected_terms ) {
             return false;
         }
 
-        return $selected_term->slug;
+        // If more than one Term selected, return slugs for all selected Terms
+        if ( is_array( $selected_terms ) ) {
+            $slugs = array();
+            foreach ( $selected_terms as $selected_term ) {
+                $slugs[] = $selected_term->slug;
+            }
+
+            return implode( ',', $slugs );
+        }
+
+        return $selected_terms->slug;
 
     }
 
@@ -826,41 +888,60 @@ class Media_Library_Organizer_Media {
      * Returns the selected term, covering several different ways that WordPress might
      * filter by Taxonomy Term:
      * - List View: mlo-category=slug (via Dropdown or Tree View)
+     * - List View: mlo-category[]=slug&mlo-category[]=anotherslug (via Dropdown)
      * - List View: taxonomy=mlo-category&term=slug (via WP_List_Table)
      * - Grid View: mlo-category=slug (via Tree View)
      *
      * @since   1.1.4
      *
-     * @return  mixed   false | WP_Term
+     * @return  mixed   false | array of WP_Term | single WP_Term
      */
-    public function get_selected_term() {
+    public function get_selected_terms() {
 
         // Assume no Term is selected
-        $selected_term = false;
+        $selected_terms = false;
 
         // Check some request variables
         if ( isset( $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ] ) ) {
-            $selected_term = $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ];
+            $selected_terms = $_REQUEST[ $this->base->get_class( 'taxonomy' )->taxonomy_name ];
         }
 
         if ( isset( $_REQUEST['taxonomy'] ) && isset( $_REQUEST['term'] ) ) {
             if ( sanitize_text_field( $_REQUEST['taxonomy'] ) == $this->base->get_class( 'taxonomy' )->taxonomy_name ) {
-                $selected_term = sanitize_text_field( $_REQUEST['term'] );
+                $selected_terms = sanitize_text_field( $_REQUEST['term'] );
             }
         }
 
         // If no Term has been selected, bail
-        if ( ! $selected_term ) {
+        if ( ! $selected_terms ) {
             return false;
         }
 
+        // If more than one Term was selected, return an array of Terms
+        if ( is_array( $selected_terms ) ) {
+            $terms = array();
+            foreach ( $selected_terms as $selected_term ) {
+                // If Term is numeric, get Term by ID
+                if ( is_numeric( $selected_term ) ) {
+                    $terms[] = get_term_by( 'term_id', absint( $selected_term ), $this->base->get_class( 'taxonomy' )->taxonomy_name );
+                    continue;
+                }
+
+                // Get Term by Slug
+                $terms[] = get_term_by( 'slug', $selected_term, $this->base->get_class( 'taxonomy' )->taxonomy_name );
+            }
+
+            return $terms;
+        }
+
+        // A single Term was selected
         // If Term is numeric, get Term by ID
-        if ( is_numeric( $selected_term ) ) {
-            return get_term_by( 'term_id', absint( $selected_term ), $this->base->get_class( 'taxonomy' )->taxonomy_name );
+        if ( is_numeric( $selected_terms ) ) {
+            return get_term_by( 'term_id', absint( $selected_terms ), $this->base->get_class( 'taxonomy' )->taxonomy_name );
         }
 
         // Get Term by Slug
-        return get_term_by( 'slug', $selected_term, $this->base->get_class( 'taxonomy' )->taxonomy_name );
+        return get_term_by( 'slug', $selected_terms, $this->base->get_class( 'taxonomy' )->taxonomy_name );
 
     }
 
