@@ -231,11 +231,12 @@ class Media_Library_Organizer_Media {
         // JS: Enqueue
         wp_enqueue_script( $this->base->plugin->name . '-media', $this->base->plugin->url . 'assets/js/' . ( $ext ? $ext . '/' : '' ) . 'media' . ( $ext ? '-' . $ext : '' ) . '.js', array( 'media-editor', 'media-views' ), false, true );
         wp_localize_script( $this->base->plugin->name . '-media', 'media_library_organizer_media', array(
-            'order'     => $this->base->get_class( 'common' )->get_order_options(),
-            'orderby'   => $this->base->get_class( 'common' )->get_orderby_options(),
-            'settings'  => $this->base->get_class( 'settings' )->get_settings( 'general' ),
-            'terms'     => $this->base->get_class( 'common' )->get_terms_hierarchical( $this->base->get_class( 'taxonomy' )->taxonomy_name ),
-            'taxonomy'  => get_taxonomy( $this->base->get_class( 'taxonomy' )->taxonomy_name ),
+            'order'         => $this->base->get_class( 'common' )->get_order_options(),
+            'orderby'       => $this->base->get_class( 'common' )->get_orderby_options(),
+            'settings'      => $this->base->get_class( 'settings' )->get_settings( 'general' ),
+            'terms'         => $this->base->get_class( 'common' )->get_terms_hierarchical( $this->base->get_class( 'taxonomy' )->taxonomy_name ),
+            'taxonomy'      => get_taxonomy( $this->base->get_class( 'taxonomy' )->taxonomy_name ),
+            'selected_term' => $this->get_selected_terms_slugs(),
 
             // Defaults
             'defaults'  => array(
@@ -650,11 +651,11 @@ class Media_Library_Organizer_Media {
         <div id="taxonomy-' . $taxonomy . '" class="categorydiv">
             <div id="' . $taxonomy . '-all" class="tabs-panel">
                 <ul id="' . $taxonomy . 'checklist" data-wp-lists="list:' . $taxonomy . '" class="categorychecklist form-no-clear"> ' . 
-                    wp_terms_checklist( $post_id, array( 
-                        'taxonomy'      => $taxonomy, 
-                        'walker'        => new Media_Library_Organizer_Taxonomy_Walker,
+                    $this->base->get_class( 'taxonomy' )->get_terms_checklist( $post_id, array(
+                        'taxonomy'      => $taxonomy,
                         'echo'          => false,
-                    ) ) 
+                        'walker'        => new Media_Library_Organizer_Taxonomy_Walker,
+                    ) )
                     . '
                 </ul>
             </div>
@@ -689,20 +690,12 @@ class Media_Library_Organizer_Media {
         <div id="taxonomy-' . $taxonomy . '" class="categorydiv">
             <div class="tax-selection">
                 <div class="tabs-panel" style="height: 70px;">
-                    <ul class="list:category categorychecklist form-no-clear" style="margin: 0; padding: 0;">';                                             
-                        
-                if ( ! is_wp_error( $terms ) && count( $terms ) > 0 ) {
-                    foreach ( $terms as $term_key => $term ) {
-                        $html .= '<li>
-                            <label class="selectit">
-                                <input type="checkbox" name="' . $field_name . '[]" value="' . $term->term_id . '"' . ( is_array( $selected_term_ids ) && in_array( $term->term_id, $selected_term_ids ) ? ' checked' : '' ) . ' />
-                                ' . $term->name . '   
-                            </label>
-                        </li>';
-                    }   
-                }
-          
-                $html .= '
+                    <ul class="list:category categorychecklist form-no-clear" style="margin: 0; padding: 0;">' . 
+                        $this->base->get_class( 'taxonomy' )->get_terms_checklist( 0, array(
+                            'taxonomy'      => $taxonomy,
+                            'echo'          => false,
+                        ), $field_name )
+                        . '
                     </ul>
                 </div>
             </div>

@@ -154,6 +154,32 @@ class Media_Library_Organizer_Taxonomy {
     }
 
     /**
+     * Returns a wp_terms_checklist(), replacing each input name's tax_input[mlo-category]
+     * with the supplied Field Name.
+     *
+     * @since   1.2.3
+     *
+     * @param   int     $post_id        Post ID
+     * @param   array   $args           wp_terms_checklist() compatible arguments
+     * @param   string  $field_name     Field Name to use in place of tax_input[mlo-category]
+     * @return  string                  wp_terms_checklist() markup
+     */
+    public function get_terms_checklist( $post_id, $args, $field_name = false ) {
+
+        // Get checklist HTML
+        $checklist = wp_terms_checklist( $post_id, $args );
+
+        // Replace field name
+        if ( $field_name != false ) {
+            $checklist = str_replace( 'name="tax_input[' . $this->taxonomy_name . ']', 'name="' . $field_name, $checklist );
+        }
+
+        // Return
+        return $checklist;
+
+    }
+
+    /**
      * Creates or Updates a Term for this Taxonomy
      *
      * @since   1.0.5

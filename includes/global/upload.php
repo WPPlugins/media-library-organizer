@@ -69,6 +69,23 @@ class Media_Library_Organizer_Upload {
      */
     public function plupload_options( $options ) {
 
+        // Get taxonomy
+        $taxonomy = $this->base->get_class( 'taxonomy' )->get_taxonomy();
+
+        // Define form fields to send with file uploads
+        // The field values must be updated when the user updates the form, which is done at assets/js/upload.js
+        $fields = array( 
+            $taxonomy->name => $this->base->get_class( 'media' )->get_selected_terms_slugs(),
+        );
+
+        // Define a multipart_params array if not defined
+        if ( ! is_array( $options['multipart_params'] ) ) {
+            $options['multipart_params'] = array();
+        }
+
+        // Assign fields to multipart_params
+        $options['multipart_params']['media_library_organizer'] = $fields;
+
         /**
          * Define the pluploader's options
          *
@@ -103,8 +120,8 @@ class Media_Library_Organizer_Upload {
              *
              * @since   1.1.9
              *
-             * @param   int     $data   Attachment Post Data
-             * @param   array   $unprocessed_data
+             * @param   array   $data               Slashed, sanitized, and processed attachment post data.
+             * @param   array   $unprocessed_data   Slashed and sanitized attachment post data, but not processed. 
              */
             $data = apply_filters( 'media_library_organizer_upload_filter_existing_attachment_data_before_save', $data, $unprocessed_data, $data['ID'] );
         
@@ -115,8 +132,8 @@ class Media_Library_Organizer_Upload {
              *
              * @since   1.1.9
              *
-             * @param   int     $data   Attachment Post Data
-             * @param   array   $unprocessed_data
+             * @param   array   $data               Slashed, sanitized, and processed attachment post data.
+             * @param   array   $unprocessed_data   Slashed and sanitized attachment post data, but not processed.
              */
             $data = apply_filters( 'media_library_organizer_upload_filter_new_attachment_data_before_save', $data, $unprocessed_data );
 
@@ -133,6 +150,27 @@ class Media_Library_Organizer_Upload {
      * @since   1.0.5
      */
     public function add_attachment( $attachment_id ) {
+
+        // Get taxonomy
+        $taxonomy = Media_Library_Organizer()->get_class( 'taxonomy' )->get_taxonomy();
+
+        // Conditionally set Media Categories, as they won't be included in the request if no checkboxes were selected
+        if ( isset( $_REQUEST['media_library_organizer'] ) && isset( $_REQUEST['media_library_organizer'][ $taxonomy->name ] ) && ! empty( $_REQUEST['media_library_organizer'][ $taxonomy->name ] ) ) {
+            // Get Attachment
+            $attachment = new Media_Library_Organizer_Attachment( $attachment_id );
+
+            // Set Category
+            $term = get_term_by( 'slug', sanitize_text_field( $_REQUEST['media_library_organizer'][ $taxonomy->name ] ), $taxonomy->name );
+            if ( $term ) {
+                $attachment->set_media_categories( array( $term->term_id ) );
+
+                // Update the Attachment
+                $attachment->update();
+
+                // Destroy the class
+                unset( $attachment );
+            }
+        }
 
         /**
          * Allows Addons to run actions on an attachment that has just been

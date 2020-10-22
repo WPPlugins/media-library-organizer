@@ -8,6 +8,48 @@
  */
 class Media_Library_Organizer_Taxonomy_Walker extends Walker {
 
+	public $tree_type = 'mlo-category';
+	public $db_fields = array(
+		'parent' => 'parent',
+		'id'     => 'term_id',
+	); // TODO: Decouple this.
+
+	/**
+	 * Starts the list before the elements are added.
+	 *
+	 * @see Walker:start_lvl()
+	 *
+	 * @since 2.5.1
+	 *
+	 * @param string $output Used to append additional content (passed by reference).
+	 * @param int    $depth  Depth of category. Used for tab indentation.
+	 * @param array  $args   An array of arguments. @see wp_terms_checklist()
+	 */
+	public function start_lvl( &$output, $depth = 0, $args = array() ) {
+
+		$indent  = str_repeat( "\t", $depth );
+		$output .= "$indent<ul class='children'>\n";
+
+	}
+
+	/**
+	 * Ends the list of after the elements are added.
+	 *
+	 * @see Walker::end_lvl()
+	 *
+	 * @since 2.5.1
+	 *
+	 * @param string $output Used to append additional content (passed by reference).
+	 * @param int    $depth  Depth of category. Used for tab indentation.
+	 * @param array  $args   An array of arguments. @see wp_terms_checklist()
+	 */
+	public function end_lvl( &$output, $depth = 0, $args = array() ) {
+
+		$indent  = str_repeat( "\t", $depth );
+		$output .= "$indent</ul>\n";
+
+	}
+
 	/**
 	 * Outputs checkboxes with names of taxonomy_termID
 	 *
@@ -28,15 +70,9 @@ class Media_Library_Organizer_Taxonomy_Walker extends Walker {
 	public function start_el( &$output, $category, $depth = 0, $args = array(), $id = 0 ) {
 
 		if ( empty( $args['taxonomy'] ) ) {
-			$taxonomy = 'category';
+			$taxonomy = 'mlo-category';
 		} else {
 			$taxonomy = $args['taxonomy'];
-		}
-
-		if ( $taxonomy == 'category' ) {
-			$name = 'post_category';
-		} else {
-			$name = 'tax_input[' . $taxonomy . ']';
 		}
 
 		$args['popular_cats'] = empty( $args['popular_cats'] ) ? array() : $args['popular_cats'];
@@ -67,6 +103,24 @@ class Media_Library_Organizer_Taxonomy_Walker extends Walker {
 				disabled( empty( $args['disabled'] ), false, false ) . ' /> ' .
 				esc_html( apply_filters( 'the_category', $category->name ) ) . '</label>';
 		}
+
+	}
+
+	/**
+	 * Ends the element output, if needed.
+	 *
+	 * @see Walker::end_el()
+	 *
+	 * @since 2.5.1
+	 *
+	 * @param string $output   Used to append additional content (passed by reference).
+	 * @param object $category The current term object.
+	 * @param int    $depth    Depth of the term in reference to parents. Default 0.
+	 * @param array  $args     An array of arguments. @see wp_terms_checklist()
+	 */
+	public function end_el( &$output, $category, $depth = 0, $args = array() ) {
+
+		$output .= "</li>\n";
 
 	}
 

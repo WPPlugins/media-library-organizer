@@ -1,4 +1,5 @@
-var mediaLibraryOrganizerTreeViewGridSelectedAttachments;
+var mediaLibraryOrganizerTreeViewGridSelectedAttachments,
+ 	mediaLibraryOrganizerTreeViewGridModified;
 
 /**
  * Enables the Context Menu on the Tree View
@@ -540,19 +541,6 @@ function mediaLibraryOrganizerTreeViewInitDroppable() {
 if ( media_library_organizer_tree_view.media_view == 'grid' ) {
   	( function( $, _ ) {
 
-		var mediaLibraryOrganizerTreeViewGridModified;
-
-	  	// Called on successful file upload
-		_.extend( wp.Uploader.prototype, {
-			success: function( file_attachment ) { // plupload 'FileUploaded'
-				clearTimeout( mediaLibraryOrganizerTreeViewGridModified );
-				mediaLibraryOrganizerTreeViewGridModified = setTimeout( function() {
-					mediaLibraryOrganizerTreeViewGridDestroyDraggable();
-					mediaLibraryOrganizerTreeViewGridInitDraggable();
-				}, 500 );
-			}
-		} );
-
 	  	// Called on load and when Bulk Select is cancelled
 	  	_.extend( wp.media.view.AttachmentFilters.prototype, {
 
@@ -574,7 +562,7 @@ if ( media_library_organizer_tree_view.media_view == 'grid' ) {
 	   	_.extend( wp.media.controller.Library.prototype, {
 
 		  	refreshContent: function() {
-				
+
 				mediaLibraryOrganizerTreeViewGridSelectedAttachments = this.get( 'selection' );
 			  
 		  	},
@@ -668,5 +656,54 @@ jQuery( document ).ready( function( $ ) {
 wp.media.events.on( 'mlo:grid:filter:change:mlo-category', function( atts ) { 
 
 	mediaLibraryOrganizerTreeViewGet( atts.slug );
+
+} );	
+
+/**
+ * Grid View: When the Grid View's attachments change reinitialize the drag/drop functionality
+ *
+ * @since   1.2.3
+ *
+ * @param   obj   atts  Filter Attributes
+ */
+wp.media.events.on( 'mlo:grid:attachments:received', function( atts ) { 
+
+	clearTimeout( mediaLibraryOrganizerTreeViewGridModified );
+	mediaLibraryOrganizerTreeViewGridModified = setTimeout( function() {
+  		mediaLibraryOrganizerTreeViewGridInitDraggable();
+  	}, 500 );
+
+} );
+
+/**
+ * Grid View: When an attachment completes successful upload to the Grid View, reinitialize the drag/drop functionality
+ * and refresh the Tree View to get the new Category counts
+ *
+ * @since   1.2.3
+ *
+ * @param   obj   attachment  Uploaded Attachment
+ */
+wp.media.events.on( 'mlo:grid:attachment:upload:success', function( attachment ) { 
+
+	// Reload Tree View
+	mediaLibraryOrganizerTreeViewGet();
+
+	clearTimeout( mediaLibraryOrganizerTreeViewGridModified );
+	mediaLibraryOrganizerTreeViewGridModified = setTimeout( function() {
+  		mediaLibraryOrganizerTreeViewGridInitDraggable();
+  	}, 500 );
+
+} );
+
+/**
+ * Grid View: When Bulk Actions complete on Attachments in the Grid View, refresh the Tree View to get the new Category counts
+ *
+ * @since   1.2.3
+ */
+wp.media.events.on( 'mlo:grid:attachments:bulk_actions:done', function() { 
+
+	setTimeout( function() {
+  		mediaLibraryOrganizerTreeViewGet();
+  	}, 500 );
 
 } );

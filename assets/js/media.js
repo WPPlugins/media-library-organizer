@@ -31,6 +31,50 @@ jQuery( document ).ready( function( $ ) {
 } );
 
 /**
+ * Fires events for the life cycle of an attachment being uploaded and deleted
+ *
+ * @since 	1.2.3
+ */
+( function( $, _ ) {
+
+	if ( typeof wp.Uploader !== 'undefined' ) {
+
+		_.extend( wp.Uploader.prototype, {
+			init: function() {
+				//console.log( 'mlo:grid:attachment:upload:init');
+				wp.media.events.trigger( 'mlo:grid:attachment:upload:init' );
+			},
+			added: function( file_attachment ) {
+				//console.log( 'mlo:grid:attachment:upload:added');
+				wp.media.events.trigger( 'mlo:grid:attachment:upload:added', file_attachment );
+			},
+			progress: function( file_attachment ) {
+				//console.log( 'mlo:grid:attachment:upload:progress');
+				wp.media.events.trigger( 'mlo:grid:attachment:upload:progress', file_attachment );
+			},
+			success: function( file_attachment ) {
+				//console.log( 'mlo:grid:attachment:upload:success');
+				wp.media.events.trigger( 'mlo:grid:attachment:upload:success', file_attachment );
+			},
+			error: function( error_message ) {
+				//console.log( 'mlo:grid:attachment:upload:error');
+				wp.media.events.trigger( 'mlo:grid:attachment:upload:error', error_message );
+			},
+			complete: function() {
+				//console.log( 'mlo:grid:attachment:upload:complete');
+				wp.media.events.trigger( 'mlo:grid:attachment:upload:complete' );
+			},
+			refresh: function() {
+				//console.log( 'mlo:grid:attachment:upload:refresh');
+				wp.media.events.trigger( 'mlo:grid:attachment:upload:refresh' );
+			}
+		} );
+
+	}
+
+} )( jQuery, _ );
+
+/**
  * Adds Filters to wp.media.view.AttachmentFilters, for Backbone views
  *
  * @since 	1.0.0
@@ -121,6 +165,11 @@ jQuery( document ).ready( function( $ ) {
 				var model = this.model,
 					value = 'all',
 					props = model.toJSON();
+
+				// Fire the grid:select event that Addons can hook into and listen
+				wp.media.events.trigger( 'mlo:grid:filter:select', {
+					props: props
+				} );
 
 				_.find( this.filters, function( filter, id ) {
 					var equal = _.all( filter.props, function( prop, key ) {
@@ -241,6 +290,30 @@ jQuery( document ).ready( function( $ ) {
 	 */
 	var AttachmentsBrowser = wp.media.view.AttachmentsBrowser;
 	wp.media.view.AttachmentsBrowser = wp.media.view.AttachmentsBrowser.extend( {
+
+		/**
+		 * When initializing the Attachments Browser, hook into the attachments:received
+		 * event and broadcast it to wp.media.events, so Addons can hook globally
+		 * and perform actions when the Grid View is reloaded in any way
+		 *
+		 * @since 	1.2.3
+		 */
+		initialize: function() {
+
+			// Make sure to load the original toolbar
+			AttachmentsBrowser.prototype.initialize.call( this );
+
+			// Fire the grid:attachments:received event that Addons can hook into and listen
+			this.collection.on( 'attachments:received', function( e ) {
+				wp.media.events.trigger( 'mlo:grid:attachments:received', e );
+			} );
+
+			// Fire the grid:attachments:bulk_actions:done event that Addons can hook into and listen
+			this.controller.on( 'selection:action:done', function() {
+				wp.media.events.trigger( 'mlo:grid:attachments:bulk_actions:done' );
+			} );
+
+		},
 
 		/**
 		 * When the toolbar is created, add our custom filters to it, which
@@ -372,6 +445,11 @@ jQuery( document ).ready( function( $ ) {
 					queries.push( query );
 				}
 
+				// Fire the grid:query event that Addons can hook into and listen
+				wp.media.events.trigger( 'mlo:grid:query', {
+					query: query
+				} );
+
 				return query;
 			};
 		}())
@@ -380,3 +458,58 @@ jQuery( document ).ready( function( $ ) {
     } );
 
 } ) ( jQuery, _ );
+
+/**
+ * When uploading to a grid view, if a Category filter has been applied
+ * assign the selected Category to the uploaded Attachment(s).
+ *
+ * @since 	1.2.3
+ * 
+
+/**
+ * Update multipart_params when the uploader is first initialized
+ *
+ * @since 	1.2.3
+ */
+wp.media.events.on( 'mlo:grid:attachment:upload:init', function() {
+
+	wp.media.frame.uploader.uploader.uploader.settings.multipart_params.media_library_organizer = {
+		'mlo-category': media_library_organizer_media.selected_term
+	}
+
+} );
+
+
+/**
+ * Update multipart_params when a Category filter is changed
+ *
+ * @since 	1.2.3
+ *
+ * @param 	obj 	atts 	Attributes
+ */
+wp.media.events.on( 'mlo:grid:filter:change:mlo-category', function( atts ) { 
+
+	wp.media.frame.uploader.uploader.uploader.settings.multipart_params.media_library_organizer = {
+		'mlo-category': atts.slug
+	}
+
+} );
+
+/**
+ * Grid View: When an attachment completes successful upload to the Grid View, refresh the Grid View
+ *
+ * @since   1.2.3
+ *
+ * @param   obj   attachment  Uploaded Attachment
+ */
+wp.media.events.on( 'mlo:grid:attachment:upload:success', function( attachment ) { 
+
+	// Reload
+	if ( typeof wp.media.frame.library !== 'undefined' ) {
+		wp.media.frame.library.props.set ({ignore: (+ new Date())});
+	} else {
+		wp.media.frame.content.get().collection.props.set({ignore: (+ new Date())});
+		wp.media.frame.content.get().options.selection.reset();
+	}
+
+} );

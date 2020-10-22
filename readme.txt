@@ -164,6 +164,13 @@ To auto categorize attachments, bulk edit other attributes, manage EXIF, GPS and
 
 == Changelog ==
 
+= 1.2.3 (2020-10-22) =
+* Added: Grid View: Assign uploads to Category if filtering by Category
+* Added: Grid View: Edit Attachment: Display Categories in hierarchy
+* Fix: Grid View: Show uploads when added to Category
+* Fix: Grid View: Allow Categorization drag and drop when more than 80 Attachments are loaded asynchronously by WordPress
+* Fix: Grid View: Tree View: Update category counts after Attachment(s) are deleted
+
 = 1.2.2 (2020-10-15) =
 * Added: Themify: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Themify
 * Added: Pro Theme: Category Filter and Order / Order By options in Insert Media Modal when editing a Page with Pro / Cornerstone Builder
