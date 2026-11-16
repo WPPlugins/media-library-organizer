@@ -1,169 +1,465 @@
-=== Media Library Organizer ===
-Contributors: wpmedialibrary
-Donate link: https://wpmedialibrary.com
-Tags: media categories, media library, media tags, images, organizer
+=== Media Library Organizer – Folders, File Manager & Media Categories ===
+Contributors: themeisle
+Tags: media folders, file manager, media categories, organize files, taxonomy
 Requires at least: 5.0
-Tested up to: 5.5.1
+Tested up to: 7.1
 Requires PHP: 5.6
-Stable tag: trunk
+Stable tag: 2.1.8
 License: GPLv2 or later
 
-Categorize, Organize and Search your Media Library.
+Create unlimited Media Library folders and subfolders to organize your files. Export Media Library folders, set default attributes & more.
 
 == Description ==
 
-Media Library Organizer adds functionality to add Media Categories to Media Library images, video, other media and attachments in your WordPress Media Library
+Managing WordPress media files shouldn't be a daily struggle. Media Library Organizer lets you create unlimited media library folders and subfolders to organize WordPress media library content with ease. Use the intuitive drag & drop editor to arrange your files into folders, ZIP and export Media Library folders, set default attributes by filetype, and so much more.
 
-=== Key Features ===
+### Why Use Media Library Organizer
 
-- Categorize images, video, other media and attachments with an unlimited number of categories and sub categories.
-- Search and filter attachments by category in all Media Library Views, including the Featured Image, Media Library List, Media Library Grid, Page Builders, ACF and more
-- Bulk categorize multiple attachments using the Tree View
+**Scale with Unlimited Organization** - Whether you're managing 100 or 100,000 media files, with unlimited Media Library folders and subfolders you can organize at any scale. No more scrolling through thousands of unorganized uploads.
 
-Media Library Organizer has no limits on the maximum number of categories or subcategories compared with other Media Organization plugins.
+**Find Files Instantly** - Stop wasting time hunting through endless media files. Create organized folder structures that make sense to you and find any file in seconds.
 
-=== Tree View ===
+**Work More Professionally** - Set default metadata for consistent SEO, customize the Media Library interface, and export Media Library folders for backup.
 
-Tree View adds a sidebar to your WordPress Media Library, where you can quickly:
+---
 
-- Add Media Categories
-- Edit Media Categories
-- Delete Media Categories
-- Drag and drop individual Attachments to a Category
-- Drag and drop multiple Attachments to a Category
+### Media Library Organizer Features
 
-[youtube https://www.youtube.com/watch?v=HkbiiBtIa_k]
+Everything you need to organize, manage, and optimize your WordPress Media Library workflow.
 
-=== Native UI ==
+**🗂️ Core Organization**
 
-Media Library Organizer doesn't replace the Media Library views that you're used to, unlike other plugins.
+- **Create unlimited folders and subfolders** - Build the folder structure that works for you. No restrictions.
+- **Drag and drop files** - Individually or bulk select images and media files, and drag them to any folder
+- **Advanced sorting options** - Sort your files by upload date, modified date, ID, author, and more
+- **Default folder** - Set the default folder for your uploads
 
-Instead, Media Library Organizer enhances WordPress' native user interface, adding the key features needed for mass organization, searching and filtering of Media Library attachments.
+**🔧 Smart File Management**
 
-=== What can I do with Media Library Organizer? ===
+- **Export Media Library** - Export individual folders or all your Media Library files by downloading them in a ZIP file
+- **Set default attributes by file type** - Set default image metadata such as alt text, caption, and description. Configurable for each file type separately with support for dynamic tags.
+- **Set display defaults** - Set defaults for how your uploads appear on your website (link to, size, alignment)
 
-- Categorize images, video, other media and attachments by creating any number of Media Categories
-- Works with all Media Library views (Featured Image, Image Picker, Media Library List, Media Library Grid, Editing a Media Library item)
-- Works with most <a href="https://wpmedialibrary.com/documentation/media-library-organizer/page-builders/" rel="friend">Page Builders</a>
-- Tree View for easy searching, filtering and Bulk Categorization with no limit on the number of Categories or Subcategories
-- Search Media by Category
-- Sort Media by Category, Date or Name
-- Intuitive Category picker, seamlessly integrated into WordPress' native UI
-- Import and Export Categories and Categorization Data from JSON or WordPress standards export file
+**🎨 Interface & Experience**
 
-=== What can I do with Media Library Organizer Pro? ===
+- **Customize the Media Library interface** - Edit grid size, number of columns, and customize what is shown in the folder tree
+- **Works with all Media Library views** - Search and filter attachments by folders in all views, including Featured Image, Media Library List, Grid, Page Builders, ACF, and more
 
-> <a href="https://wpmedialibrary.com/pricing" rel="friend" title="Media Library Organizer Pro">Media Library Organizer Pro</a> provides additional functionality:<br />
->
-> - **<a href="https://wpmedialibrary.com/features/auto-categorize-images/" rel="friend" title="Auto Categorize Media in WordPress">Auto Categorization</a>:**<br />Automatically categorize images uploaded through WordPress using image recognition<br />
-> - **<a href="https://wpmedialibrary.com/features/bulk-quick-edit-media/" rel="friend" title="Bulk and Quick Edit Media">Bulk and Quick Edit Media</a>:**<br />Bulk and Quick Edit Titles, Descriptions, Categories and more<br />
-> - **<a href="https://wpmedialibrary.com/features/default-attributes/" rel="friend" title="Default Attributes">Default Attributes</a>:**<br />Define Default Titles, Alt Tags, Captions, Descriptions and Categories for newly uploaded files where no data is specified<br />
-> - **<a href="https://wpmedialibrary.com/features/duplication/" rel="friend" title="Duplicate WordPress Attachments">Duplicate Attachments</a>:**<br />Duplicate one or more attachments in the Media Library<br />
-> - **<a href="https://wpmedialibrary.com/features/dynamic-galleries/" rel="friend" title="Dynamic Galleries">Dynamic Galleries</a>:**<br />Extend WordPress' [gallery] shortcode, building paginated, dynamic galleries by Media Category, Author, Search Terms and more.<br />
-> - **<a href="https://wpmedialibrary.com/features/exif-iptc/" rel="friend" title="EXIF and IPTC">EXIF and IPTC</a>:**<br />Read, write and display EXIF, GPS and IPTC (IIM and XMP) image data, and map this data to newly uploaded images<br />
-> - **<a href="https://wpmedialibrary.com/documentation/output/setup/" rel="friend" title="Customize Media Library Output">Output</a>:**<br />Change the size of thumbnails in the Media Library<br />
-> - **<a href="https://wpmedialibrary.com/features/zip-unzip/" rel="friend" title="Auto ZIP and Unzip">ZIP and Unzip</a>:**<br />Automatically unzip files when uploaded to the Media Library, and zip multiple Media Library files<br />
->
-> - **<a href="https://wpmedialibrary.com/support" rel="friend" title="WordPress Media Library Support">Support</a>**: Access to one on one email support<br />
-> - **<a href="https://wpmedialibrary.com/documentation" rel="friend" title="WordPress Media Library Support">Documentation</a>**: Detailed documentation on how to install and configure the plugin<br />
-> - **Updates**<br />Receive one click update notifications, right within your WordPress Adminstration panel<br />
-> - **Seamless Upgrade**<br />Retain all current settings when upgrading to Pro<br />
->
-> [Upgrade to Media Library Organizer Pro](https://wpmedialibrary.com/pricing/)
+**🔄 Migration & Compatibility**
 
-=== Page Builders ===
+- **Import from other plugins** - Easily migrate from other WordPress Media Library plugins
+- **Compatible with all your favorite tools** - Works with the most popular page builders, themes, and WordPress plugins
 
-Media Library Organizer's category search filters and sorting options have been tested with the following Page Builders:
+---
 
-- Ark (Theme)
-- Avada 7.0+ (Theme)
-- Avada Builder (Plugin, formerly called Fusion Builder)
-- Avia Layout Builder (Plugin)
-- Beaver Builder (Plugin)
-- BeTheme 21.1.x+ (Theme)
-- Bold Page Builder (Plugin)
-- Divi 3.0+ (Theme) and The Divi Builder (Plugin)
-- Elementor and Elementor Pro (Plugin)
-- Enfold (Theme)
-- Flatsome (Theme)
-- Fresh Builder (Plugin)
-- Kallyas Theme (using Zion Page Builder)
-- KuteThemes (Themes using Ovic Addons Toolkit Plugin)
-- Live Composer (Plugin)
-- Muffin Page Builder (Plugin)
-- Oxygen Page Builder (Plugin)
-- SiteOrigin Page Builder (Plugin)
-- The7 (Theme)
-- TheBuilt (Theme)
-- Themify Ultra (Theme)
-- Themify Builder (Plugin)
-- Thrive Architect (Plugin)
-- Visual Composer (Plugin)
-- WPBakery Page Builder (Plugin)
+### Pro Features & Advanced Tools
 
-This is not an exhaustive list; your Page Builder may work!  Media Library Organizer is coded to WordPress standards, ensuring best possible compatibility with other Themes and Plugins not listed here.  Feel free to try your Page Builder of choice, and contact us if you run into any issues.
+Save hours every week with intelligent automation, powerful search tools, and professional media management features designed for serious WordPress users. [See Pro Features & Pricing →](https://wpmedialibrary.com/)
 
-=== Migrations ===
+**🔍 Advanced Search & Discovery**
 
-Media Library Organizer has in built importers, allowing you to migrate from other WordPress Media Library Plugins:
+- **Advanced search** - Search by alt text, filename, caption, or description with match type options
+- **Multi-select filters** - Use multiple filters at the same time to narrow down results
 
-* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-enhanced-media-library/" rel="friend" title="Import from Enhanced Media Library">Enhanced Media Library</a>
-* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-filebird/" rel="friend" title="Import from FileBird">FileBird</a>
-* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-folders-premio/" rel="friend" title="Import from Folders (Premio)">Folders (Premio)</a>
-* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-happyfiles/" rel="friend" title="Import from HappyFiles">HappyFiles</a>
-* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-wicked-folders/" rel="friend" title="Import from Wicked Folders">Wicked Folders</a>
-* <a href="https://wpmedialibrary.com/documentation/import-export/import-from-wp-media-folder/" rel="friend" title="Import from WP Media Folder by JoomUnited">WP Media Folder</a>
+**🔧 Advanced File Management**
 
-= Support =
+- **AI image categorization** - Automatically categorize your images using AI-powered visual recognition
+- **Smart upload workflow** - Show folder selection and metadata editing fields when uploading media files
+- **Default attribute rules** - Create rules for applying default attributes automatically
+- **Duplicate files** - Duplicate any file with just one click
 
-We will do our best to provide support through the <a href="https://wordpress.org/support/plugin/media-library-organizer/">WordPress forums</a>.
+**⚙️ Advanced File Operations**
 
-However, please understand that this is a free plugin, so support will be limited. Please read this article on <a href="http://www.wpbeginner.com/beginners-guide/how-to-properly-ask-for-wordpress-support-and-get-it/">how to properly ask for WordPress support and get it</a>.
+- **Upload entire folders** - Create folders based on the folder structure inside ZIP files
+- **Auto-extract ZIP files** - Automatically extract and organize ZIP file contents
+- **ZIP multiple files** - Create archives from selected media files
 
-If you require one to one email support, consider <a href="http://wpmedialibrary.com/pricing" rel="friend">upgrading to the Pro version</a>.
+**🎯 Professional Media Management**
 
-= Documentation =
+- **EXIF and IPTC editing** - Enable editing of professional image metadata
+- **Custom taxonomies** - Create additional taxonomies for media files beyond folders
+- **Create dynamic galleries** - Extend WordPress' [gallery] shortcode to build advanced dynamic galleries
 
-<a href="https://wpmedialibrary.com/documentation" title="Media Library Organizer Documentation">Full Documentation</a>
+**🖼️ Image Optimization**
 
-== Installation ==
+- **Image optimization** - Enable compression and set custom quality levels
+- **WebP conversion** - Automatically convert uploaded images to WebP format for better compression
 
-1. Install Media Library Organizer via the Plugins > Add New section of your WordPress Installation, or by uploading the downloaded
-ZIP file via Plugins > Add New > Upload Plugin.
-2. Active the Media Library Organizer plugin through the 'Plugins' menu in WordPress
+---
 
-== Frequently Asked Questions ==
+### Why Use Media Library Organizer
 
-= What can I do with Media Library Organizer? =
+From small blogs to enterprise sites, everyone benefits from better media organization. Here's how different types of websites stay organized:
 
-- Categorize images, video, other media and attachments with an unlimited number of categories and sub categories.
-- Search and filter attachments by category in all Media Library Views, including the Featured Image, Media Library List, Media Library Grid, Page Builders, ACF and more
-- Bulk categorize multiple attachments using the Tree View
-- Add, edit and delete Media Categories
-- Drag and drop individual and multiple Attachments to a Category
+**🛒 E-commerce Stores** - Organize product images by category, brand, or collection. 
+**📰 News & Magazine Sites** - Sort photo uploads by date, topic, or photographer.
+**🏠 Real Estate Websites** - Organize property photos by listing, location, or status. 
+**📸 Photography & Design Portfolios** - Structure galleries by project, client, or shoot date.
+**📚 Online Course Creators** - Separate videos, PDFs, and images by course or module.
+**🏢 Corporate Websites** - Manage marketing materials, documents, and assets by department, campaign, or date.
 
-To auto categorize attachments, bulk edit other attributes, manage EXIF, GPS and IPTC metadata, apply default attributes and more, [Upgrade to Media Library Organizer Pro](https://wpmedialibrary.com/pricing/)
+---
 
-= What can I do with Media Library Organizer Pro? =
+### Support & Documentation
 
-- Auto Categorize images using image recognition
-- Bulk and Quick Edit Titles, Alt Tags, Captions, Descriptions, Categories, EXIF and IPTC metadata from the List and Grid Media Library Views
-- Conditionally define Default Titles, Alt Tags, Captions, Descriptions, Categories, EXIF and IPTC metadata for newly uploaded files
-- Duplicate one or more attachments in the Media Library
-- Extend WordPress' [gallery] shortcode, building paginated, dynamic galleries by Media Category, Author, Search Terms and more.
-- Change the size of thumbnails in Media Library Grid Views
-- Automatically unzip files when uploaded to the Media Library, and zip multiple Media Library files
+We’re here to help. Feel free to open a new thread on the [Support Forum](https://wordpress.org/support/plugin/media-library-organizer/).
 
-[Upgrade to Media Library Organizer Pro](https://wpmedialibrary.com/pricing/)
+Need help getting started? Check out our [documentation](https://docs.themeisle.com/collection/2282-media-library-organizer) for guides on every feature.
 
-== Screenshots ==
+### Useful Resources
 
-1. Categorization Filters and Sort Filters on Media Screen
-2. Edit Categories when editing Media
-3. Manage Categories
-4. Plugin-wide Settings
+- If you like Media Library Organizer, you’re sure to love [our other plugins](https://themeisle.com/wordpress-plugins/) as well.
+- Learn more about WordPress on our [blog](https://themeisle.com/blog/).
+- Get the most out of your WordPress website with our helpful [YouTube Tutorials](https://youtube.com/playlist?list=PLmRasCVwuvpSep2MOsIoE0ncO9JE3FcKP).
+
+## Installation ##
+Getting started with Media Library Organizer takes less than a minute. The easiest way to install Media Library Organizer is directly from your WordPress admin:
+
+1. Navigate to **Plugins → Add New** in your WordPress dashboard
+2. Search for "Media Library Organizer"
+3. Click **Install Now** on the Media Library Organizer plugin by Themeisle
+4. Once installed, click **Activate** to enable the plugin
+5. You'll find the new **Media Library Organizer** menu item in your WordPress admin sidebar
+
+## Frequently Asked Questions ##
+
+### Is there a limit on Media Library folders or files I can manage with this plugin? ###
+No limits! Create as many folders, subfolders, and organize as many media files as you need.
+
+### What file types are supported? ###
+Media Library Organizer works with all WordPress-supported file types, including images (JPG, PNG, GIF, WebP), videos (MP4, MOV, AVI), audio files (MP3, WAV), documents (PDF, DOC, DOCX), and any other media format that WordPress allows you to upload.
+
+### Can I back up my folder structure? ###
+Yes! Media Library Organizer includes a dedicated export feature for backing up your folder structure and settings.
+
+### What happens if I deactivate the plugin? ###
+Your media files stay exactly where they are. Nothing is deleted or moved. The folder organization is stored separately, so if you reactivate the plugin later, all your folders and organization will be restored exactly as you left them.
+
+### What metadata can I set as defaults? ###
+You can set default metadata for each file type separately, including alt text, captions, descriptions, default upload folders, EXIF, and IPTC data.
+
+### How to report a security issue? ###
+ 
+Plugin security is a core priority for us. If you identify a potential vulnerability, we ask that you disclose it responsibly.
+
+Please follow the reporting protocols outlined on our [Security Page](https://themeisle.com/security/).
+
+## Screenshots ##
+
+1. Media Library folders
+2. Folder context menu
+3. Media Library view settings
+4. Default attribute settings
 
 == Changelog ==
+
+#####   Version 2.1.8 (2026-11-16)
+
+- Fixed the folder sidebar disappearing when a rename failed
+- Enhanced security
+- Updated dependencies
+
+
+
+
+#####   Version 2.1.7 (2026-11-11)
+
+- Fixed dragging files by title into folders on WordPress 7.1.
+- Fixed redirecting new users to the Media Library after activation.
+- Updated dependencies
+
+
+
+
+#####   Version 2.1.6 (2026-10-22)
+
+- Fixed warning messages when no admin screen is available.
+- Fixed media modal images hiding under the filter toolbar.
+- Updated dependencies
+
+
+
+
+#####   Version 2.1.5 (2026-09-30)
+
+- Fixed admin pages crashing with older Pro versions.
+- Added AI agent support: let AI assistants read and change your Media Library Organizer folders and settings.
+
+
+
+
+#####   Version 2.1.4 (2026-09-24)
+
+- Fixed folder downloads when the PHP ZIP extension is unavailable.
+- Fixed sidebar settings reverting after you saved changes.
+- Fixed frontend pages that failed while preparing attachment data.
+- Updated dependencies
+- Enhanced Security. Thank you Jashid Sany for responsible disclosure.
+
+
+
+
+#####   Version 2.1.3 (2026-09-07)
+
+- Fixed third-party media-folder imports timing out or stopping partway through by processing large migrations in resumable background batches with progress reporting.
+- Fixed stale image copies after you replace media files.
+- Fixed blank Camera filters in the Media Library list view.
+- Fixed blank Media Categories filters in the Media Library list view.
+
+
+
+
+#####   Version 2.1.2 (2026-07-23)
+
+- Fixed the plugins filters not displaying correctly in the media modal on WordPress 7.0 and newer.
+- Fixed an issue where Editor users could not manage media folders because administrator-level permissions were required.
+- Updated dependencies
+
+
+
+
+#####   Version 2.1.1 (2026-05-15)
+
+- Updated dependencies
+
+
+
+
+####   Version 2.1.0 (2026-03-23)
+
+### New Features
+
+- Added MLO Gallery block for displaying dynamic image galleries from media categories and folders, with grid, masonry, carousel, and justified layouts.
+- Added Replace Media functionality to swap files while preserving all metadata, categories, and references across your site.
+- Added drag-and-drop folder reordering to arrange folders in any custom order.
+- Added double-click to rename folders directly in the sidebar.
+- Added media upload status panel showing real-time progress, success, and error states during file uploads.
+- Added import support for Media Library Assistant, Mediamatic, and WP Real Media Library.
+
+### Enhancements
+
+- Redesigned the sidebar UI to match your WordPress color scheme for a more native look and feel.
+- Added Move option to the folder context menu for easier folder reorganization.
+- Improved drag-and-drop with better hierarchy validation, cross-parent moves, and root-level drop zone.
+- Improved error messages and UI strings across the plugin for clarity and consistency.
+
+### Bug Fixes
+
+- Fixed folders not being created under the selected parent folder.
+- Fixed drag issue when reordering items in grid mode.
+- Fixed media upload panel stacking order (z-index) to prevent overlap with other elements.
+- Fixed compatibility with custom columns in the media library list view.
+- Fixed handling of empty columns during output module installation.
+- Fixed undefined array key warnings.
+- Fixed error with EXIF and IPTC fields not saving data.
+
+
+
+
+#####   Version 2.0.4 (2025-12-17)
+
+- Fixed issue with creating new Media Category from “Attachment details” modal
+- Improved loading in grid view with lazy load
+- Fixing styling issues with banner and notice
+
+
+
+
+#####   Version 2.0.3 (2025-12-03)
+
+- Fixed file upload inside category
+- Fixed category state in media grid view
+- Fixed compatibility with some plugins that was caused by a class name
+- Added NPS survey
+
+
+
+
+#####   Version 2.0.2 (2025-10-20)
+
+- Fixed search for subfolders
+
+
+
+
+#####   Version 2.0.1 (2025-10-13)
+
+* Fix build by adding missing js files
+
+
+
+
+####   Version 2.0.0 (2025-10-13)
+
+### New Features
+
+- Added the ability to download Media Library folders.
+- Introduced an option to set a default startup folder in the Media Library.
+- Added Show file count and Show empty folder options for better folder management.
+- [PRO] Introduced sortable Media Categories within folders, making media organization faster and more intuitive.
+
+### Enhancements
+
+- Simplified the Plugin Settings UI for a cleaner, more user-friendly experience.
+- Introduced a modern, redesigned sidebar for media categories, featuring new management options.
+- Defaults and Output module options are now accessible in the free version.
+- Optimized dynamic tag generation for better linking between fields and documentation references.
+- Improved performance and load times for downloading and managing large media folders.
+
+### Bug Fixes
+
+- Fixed Load Textdomain translation errors in both free and pro versions.
+- Resolved several UI layout inconsistencies across screens.
+- Fixed PHP 8.3 compatibility issues to ensure smooth operation on newer server environments.
+- Resolved pagination display issues in the Dynamic Gallery shortcode.
+- Fixed an issue where Media Category items did not update correctly in Quick Edit mode.
+- Corrected category assignment errors when uploading images through the page editor.
+- Fixed auto-categorization upload errors triggered during media uploads.
+
+
+
+
+#####   Version 1.6.5 (2024-08-03)
+
+- Fixed the issue that was not allowing to active license key for the PRO plugin
+
+
+#####   Version 1.6.4 (2024-07-01)
+
+* Improve translation compatibility
+
+
+
+
+#####   Version 1.6.3 (2024-06-29)
+
+- Fix broken version tag
+
+
+
+
+= 1.6.2 (2023-06-28) =
+- Harden security
+- Improve translation compatibility
+
+= 1.6.1 (2023-06-26) =
+* Fix the uninstall bug happening on certain environments.
+
+= 1.6.0 (2023-03-08) =
+* Updated: Change plugin ownership to [Optimole](https://optimole.com)
+
+= 1.5.1 (2022-12-08) =
+* Fix: Removed duplicate `show_ui` parameter when registering Categories
+* Fix: Settings: Removed unused functions
+
+= 1.5.0 (2022-11-15) =
+* Added: Grid View: Modal: `mlo:grid:edit-attachment:edit` event when the Attachment details modal is opened
+
+= 1.4.9 (2022-11-10) =
+* Fix: Remove unnecessary console.log entries
+
+= 1.4.8 (2022-11-03) =
+* Fix: Upload actions loaded globally to support WordPress REST API 
+
+= 1.4.7 (2022-09-29) =
+* Fix: Category Dropdown Filter: Display Attachment counts for Administrators when PublishPress Permissions Pro active
+
+= 1.4.6 (2022-07-18) =
+* Added: Grid View: Modal: Better method for defining toolbar height and attachments grid
+* Updated: French translations
+* Fix: Grid View: Modal: Edit Gallery: Don't display Dropdown Filters, as they have no effect on the selected images
+* Fix: Code improvements for WordPress Coding Standards
+
+= 1.4.5 (2022-06-23) =
+* Added: French translations
+* Fix: Grid View: Category Dropdown Filter: Order child terms by name, not ID
+* Fix: User Options: Fallback to order by default when User Options > Sort Order is enabled and either the user has no sort order preference defined, or a non-valid sort order was specified
+
+= 1.4.4 (2022-06-09) =
+* Added: Support for WordPress 6.0
+
+= 1.4.3 (2022-05-12) =
+* Fix: Grid View: Edit Attachment: Corrected sanitization on inputs which would prevent Pro version EXIF/IPTC data from saving
+* Fix: Multisite: Activation: Conditionally load required hook depending on WordPress version
+
+= 1.4.2 (2022-03-16) =
+* Fix: Category Dropdown Filter: Attachment Count: Improved checks to determine current screen and whether to show counts
+
+= 1.4.1 (2022-03-10) =
+* Fix: Category Dropdown Filter: Don't show Attachment count for Terms when selecting media/files on Pages/Posts, as counts include all file types
+
+= 1.4.0 (2022-02-25) =
+* Added: Tree View: Dragging and dropping Attachment(s) on to (Unassigned) will remove all Categories from Attachment(s)
+* Fix: Tree View: Grid View: Refresh Attachments after drag and drop categorization to reflect changes
+* Fix: Tree View: Grid View: Cancel Bulk Select after multiple Attachments dragged and dropped for categorization
+* Fix: Tree View: Localize 'Categorize items' labels
+* Fix: Tree View: Remove unused version number
+* Fix: Grid and List View: Category Dropdown Filter: Localized 'Unassigned' label
+* Fix: Grid View: Refresh Grid View when an Attachment's Categories are changed, to reflect changes made
+* Fix: Multisite: Ensure installation and uninstallation routines run if a new site is created outside of WordPress Administration
+* Fix: Multisite: Activation: Use wp_insert_site hook when available in WordPress 5.1 and higher
+* Fix: Settings: Documentation Tab's Link was incorrect
+* Fix: Ensure code meets WordPress Coding Standards
+
+= 1.3.9 (2021-09-20) =
+* Fix: Retain image selection when uploading new images via e.g. Featured Image
+* Fix: Import & Export: Correctly escape search and form action
+
+= 1.3.8 (2021-07-22) =
+* Fix: Don't minify Plugin Javascript if a third party minification Plugin is active, which would prevent some functionality from working
+
+= 1.3.7 (2021-04-29) =
+* Fix: Improved autocompleters with better search and UI
+
+= 1.3.6 (2021-03-25) =
+* Fix: Tree View: Remove pagination parameter from URL, so clicking a different Category will always load the first page of results
+
+= 1.3.5 (2021-03-16) =
+* Fix: Enable Media Categories Dropdown Filter by default on new installations
+
+= 1.3.4 (2021-03-11) =
+* Added: Grid and List Views: Improved filter and search field layout in toolbar on smaller screens
+
+= 1.3.3 (2021-02-10) =
+* Added: Grid View: Edit / Select Attachment: Option to add new Media Categories.  See Docs: https://wpmedialibrary.com/documentation/media-library-organizer/assigning-media-categories-to-media/
+* Added: Grid View: Update Dropdown Category Filter when a Category is added, edited or deleted in the Tree View or when editing an Attachment
+* Fix: Grid View: Update Category Dropdown Filter's Category Counts when Attachment(s) edited and deleted
+* Fix: Tree View: Grid View: Update Tree View Category Counts when Attachment(s) edited and deleted
+* Fix: Tree View: List View: Category Dropdown Filter's "All Media Categories" option would wrongly change to "All mlo-category" when a Category was added, edited or deleted in Tree View
+* Fix: Tree View: Retain Attachment's existing Categories when dragging and dropping an Attachment to a new Category
+
+= 1.3.2 (2021-02-01) =
+* Fix: Settings: Filters: Always correctly show if Media Categories filter is enabled or disabled
+* Fix: PHP Error: Trying to get property id of non-object
+* Fix: PHP Error: Required parameter $mode follows optional parameter $screens
+* Fix: Translations: Some strings used the incorrect textdomain
+
+= 1.3.1 (2021-01-21) =
+* Fix: List View: Update Attachment counts in Categories dropdown filter counts when categorizing Attachments via drag and drop
+* Fix: Grid View: Update Attachment counts in Tree View Categories when uploading Attachments to a Category
+* Fix: Tree View: Reload Library if viewing a Category which is then deleted, so the deleted Category is no longer being viewed
+* Fix: Tree View: When editing a Category, ensure the prompt contains the correct Category Name
+
+= 1.3.0 (2021-01-14) =
+* Fix: Tree View: Grid View: Ensure drag and drop categorization always initializes and reinitializes
+
+= 1.2.9 (2021-01-07) =
+* Fix: Galleries: Don't change the sort order of Galleries
+
+= 1.2.8 (2020-12-17) =
+* Added: Tree View: Display Attachment Count for each Category when Expand/Collapse is enabled
+* Fix: Edit Post/Page: Attachments Modal: Set and honor Order and Order By options when User Sorting / Sort Order = Remember
+* Fix: Grid View: Set and honor Order and Order By options when User Sorting / Sort Order = Remember
+* Fix: ACF: Image/Attachment Field: Set Order and Order By options in a way that doesn't conflict with ACF validation rules
+
+= 1.2.7 (2020-11-26) =
+* Added: Tree View: Option to expand/collapse Categories.  See Docs: https://wpmedialibrary.com/documentation/tree-view/setup/
+* Fix: Tree View: Preserve selected category when adding/editing/deleting Categories and child Categories
+
+= 1.2.6 (2020-11-19) =
+* Added: Localization support, with .pot file, translators comments and load_plugin_textdomain()
+* Fix: Tree View: List View: Update category dropdown filter to reflect changes made when categories are added, edited and deleted through Tree View
+* Fix: Grid View: Categorization would fail with "Uncaught TypeError: Cannot read property 'uploader' of undefined" JS error when editing an Attachment and then uploading a new Attachment
 
 = 1.2.5 (2020-11-05) =
 * Fix: Import & Export: Tabs would not work when using Pro Plugin

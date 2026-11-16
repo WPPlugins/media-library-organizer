@@ -1,255 +1,30 @@
+/**
+ * Displays the Tree View in the Media Library, and handles
+ * its functionality, such as creating/editing/deleting Terms,
+ * drag and drop categorization etc.
+ *
+ * @since   1.0.0
+ *
+ * @package Media_Library_Organizer
+ * @author Themeisle
+ */
+
 var mediaLibraryOrganizerTreeViewGridSelectedAttachments,
- 	mediaLibraryOrganizerTreeViewGridModified;
+	mediaLibraryOrganizerTreeViewGridModified;
 
 /**
- * Enables the Context Menu on the Tree View
- *
- * @since   1.1.1
- */
-function mediaLibraryOrganizerTreeViewContextMenuInit() {
-
-	( function( $ ) {
-		$( '#media-library-organizer-tree-view-jstree' ).contextmenu( {
-			delegate:   '.cat-item',
-			menu:       media_library_organizer_tree_view.context_menu,
-			select:     function( event, ui ) {
-				// Get selected Term ID and Name
-				var   term_id = $( 'span.count', ui.target.parent() ).data( 'term-id' ),
-				term_name = ui.target.text();
-
-				switch ( ui.cmd ) {
-					case 'create_term':
-						mediaLibraryOrganizerTreeViewAddCategory( term_id );
-						break;
-
-					case 'edit_term':
-						mediaLibraryOrganizerTreeViewEditCategory( term_id, term_name );
-						break;
-
-					case 'delete_term':
-						mediaLibraryOrganizerTreeViewDeleteCategory( term_id, term_name );
-						break;
-				}
-			}
-		} );
-
-	} )( jQuery );
-}
-
-/**
- * Add a Category
- *
- * @since   1.1.1
- */
-function mediaLibraryOrganizerTreeViewAddCategory( term_id ) {
-
-   	( function( $ ) {
-
-		// Get Name
-	  	var new_term_name = prompt( media_library_organizer_tree_view.create_term.prompt );
-	  	if ( ! new_term_name || ! new_term_name.length ) {
-			return;
-	  	}
-
-	  	$.post(
-			media_library_organizer_tree_view.ajaxurl, 
-		 	{
-				'action':                media_library_organizer_tree_view.create_term.action,
-				'nonce':                 media_library_organizer_tree_view.create_term.nonce,
-				'term_name':             new_term_name,
-				'term_parent_id':        term_id
-		 	},
-		 	function( response ) {
-
-				// Bail if an error occured
-				if ( ! response.success ) {
-				   alert( response.data );
-				   return;
-				}
-
-				// Reload Tree View
-				mediaLibraryOrganizerTreeViewGet( term_id );
-
-		 	}
-	  	);
-
-   	} )( jQuery );
-
-}
-
-/**
- * Edits an existing Category
+ * Assign Attachment(s) to the given Category.
  *
  * @since   1.1.1
  *
- * @param   int      term_id     Existing Category ID
- * @param   string   term_name   Existing Category Name
- */
-function mediaLibraryOrganizerTreeViewEditCategory( term_id, term_name ) {
-
-	( function( $ ) {
-
-		// Bail if no Term ID specified
-		if ( ! term_id ) {
-			alert( media_library_organizer_tree_view.edit_term.no_selection );
-			return;
-		}
-
-		// Get Name
-		var new_term_name = prompt( media_library_organizer_tree_view.edit_term.prompt, term_name );
-		if ( ! new_term_name || ! new_term_name.length ) {
-			return;
-		}
-
-		$.post( 
-			media_library_organizer_tree_view.ajaxurl, 
-			{
-				'action':                media_library_organizer_tree_view.edit_term.action,
-				'nonce':                 media_library_organizer_tree_view.edit_term.nonce,
-				'term_id':               term_id,
-				'term_name':             new_term_name
-			},
-			function( response ) {
-
-				// Bail if an error occured
-				if ( ! response.success ) {
-				   alert( response.data );
-				   return;
-				}
-
-				// Update this Category for any Attachments in the Media Library View that are assigned to it
-				switch ( media_library_organizer_tree_view.media_view ) {
-					/**
-					 * List View
-					 */
-					case 'list':
-						// Iterate through all Terms listed in the WP_List_Table for each Attachment
-						$( 'td.taxonomy-' + response.data.term.taxonomy + ' a' ).each( function() {
-							// If this Term matches the one just updated, update it in the DOM
-							if ( $( this ).text() == response.data.old_term.name ) {
-								$( this ).text( response.data.term.name );
-								$( this ).attr( 'href', 'upload.php?taxonomy=' + response.data.term.taxonomy + '&term=' + response.data.term.slug );
-							}
-						} );
-						break;
-
-					/**
-					 * Grid View
-					 */
-					case 'grid':
-						if ( typeof wp.media.frame.library !== 'undefined' ) {
-							wp.media.frame.library.props.set ({ignore: (+ new Date())});
-						} else {
-							wp.media.frame.content.get().collection.props.set({ignore: (+ new Date())});
-							wp.media.frame.content.get().options.selection.reset();
-						}
-						break;
-				}
-
-				// Reload Tree View
-				mediaLibraryOrganizerTreeViewGet( term_id );
-
-			}
-		);
-
-	} )( jQuery );
-
-}
-
-/**
- * Deletes an existing Category
- *
- * @since   1.1.1
- *
- * @param   int      term_id     Existing Category ID
- */
-function mediaLibraryOrganizerTreeViewDeleteCategory( term_id, term_name ) {
-
-   	( function( $ ) {
-
-		// Bail if no Term ID specified
-		if ( ! term_id ) {
-			alert( media_library_organizer_tree_view.delete_term.no_selection );
-			return;
-		}
-
-		// Confirm Deletion
-		var result = confirm( media_library_organizer_tree_view.delete_term.prompt + ' ' + term_name );
-		if ( ! result ) {
-			return;
-		}
-
-		$.post( 
-			media_library_organizer_tree_view.ajaxurl, 
-			{
-				'action':                media_library_organizer_tree_view.delete_term.action,
-				'nonce':                 media_library_organizer_tree_view.delete_term.nonce,
-				'term_id':               term_id
-			},
-			function( response ) {
-
-				// Bail if an error occured
-				if ( ! response.success ) {
-					alert( response.data );
-				   	return;
-				}
-
-				// Remove this Category from any Attachments in the Media Library View
-				switch ( media_library_organizer_tree_view.media_view ) {
-					/**
-					 * List View
-					 */
-					case 'list':
-						// Iterate through all Terms listed in the WP_List_Table for each Attachment
-						$( 'td.taxonomy-' + response.data.term.taxonomy + ' a' ).each( function() {
-							// If this Term matches the one just deleted, remove it from the DOM
-							if ( $( this ).text() == response.data.term.name ) {
-								$( this ).remove();
-							}
-						} );
-
-						// Remove leading and trailing commas which may appear as a result of removing a Term
-						$( 'td.taxonomy-' + response.data.term.taxonomy ).each( function() {
-							$( this ).html( $( this ).html().replace( /(^\s*,)|(,\s*$)/g, '' ) );
-						} );
-						break;
-
-					/**
-					 * Grid View
-					 */
-					case 'grid':
-						if ( typeof wp.media.frame.library !== 'undefined' ) {
-							wp.media.frame.library.props.set ({ignore: (+ new Date())});
-						} else {
-							wp.media.frame.content.get().collection.props.set({ignore: (+ new Date())});
-							wp.media.frame.content.get().options.selection.reset();
-						}
-						break;
-				}
-
-				// Reload Tree View
-				mediaLibraryOrganizerTreeViewGet();
-
-			}
-		);
-
-	} )( jQuery );
-
-}
-
-/**
- * Assign Attachment(s) to the given Category
- *
- * @since   1.1.1
- *
- * @param   array   attachment_ids  Attachment IDs
- * @param   int     term_id         Category ID to assign Attachment(s) to
+ * @param   array   attachment_ids  Attachment IDs.
+ * @param   int     term_id         Category ID to assign Attachment(s) to.
  */
 function mediaLibraryOrganizerTreeViewAssignAttachmentsToCategory( attachment_ids, term_id ) {
 
-	( function( $ ) {
+	( function ( $ ) {
 
-		// Bail if no Attachment IDs or Term ID
+		// Bail if no Attachment IDs or Term ID.
 		if ( ! attachment_ids ) {
 			return;
 		}
@@ -257,93 +32,38 @@ function mediaLibraryOrganizerTreeViewAssignAttachmentsToCategory( attachment_id
 			return;
 		}
 
-		$.post( 
-			media_library_organizer_tree_view.ajaxurl, 
+		$.post(
+			media_library_organizer_tree_view.ajaxurl,
 			{
-				'action':                media_library_organizer_tree_view.categorize_attachments.action,
-				'nonce':                 media_library_organizer_tree_view.categorize_attachments.nonce,
+				'action':                media_library_organizer_tree_view.actions.categorize_attachments.action,
+				'nonce':                 media_library_organizer_tree_view.actions.categorize_attachments.nonce,
+				'taxonomy_name': 		 media_library_organizer_tree_view.taxonomy.name,
 				'attachment_ids':        attachment_ids,
 				'term_id':               term_id
 			},
-			function( response ) {
+			function ( response ) {
 
-				// Bail if an error occured
+				// Bail if an error occured.
 				if ( ! response.success ) {
-					alert( response.data );
-				   	wpzinc_notification_show_error_message( response.data );
-				   	return;
+					wpzinc_notification_show_error_message( response.data );
+					return;
 				}
 
-				// Show notification
-				wpzinc_notification_show_success_message( response.data.attachments.length + ' Attachments Categorized.' );
+				// Show notification.
+				wpzinc_notification_show_success_message( media_library_organizer_tree_view.labels.categorized_attachments.replace( '%s', response.data.attachments.length ) );
 
-				// If the response contains Attachments, update each Attachment in the UI with the new Categories
-				if ( response.data.attachments.length > 0 ) {
-					for ( i = 0; i < response.data.attachments.length; i++ ) {
-						// Define attachment
-						var attachment = response.data.attachments[ i ];
+				// Build attributes to send to wp.media.events.
+				var atts           = response.data;
+				atts.selected_term = media_library_organizer_tree_view.selected_term;
+				atts.media_view    = media_library_organizer_tree_view.media_view;
 
-						// Depending on the view, update the Attachment
-						switch ( media_library_organizer_tree_view.media_view ) {
-							/**
-							 * List View
-							 */
-							case 'list':
-								// Build Term Links
-								var terms = []
-								for ( j = 0; j < attachment.terms.length; j++ ) {
-									terms.push( '<a href="upload.php?taxonomy=' + attachment.terms[ j ].taxonomy + '&term=' + attachment.terms[ j ].slug + '">' + attachment.terms[ j ].name + '</a>' );
-								}
-
-								// Set HTML in Terms column of this Attachment's row
-								$( 'tr#post-' + attachment.id + ' td.taxonomy-' + attachment.terms[0].taxonomy ).html( terms.join( ', ' ) );
-								break;
-
-							/**
-							 * Grid View
-							 */
-							case 'grid':
-								if ( typeof wp.media.frame.library !== 'undefined' ) {
-									wp.media.frame.library.props.set ({ignore: (+ new Date())});
-								} else {
-									wp.media.frame.content.get().collection.props.set({ignore: (+ new Date())});
-									wp.media.frame.content.get().options.selection.reset();
-								}
-								break;
-						}
-					}
-				}
-
-				// Reload Tree View
-				mediaLibraryOrganizerTreeViewGet();
+				// Fire the mlo:grid:tree-view:assigned:attachments:term event that Addons can hook into and listen.
+				wp.media.events.trigger( 'mlo:grid:tree-view:assigned:attachments:term', atts );
 
 			}
 		);
 
 	} )( jQuery );
-
-}
-
-/**
- * Enables or disables contextual buttons for editing and deleting Categories
- *
- * @since   1.1.1
- */
-function mediaLibraryOrganizerTreeViewContextualButtons() {
-
-   	( function( $ ) {
-
-	 	if ( $( '#media-library-organizer-tree-view-jstree .current-cat' ).length ) {
-			// Enable
-		 	$( 'button.media-library-organizer-tree-view-edit' ).prop( 'disabled', false );
-		 	$( 'button.media-library-organizer-tree-view-delete' ).prop( 'disabled', false );
-	  	} else {
-		 	// Disable
-		 	$( 'button.media-library-organizer-tree-view-edit' ).prop( 'disabled', true );
-		 	$( 'button.media-library-organizer-tree-view-delete' ).prop( 'disabled', true );
-	  	}
-
-   	} )( jQuery );
 
 }
 
@@ -352,37 +72,103 @@ function mediaLibraryOrganizerTreeViewContextualButtons() {
  *
  * @since   1.1.1
  *
- * @param   int   current_term   The current Term ID or Slug that is selected
+ * @param 	string 	taxonomy_name 	Taxonomy Name.
+ * @param   int   	current_term   	The current Term ID or Slug that is selected.
  */
-function mediaLibraryOrganizerTreeViewGet( current_term ) {
+function mediaLibraryOrganizerTreeViewGet( taxonomy_name, current_term ) {
 
-   ( function( $ ) {
+	( function ( $ ) {
 
-		$.post( 
-			media_library_organizer_tree_view.ajaxurl, 
+		$.post(
+			media_library_organizer_tree_view.ajaxurl,
 			{
-				'action':             media_library_organizer_tree_view.get_tree_view.action,
-				'nonce':              media_library_organizer_tree_view.get_tree_view.nonce,
+				'action':             media_library_organizer_tree_view.actions.get_tree_view.action,
+				'nonce':              media_library_organizer_tree_view.actions.get_tree_view.nonce,
+				'taxonomy_name': 	  taxonomy_name,
 				'current_term':       current_term
 			},
-			function( response ) {
+			function ( response ) {
 
 				if ( ! response.success ) {
-				   return false;
+					return false;
 				}
 
-				$( '#media-library-organizer-tree-view-jstree' ).html( response.data );
+				// Destroy JSTree.
+				mediaLibraryOrganizerTreeViewDestroyJsTree();
 
-				// Enable or Disable Rename and Delete when a Category is selected
-				mediaLibraryOrganizerTreeViewContextualButtons();
+				// Trigger event to update the tree-view.
+				const event = new CustomEvent('mlo:tree-view:updated', {detail: response });
+                window.dispatchEvent(event);
 
-				// Rebind Droppable
+				// Init JSTree.
+				mediaLibraryOrganizerTreeViewInitJsTree();
+
+				// Rebind Droppable.
 				mediaLibraryOrganizerTreeViewInitDroppable();
+
+				// Fire the mlo:grid:tree-view:loaded event that Addons can hook into and listen.
+				wp.media.events.trigger( 'mlo:grid:tree-view:loaded' );
 
 			}
 		);
 
-   	} )( jQuery );
+	} )( jQuery );
+
+}
+
+/**
+ * Initialize the Tree View JSTree.
+ *
+ * @since   1.2.7
+ */
+function mediaLibraryOrganizerTreeViewInitJsTree() {
+
+	( function ( $ ) {
+
+		if ( $( '.media-library-organizer-tree-view-enabled' ).length ) {
+			// If a subcategory was selected, open all .current-cat-ancestor list items,
+			// so the user can see the subcategory.
+			$( 'li.current-cat-ancestor', $( '.media-library-organizer-tree-view-enabled' ) ).each(
+				function () {
+					$( this ).addClass( 'jstree-open' );
+				}
+			);
+
+			// Init JSTree.
+			$( '.media-library-organizer-tree-view-enabled' ).jstree()
+				.bind(
+					'select_node.jstree',
+					function ( e, data ) {
+						document.location.href = data.node.a_attr.href;
+					}
+				)
+				.bind(
+					'open_node.jstree',
+					function ( e, data ) {
+						// Re-init droppable targets as new categories are displayed in the Tree View.
+						mediaLibraryOrganizerTreeViewInitDroppable();
+					}
+				);
+		}
+
+	} )( jQuery );
+
+}
+
+/**
+ * Destroys the Tree View JSTree
+ *
+ * @since   1.2.7
+ */
+function mediaLibraryOrganizerTreeViewDestroyJsTree() {
+
+	( function ( $ ) {
+
+		if ( $( '.media-library-organizer-tree-view-enabled' ).length ) {
+			$( '.media-library-organizer-tree-view-enabled' ).jstree( 'destroy' );
+		}
+
+	} )( jQuery );
 
 }
 
@@ -393,44 +179,49 @@ function mediaLibraryOrganizerTreeViewGet( current_term ) {
  */
 function mediaLibraryOrganizerTreeViewListInitDraggable() {
 
-	( function( $ ) {
+	( function ( $ ) {
 
-		$( 'td.title.column-title strong.has-media-icon, td.tree-view-move span.dashicons-move' ).draggable( {
-			appendTo: 'body', // Ensure dragging div is above all other elements
-			revert: true,
-			cursorAt: { 
-				top: 10,
-				left: 10
-			},
-			helper: function() {
-				var attachment_id = $( this ).closest( 'tr' ).attr( 'id' ).split( '-' )[1],
-					attachment_ids = [ attachment_id ];
+		// The File cell is a <td> before WordPress 7.1 and a <th scope="row"> from 7.1 on, so match by class only.
+		$( '.title.column-title strong.has-media-icon, td.tree-view-move span.dashicons-move' ).draggable(
+			{
+				appendTo: 'body', // Ensure dragging div is above all other elements.
+				revert: true,
+				cursorAt: {
+					top: 10,
+					left: 10
+				},
+				helper: function () {
+					var attachment_id  = $( this ).closest( 'tr' ).attr( 'id' ).split( '-' )[1],
+						attachment_ids = [ attachment_id ];
 
-				// See if any Media Library items' checkboxes have been checked
-				// If so, include them
-				if ( $( 'table.media tbody input:checked' ).length > 0 ) {
-					// Get Attachment IDs
-					$( 'table.media tbody input:checked' ).each( function() {
-						// Skip if this Attachment is the one we're dragging, to avoid duplicates
-						if ( $( this ).val() == attachment_id ) {
-							return;
-						}
+					// See if any Media Library items' checkboxes have been checked.
+					// If so, include them.
+					if ( $( 'table.media tbody input:checked' ).length > 0 ) {
+						// Get Attachment IDs.
+						$( 'table.media tbody input:checked' ).each(
+							function () {
+								// Skip if this Attachment is the one we're dragging, to avoid duplicates.
+								if ( $( this ).val() == attachment_id ) {
+									return;
+								}
 
-						attachment_ids.push( $( this ).val() );
-					} );
+								attachment_ids.push( $( this ).val() );
+							}
+						);
+					}
+
+					// Define label.
+					var label = '';
+					if ( attachment_ids.length > 1 ) {
+						label = media_library_organizer_tree_view.labels.categorize_attachments.replace( '%s', attachment_ids.length );
+					} else {
+						label = media_library_organizer_tree_view.labels.categorize_attachment;
+					}
+
+					return $( '<div id="media-library-organizer-tree-view-draggable" data-attachment-ids="' + attachment_ids.join( ',' ) + '">' + label + '</div>' );
 				}
-
-				// Define label
-				var label = '';
-				if ( attachment_ids.length > 1 ) {
-					label = 'Categorize ' + attachment_ids.length + ' Items';
-				} else {
-					label = 'Categorize 1 Item';
-				}
-
-				return $( '<div id="media-library-organizer-tree-view-draggable" data-attachment-ids="' + attachment_ids.join( ',' ) + '">' + label + '</div>' );
 			}
-	   } );
+		);
 
 	} )( jQuery );
 
@@ -443,267 +234,635 @@ function mediaLibraryOrganizerTreeViewListInitDraggable() {
  */
 function mediaLibraryOrganizerTreeViewGridInitDraggable() {
 
-	( function( $ ) {
+	( function ( $ ) {
 
-		$( 'li.attachment' ).draggable( {
-			appendTo: 'body', // Ensure dragging div is above all other elements
-			revert: true,
-			cursorAt: { 
-				top: 40,
-				left: 10
-			},
-			helper: function() {
-				var attachment_id = $( this ).data( 'id' ),
-					attachment_ids = [ attachment_id ];
+		$( 'li.attachment' ).draggable(
+			{
+				appendTo: 'body', // Ensure dragging div is above all other elements.
+				revert: true,
+				delay: 150,
+				cursorAt: {
+					top: 40,
+					left: 10
+				},
+				helper: function () {
+					var attachment_id  = $( this ).data( 'id' ),
+						attachment_ids = [ attachment_id ];
 
-				// Add Bulk Selected Attachments, if defined
-				if ( mediaLibraryOrganizerTreeViewGridSelectedAttachments.length > 0 ) {
-					for ( var i = 0; i < mediaLibraryOrganizerTreeViewGridSelectedAttachments.length; i++ ) {
-						// Skip if this attachment is already selected
-						if ( mediaLibraryOrganizerTreeViewGridSelectedAttachments.models[ i ].id == attachment_id ) {
-							continue;
+					// Add Bulk Selected Attachments, if defined.
+					if ( mediaLibraryOrganizerTreeViewGridSelectedAttachments.length > 0 ) {
+						var length = mediaLibraryOrganizerTreeViewGridSelectedAttachments.length;
+						for ( var i = 0; i < length; i++ ) {
+							// Skip if this attachment is already selected.
+							if ( mediaLibraryOrganizerTreeViewGridSelectedAttachments.models[ i ].id == attachment_id ) {
+								continue;
+							}
+
+							attachment_ids.push( mediaLibraryOrganizerTreeViewGridSelectedAttachments.models[ i ].id );
 						}
-
-						attachment_ids.push( mediaLibraryOrganizerTreeViewGridSelectedAttachments.models[ i ].id );
 					}
-				}
 
-				// Define label
-				var label = '';
-				if ( attachment_ids.length > 1 ) {
-					label = 'Categorize ' + attachment_ids.length + ' Items';
-				} else {
-					label = 'Categorize 1 Item';
-				}
+					// Define label.
+					var label = '';
+					if ( attachment_ids.length > 1 ) {
+						label = media_library_organizer_tree_view.labels.categorize_attachments.replace( '%s', attachment_ids.length );
+					} else {
+						label = media_library_organizer_tree_view.labels.categorize_attachment;
+					}
 
-				return $( '<div id="media-library-organizer-tree-view-draggable" data-attachment-ids="' + attachment_ids.join( ',' ) + '">' + label + '</div>' );
+					return $( '<div id="media-library-organizer-tree-view-draggable" data-attachment-ids="' + attachment_ids.join( ',' ) + '">' + label + '</div>' );
+				}
 			}
-	   } );
-		
-	} )( jQuery );
-
-}
-
-/**
- * Destroy the Tree View Draggable on the Grid View
- *
- * @since   1.1.1
- */
-function mediaLibraryOrganizerTreeViewGridDestroyDraggable() {
-
-	( function( $ ) {
-
-		if ( $( 'li.attachment' ).data( 'ui-draggable') ) {
-			$( 'li.attachment' ).draggable( 'destroy' );
-		}
+		);
 
 	} )( jQuery );
 
 }
 
 /**
- * Initialize the Tree View Droppable
+ * Initialize the Tree View Droppable.
  *
  * @since   1.1.1
  */
 function mediaLibraryOrganizerTreeViewInitDroppable() {
 
-	( function( $ ) {
+	( function ( $ ) {
 
-		$( '#media-library-organizer-tree-view-jstree li.cat-item a' ).droppable( {
-			hoverClass: 'media-library-organizer-tree-view-droppable-hover',
-			drop: function( event, ui ) {
-				// Get Attachment IDs from helper
-				var attachment_ids = $( ui.helper ).data( 'attachment-ids' );
-				if ( attachment_ids.toString().search( ',' ) ) {
-					attachment_ids = attachment_ids.toString().split( ',' );
+		$( '#media-library-organizer-tree-view-list .cat-item, #media-library-organizer-tree-view-list .cat-item-unassigned' ).droppable(
+			{
+				hoverClass: 'media-library-organizer-tree-view-droppable-hover',
+				drop: function ( event, ui ) {
+					// Get Attachment IDs from helper.
+					var attachment_ids = $( ui.helper ).data( 'attachment-ids' );
+					if ( attachment_ids.toString().search( ',' ) ) {
+						attachment_ids = attachment_ids.toString().split( ',' );
+					}
+
+					// Get Term ID we dropped the items on.
+					var term_id = mediaLibraryOrganizerTreeViewGetTermIDFromElement( $( event.target ) );
+
+					// Assign Attachments to Category.
+					mediaLibraryOrganizerTreeViewAssignAttachmentsToCategory( attachment_ids, term_id );
 				}
-			   
-				// Get Term ID we droppe the items on
-				var term_id = $( 'span.count', $( event.target ).parent() ).data( 'term-id' );
-
-				// Assign Attachments to Category
-				mediaLibraryOrganizerTreeViewAssignAttachmentsToCategory( attachment_ids, term_id );
 			}
-		} );
+		);
 
 	} )( jQuery );
- 
+
 }
 
 /**
- * Draggable: Grid View
- * - Destroy and re-initialize Draggable on Grid Views when
- * -- Filters are applied
- * -- Search is changed
- * -- Bulk Selection is activated, changed or deactivated 
+ * Extracts the Term ID from the given <li> Tree View element.
+ *
+ * @since 	1.2.7
+ *
+ * @param 	DOMElement 	element 	The <li> element.
+ * @return 	mixed 					false | Term ID (-1 = unassigned, any other number = Term ID)
  */
-if ( media_library_organizer_tree_view.media_view == 'grid' ) {
-  	( function( $, _ ) {
+function mediaLibraryOrganizerTreeViewGetTermIDFromElement( element ) {
 
-	  	// Called on load and when Bulk Select is cancelled
-	  	_.extend( wp.media.view.AttachmentFilters.prototype, {
+	// Bail if no CSS classes exist on the element.
+	if ( typeof element[0] === 'undefined' ) {
+		return false;
+	}
+	if ( typeof element[0].className === 'undefined' ) {
+		return false;
+	}
 
-		  	select: function() {
+	var css_classes = element[0].className.split( ' ' ),
+		length      = css_classes.length;
 
-				mediaLibraryOrganizerTreeViewGridSelectedAttachments = this.controller.state().get( 'selection' );
-
-			  	clearTimeout( mediaLibraryOrganizerTreeViewGridModified );
-			  	mediaLibraryOrganizerTreeViewGridModified = setTimeout( function() {
-					mediaLibraryOrganizerTreeViewGridDestroyDraggable();
-					mediaLibraryOrganizerTreeViewGridInitDraggable();
-			  	}, 500 );
-
-		  	}
-
-	  	} );
-
-	   	// Called when Bulk Select is used and an attachment is selected/deselected
-	   	_.extend( wp.media.controller.Library.prototype, {
-
-		  	refreshContent: function() {
-
-				mediaLibraryOrganizerTreeViewGridSelectedAttachments = this.get( 'selection' );
-			  
-		  	},
-
-	   	} );
-
-  	} )( jQuery, _ );
-}
-
-jQuery( document ).ready( function( $ ) {
-
-	// Media Library Screen
-	if ( $( 'body' ).hasClass( 'upload-php' ) ) {
-		// Move tree view into the wrapper
-		$( '.wrap' ).wrap( '<div class="media-library-organizer-tree-view"></div>' );
-		$( '.media-library-organizer-tree-view' ).prepend( $( '#media-library-organizer-tree-view' ) );
-		$( '#media-library-organizer-tree-view' ).show();
-
-		// Make Sidebar Sticky
-		var mediaLibraryOrganizerTreeViewSidebar = new StickySidebar( '#media-library-organizer-tree-view', {
-			containerSelector: '.media-library-organizer-tree-view',
-			innerWrapperSelector: '.media-library-organizer-tree-view-inner',
-		} );
-
-		// Setup right click context menu, if the User's role permits managing Categories
-		if ( media_library_organizer_tree_view.context_menu != false ) {
-			mediaLibraryOrganizerTreeViewContextMenuInit();
+	for ( var i = 0; i < length; i++ ) {
+		// Skip if this isn't the class we're looking for.
+		if ( css_classes[ i ].search( 'cat-item-' ) == -1 ) {
+			continue;
 		}
 
-		// Draggable
-		mediaLibraryOrganizerTreeViewListInitDraggable();
+		// Extract number.
+		var term_id = css_classes[ i ].replace( 'cat-item-', '' );
 
-		// Droppable
-		mediaLibraryOrganizerTreeViewInitDroppable();
+		// If the Term ID is 'unassigned', return -1.
+		if ( term_id == 'unassigned' ) {
+			return -1;
+		}
 
-		// Enable or Disable Rename and Delete when a Category is selected
-		mediaLibraryOrganizerTreeViewContextualButtons();
+		return term_id;
 
-		// Add Category
-		$( 'body' ).on( 'click', '.media-library-organizer-tree-view-add', function( e ) {
-
-			e.preventDefault();
-
-			// Get selected Term ID
-			var   term_id = $( '#media-library-organizer-tree-view-jstree .current-cat span.count' ).data( 'term-id' );
-
-			// Add Category
-			mediaLibraryOrganizerTreeViewAddCategory( term_id );
-
-		} );
-
-		// Edit Category
-		$( 'body' ).on( 'click', '.media-library-organizer-tree-view-edit', function( e ) {
-
-			e.preventDefault();
-
-			// Get selected Term ID and Name
-			var   term_id = $( '#media-library-organizer-tree-view-jstree .current-cat span.count' ).data( 'term-id' ),
-				  term_name = $( '#media-library-organizer-tree-view-jstree .current-cat a' ).text();
-
-			// Edit Category
-			mediaLibraryOrganizerTreeViewEditCategory( term_id, term_name );
-
-		} );
-
-		// Delete Category
-		$( 'body' ).on( 'click', '.media-library-organizer-tree-view-delete', function( e ) {
-
-			e.preventDefault();
-
-			// Get selected Term ID and Name
-			var   term_id = $( '#media-library-organizer-tree-view-jstree .current-cat span.count' ).data( 'term-id' ),
-				  term_name = $( '#media-library-organizer-tree-view-jstree .current-cat a' ).text();
-
-			// Delete Category
-			mediaLibraryOrganizerTreeViewDeleteCategory( term_id, term_name );
-
-		} );
 	}
-} );
+
+	return false;
+
+}
+
+/**
+ * Extracts the Term Name from the given <a> Tree View element
+ *
+ * @since 	1.3.1
+ *
+ * @param 	DOMElement 	element 	The <a> element.
+ * @return 	string 					Term Name.
+ */
+function mediaLibraryOrganizerTreeViewGetTermNameFromElement( element ) {
+
+	return jQuery( element ).contents().filter(
+		function () {
+			return this.nodeType == 3;
+		}
+	) [0].nodeValue.trim();
+
+}
+
+/**
+ * Draggable: Grid View: Reinitialize Drag and Drop Categorization when the Attachments Browser contents change
+ * e.g.
+ * - Filters are applied
+ * - Search is changed
+ * - Bulk Selection is activated, changed or deactivated
+ * - Attachments are dragged and dropped into the Tree View for categorization
+ */
+if ( media_library_organizer_tree_view.media_view == 'grid' ) {
+
+	// (Re)initialize Drag and Drop Categorization when the Attachments Browser contents change.
+	jQuery( document ).ready(
+		function ( $ ) {
+			var mediaLibraryOrganizerTreeViewObserver = new MutationObserver( mediaLibraryOrganizerTreeViewGridInitDraggable );
+			mediaLibraryOrganizerTreeViewObserver.observe(
+				document.querySelector( '.attachments-browser ul.attachments' ),
+				{
+					childList: true
+				}
+			);
+		}
+	);
+
+	/**
+	 * Fetch the selected attachments, storing them in a local var
+	 */
+	( function ( $, _ ) {
+
+		// Called on load and when Bulk Select is cancelled.
+		_.extend(
+			wp.media.view.AttachmentFilters.prototype,
+			{
+
+				select: function () {
+
+					mediaLibraryOrganizerTreeViewGridSelectedAttachments = this.controller.state().get( 'selection' );
+
+				}
+
+			}
+		);
+
+		// Called when Bulk Select is used and an attachment is selected/deselected.
+		_.extend(
+			wp.media.controller.Library.prototype,
+			{
+
+				refreshContent: function () {
+
+					mediaLibraryOrganizerTreeViewGridSelectedAttachments = this.get( 'selection' );
+
+				},
+
+			}
+		);
+
+	} )( jQuery, _ );
+
+}
+
+jQuery( document ).ready(
+	function ( $ ) {
+
+		// Media Library Screen.
+		if ( $( 'body' ).hasClass( 'upload-php' ) ) {
+			// Move tree view into the wrapper.
+			let containerSelector = '';
+			if ( media_library_organizer_tree_view.media_view == 'grid' ) {
+				containerSelector = '.wrap:has(.media-frame.mode-grid)';
+			} else if ( media_library_organizer_tree_view.media_view == 'list' ) {
+				containerSelector = '.wrap:has(#posts-filter)';
+			}
+
+			$(containerSelector).wrap( '<div class="media-library-organizer-tree-view"></div>' );
+
+			$( '.media-library-organizer-tree-view' ).prepend( $( '#media-library-organizer-tree-view' ) );
+			$( '#media-library-organizer-tree-view' ).show();
+
+			// Make Sidebar Sticky.
+			var mediaLibraryOrganizerTreeViewSidebar = new StickySidebar(
+				'#media-library-organizer-tree-view',
+				{
+					containerSelector: '.media-library-organizer-tree-view',
+					innerWrapperSelector: '.media-library-organizer-tree-view-inner',
+				}
+			);
+
+			// JSTree.
+			mediaLibraryOrganizerTreeViewInitJsTree();
+
+			// Draggable.
+			mediaLibraryOrganizerTreeViewListInitDraggable();
+
+			// Droppable.
+			const mediaLibraryOrganizerCategorizedAttachmentObserver = new MutationObserver( mediaLibraryOrganizerTreeViewInitDroppable );
+			mediaLibraryOrganizerCategorizedAttachmentObserver.observe(
+				document.querySelector('#media-library-organizer-tree-view'),
+				{
+					childList: true,
+					subtree: true,
+				}
+			);
+		}
+
+	}
+);
+
+/**
+ * Tree View: When a Taxonomy Term is added, refresh the Taxonomy Dropdown Filter
+ *
+ * @since   1.3.3
+ *
+ * @param   obj   atts 	Attributes.
+ */
+wp.media.events.on(
+	'mlo:grid:tree-view:added:term',
+	function ( atts ) {
+
+		( function ( $ ) {
+
+			switch ( atts.media_view ) {
+				/**
+				 * List View
+				 */
+				case 'list':
+					// Replace <select> Taxonomy dropdown to reflect changes.
+					mediaLibraryOrganizerListViewReplaceTaxonomyFilter(
+						atts.taxonomy.name,
+						atts.dropdown_filter,
+						atts.selected_term
+					);
+					break;
+
+				/**
+				 * Grid View
+				 */
+				case 'grid':
+					// Replace Taxonomy Filter to reflect changes, if we're not in Bulk Select mode
+					// (otherwise the Taxonomy Filters display between the 'Delete permanently' and 'Cancel' buttons).
+					if ( ! MediaLibraryOrganizerAttachmentsBrowser.controller.isModeActive( 'select' ) ) {
+						mediaLibraryOrganizerGridViewReplaceTaxonomyFilter(
+							atts.taxonomy.name,
+							atts.terms,
+							atts.taxonomy.labels.all_items,
+							media_library_organizer_media.labels.unassigned
+						);
+					}
+					break;
+			}
+
+		} )( jQuery );
+
+	}
+);
+
+/**
+ * Tree View: When a Taxonomy Term is edited, refresh the Taxonomy Dropdown Filter
+ *
+ * @since   1.3.3
+ *
+ * @param   obj   atts 	Attributes.
+ */
+wp.media.events.on(
+	'mlo:grid:tree-view:edited:term',
+	function ( atts ) {
+
+		( function ( $ ) {
+
+			// Update this Taxonomy for any Attachments in the Media Library View that are assigned to it.
+			switch ( atts.media_view ) {
+				/**
+				 * List View
+				 */
+				case 'list':
+					// Replace <select> Taxonomy dropdown to reflect changes.
+					mediaLibraryOrganizerListViewReplaceTaxonomyFilter(
+						atts.taxonomy.name,
+						atts.dropdown_filter,
+						atts.selected_term
+					);
+
+					// Iterate through all Terms listed in the WP_List_Table for each Attachment,
+					// replacing the old Term with the New Term.
+					mediaLibraryOrganizerListViewUpdateAttachmentTerms(
+						atts.taxonomy.name,
+						atts.old_term,
+						atts.term
+					);
+					break;
+
+				/**
+				 * Grid View
+				 */
+				case 'grid':
+					// Replace Taxonomy Filter to reflect changes, if we're not in Bulk Select mode
+					// (otherwise the Taxonomy Filters display between the 'Delete permanently' and 'Cancel' buttons).
+					if ( ! MediaLibraryOrganizerAttachmentsBrowser.controller.isModeActive( 'select' ) ) {
+						mediaLibraryOrganizerGridViewReplaceTaxonomyFilter(
+							atts.taxonomy.name,
+							atts.terms,
+							atts.taxonomy.labels.all_items,
+							media_library_organizer_media.labels.unassigned
+						);
+					}
+
+					// Refresh the Library to reflect the changed Term Name.
+					if ( typeof wp.media.frame.library !== 'undefined' ) {
+						wp.media.frame.library.props.set( {ignore: (+ new Date())} );
+					} else {
+						wp.media.frame.content.get().collection.props.set( {ignore: (+ new Date())} );
+						wp.media.frame.content.get().options.selection.reset();
+					}
+					break;
+			}
+
+		} )( jQuery );
+
+	}
+);
+
+/**
+ * Tree View: When a Taxonomy Term is deleted, refresh the Taxonomy Dropdown Filter
+ *
+ * @since   1.3.3
+ *
+ * @param   obj   atts 	Attributes.
+ */
+wp.media.events.on(
+	'mlo:grid:tree-view:deleted:term',
+	function ( atts ) {
+
+		( function ( $ ) {
+
+			// Remove this Term from any Attachments in the Media Library View.
+			switch ( atts.media_view ) {
+				/**
+				 * List View
+				 */
+				case 'list':
+					// If we're viewing the Term we just deleted, reset the view.
+					if ( atts.selected_term == atts.term.slug ) {
+						window.location.href = 'upload.php?mode=list';
+						return;
+					}
+
+					// Replace <select> Taxonomy dropdown to reflect changes.
+					mediaLibraryOrganizerListViewReplaceTaxonomyFilter(
+						atts.taxonomy.name,
+						atts.dropdown_filter,
+						atts.selected_term
+					);
+
+					// Iterate through all Terms listed in the WP_List_Table for each Attachment, remov the Term.
+					mediaLibraryOrganizerListViewUpdateAttachmentTerms(
+						atts.taxonomy.name,
+						atts.term,
+						false
+					);
+					break;
+
+				/**
+				 * Grid View.
+				 */
+				case 'grid':
+					// If we're viewing the Category we just deleted, reset the view.
+					if ( atts.selected_term == atts.term.slug ) {
+						window.location.href = 'upload.php?mode=grid';
+						return;
+					}
+
+					// Replace Taxonomy Filter to reflect changes, if we're not in Bulk Select mode
+					// (otherwise the Taxonomy Filters display between the 'Delete permanently' and 'Cancel' buttons).
+					if ( ! MediaLibraryOrganizerAttachmentsBrowser.controller.isModeActive( 'select' ) ) {
+						mediaLibraryOrganizerGridViewReplaceTaxonomyFilter(
+							atts.taxonomy.name,
+							atts.terms,
+							atts.taxonomy.labels.all_items,
+							media_library_organizer_media.labels.unassigned
+						);
+					}
+
+					// Refresh the Library to reflect the deleted Term.
+					if ( typeof wp.media.frame.library !== 'undefined' ) {
+						wp.media.frame.library.props.set( {ignore: (+ new Date())} );
+					} else {
+						wp.media.frame.content.get().collection.props.set( {ignore: (+ new Date())} );
+						wp.media.frame.content.get().options.selection.reset();
+					}
+					break;
+			}
+
+		} )( jQuery );
+
+	}
+);
+
+/**
+ * List or Grid View: When attachment(s) are dragged and dropped onto a Category in the Tree View:
+ * -
+ * -
+ *
+ * @since   1.3.3
+ *
+ * @param   obj   atts  Attributes.
+ */
+wp.media.events.on(
+	'mlo:grid:tree-view:assigned:attachments:term',
+	function ( atts ) {
+
+		( function ( $ ) {
+
+			switch ( atts.media_view ) {
+				/**
+				 * List View
+				 */
+				case 'list':
+					// Replace <select> Taxonomy dropdown to reflect changes.
+					mediaLibraryOrganizerListViewReplaceTaxonomyFilter(
+						atts.taxonomy.name,
+						atts.dropdown_filter,
+						media_library_organizer_tree_view.selected_term
+					);
+
+					// For each Attachment, build Term Links.
+					for ( let attachment in atts.attachments ) {
+						var terms  = [],
+							length = atts.attachments[ attachment ].terms.length;
+						for ( j = 0; j < length; j++ ) {
+							terms.push( '<a href="upload.php?taxonomy=' + atts.attachments[ attachment ].terms[ j ].taxonomy + '&term=' + atts.attachments[ attachment ].terms[ j ].slug + '">' + atts.attachments[ attachment ].terms[ j ].name + '</a>' );
+						}
+
+						// Set HTML in Terms column of this Attachment's row.
+						$( 'tr#post-' + atts.attachments[ attachment ].id + ' td.taxonomy-' + atts.taxonomy.name ).html( terms.join( ', ' ) );
+					}
+					break;
+
+				/**
+				 * Grid View
+				 */
+				case 'grid':
+					// Cancel Bulk Select mode if active and was just used to categorize multiple Attachments.
+					if ( MediaLibraryOrganizerAttachmentsBrowser.controller.isModeActive( 'select' ) ) {
+						MediaLibraryOrganizerAttachmentsBrowser.controller.deactivateMode( 'select' ).activateMode( 'edit' );
+					}
+
+					// Replace Taxonomy Filter to reflect changes.
+					mediaLibraryOrganizerGridViewReplaceTaxonomyFilter(
+						atts.taxonomy.name,
+						atts.terms,
+						atts.taxonomy.labels.all_items,
+						media_library_organizer_media.labels.unassigned
+					);
+
+					// Refresh Grid View.
+					mediaLibraryOrganizerGridViewRefresh();
+					break;
+			}
+
+			// Don't reload Tree View if the Term that was added isn't for the Taxonomy displayed in the Tree View.
+			if ( atts.taxonomy.name != media_library_organizer_tree_view.taxonomy.name ) {
+				return;
+			}
+
+			// Reload Tree View.
+			mediaLibraryOrganizerTreeViewGet( atts.taxonomy.name, atts.selected_term );
+
+		} )( jQuery );
+
+	}
+);
+
+/**
+ * Grid View: When an attachment is edited in the Grid View, and has a Taxonomy Term added to it using the
+ * inline 'Add New' option, reload the Tree View to reflect the new Taxonomy Term
+ *
+ * @since   1.3.3
+ *
+ * @param   obj   atts  Attributes.
+ */
+wp.media.events.on(
+	'mlo:grid:edit-attachment:added:term',
+	function ( atts ) {
+
+		// Don't reload Tree View if the Term that was added isn't for the Taxonomy displayed in the Tree View.
+		if ( atts.taxonomy.name != media_library_organizer_tree_view.taxonomy.name ) {
+			return;
+		}
+
+		// Reload Tree View.
+		mediaLibraryOrganizerTreeViewGet( atts.taxonomy.name, media_library_organizer_tree_view.selected_term );
+
+	}
+);
+
+/**
+ * Grid View: When Taxonomy Term(s) are assigned or unassigned to an Attachment in the Grid View
+ * reload the Tree View for the Taxonomy where changes were made.
+ *
+ * @since   1.3.3
+ *
+ * @param   obj   atts  Attributes.
+ */
+wp.media.events.on(
+	'mlo:grid:edit-attachment:edited',
+	function ( atts ) {
+
+		( function ( $ ) {
+
+			// Bail if no Taxonomy Terms were changed in the Attachment.
+			if ( ! atts.taxonomy_term_changed ) {
+				return;
+			}
+
+			// Reload Tree View.
+			mediaLibraryOrganizerTreeViewGet( media_library_organizer_tree_view.taxonomy.name, media_library_organizer_tree_view.selected_term );
+
+		} )( jQuery );
+
+	}
+);
 
 /**
  * Grid View: When the Grid View's Taxonomy Filter's value is changed, reflect the change
- * of selected Category in the Tree View
+ * of selected Category in the Tree View.
  *
  * @since   1.2.2
  *
- * @param   obj   atts  Filter Attributes
- *                        slug: term-slug
+ * @param   obj   atts  Filter Attributes.
+ *                        slug: term-slug.
  */
-wp.media.events.on( 'mlo:grid:filter:change:mlo-category', function( atts ) { 
+wp.media.events.on(
+	'mlo:grid:filter:change:term',
+	function ( atts ) {
 
-	mediaLibraryOrganizerTreeViewGet( atts.slug );
+		// Don't reload Tree View if the Term that was changed isn't the Taxonomy displayed in the Tree View.
+		if ( atts.taxonomy_name != media_library_organizer_tree_view.taxonomy.name ) {
+			return;
+		}
 
-} );	
+		// Update the selected term.
+		media_library_organizer_tree_view.selected_term = atts.slug;
+
+		// Reload Tree View.
+		mediaLibraryOrganizerTreeViewGet( atts.taxonomy_name, atts.slug );
+
+	}
+);
 
 /**
- * Grid View: When the Grid View's attachments change reinitialize the drag/drop functionality
+ * Grid View: When an attachment completes successful upload to the Grid View, reload the Tree View
+ * to show the updated Category counts
  *
- * @since   1.2.3
+ * @since   1.3.1
  *
- * @param   obj   atts  Filter Attributes
+ * @param   obj   attachment  Uploaded Attachment.
  */
-wp.media.events.on( 'mlo:grid:attachments:received', function( atts ) { 
+wp.media.events.on(
+	'mlo:grid:attachment:upload:success',
+	function ( attachment ) {
 
-	clearTimeout( mediaLibraryOrganizerTreeViewGridModified );
-	mediaLibraryOrganizerTreeViewGridModified = setTimeout( function() {
-  		mediaLibraryOrganizerTreeViewGridInitDraggable();
-  	}, 500 );
+		mediaLibraryOrganizerTreeViewGet( media_library_organizer_tree_view.taxonomy.name, media_library_organizer_tree_view.selected_term );
 
-} );
+	}
+);
 
 /**
- * Grid View: When an attachment completes successful upload to the Grid View, reinitialize the drag/drop functionality
- * and refresh the Tree View to get the new Category counts
+ * Grid View: When an attachment is deleted in the Grid View > Edit Attachment modal,
+ * refresh the Tree View to get the new Term Counts.
  *
- * @since   1.2.3
- *
- * @param   obj   attachment  Uploaded Attachment
+ * @since   1.3.3
  */
-wp.media.events.on( 'mlo:grid:attachment:upload:success', function( attachment ) { 
+wp.media.events.on(
+	'mlo:grid:edit-attachment:deleted',
+	function ( atts ) {
 
-	// Reload Tree View
-	mediaLibraryOrganizerTreeViewGet();
+		mediaLibraryOrganizerTreeViewGet( media_library_organizer_tree_view.taxonomy.name, media_library_organizer_tree_view.selected_term );
 
-	clearTimeout( mediaLibraryOrganizerTreeViewGridModified );
-	mediaLibraryOrganizerTreeViewGridModified = setTimeout( function() {
-  		mediaLibraryOrganizerTreeViewGridInitDraggable();
-  	}, 500 );
-
-} );
+	}
+);
 
 /**
- * Grid View: When Bulk Actions complete on Attachments in the Grid View, refresh the Tree View to get the new Category counts
+ * Grid View: When Bulk Actions complete on Attachments in the Grid View,
+ * refresh the Tree View to get the new Term counts
  *
  * @since   1.2.3
  */
-wp.media.events.on( 'mlo:grid:attachments:bulk_actions:done', function() { 
+wp.media.events.on(
+	'mlo:grid:attachments:bulk_actions:done',
+	function () {
 
-	setTimeout( function() {
-  		mediaLibraryOrganizerTreeViewGet();
-  	}, 500 );
+		mediaLibraryOrganizerTreeViewGet( media_library_organizer_tree_view.taxonomy.name, media_library_organizer_tree_view.selected_term );
 
-} );
+	}
+);

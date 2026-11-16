@@ -1,84 +1,168 @@
 /**
- * Initialize autocomplete instances for Classic Editor
- * and Meta Boxes, based on the globally registered
- * selectors.
+ * Creates tribute.js autocompleters.
+ *
+ * @package WPZincDashboardWidget
+ * @author WP Zinc
+ */
+
+import Tribute from "tributejs";
+
+var wpzinc_autocompleters = [];
+
+/**
+ * Sets up tribute.js autocompleters based on the
+ * configuration stored in the localized wpzinc_autocomplete
+ * global variable.
+ *
+ * Once setup, wp_zinc_autocomplete_initialize() can be used to initialize
+ * them. They don't need to be setup again.
+ *
+ * @since 	1.0.0
+ */
+function wp_zinc_autocomplete_setup() {
+
+	wpzinc_autocompleters = [];
+
+	wpzinc_autocomplete.forEach(
+		function ( autocompleter, i ) {
+
+			// Build collection.
+			var collection = [];
+			autocompleter.triggers.forEach(
+				function ( trigger, j ) {
+					// Don't include the opening trigger in the return value when selected.
+					// This prevents e.g. {{something} when { is the trigger.
+					trigger.selectTemplate = function ( item ) {
+						return item.original.value;
+					};
+
+					// Check where values are sourced from for this trigger.
+					if ( 'url' in trigger ) {
+						// Configure remote datasource.
+						trigger.values = function ( text, cb ) {
+
+							// Build form data.
+							data = new FormData();
+							data.append( 'action', trigger.action );
+							data.append( 'nonce', trigger.nonce );
+							data.append( 'search', text );
+
+							// Send AJAX request.
+							fetch(
+								trigger.url,
+								{
+									method: trigger.method,
+									credentials: 'same-origin',
+									body: data
+								}
+							).then(
+								function ( response ) {
+									return response.json();
+								}
+							).then(
+								function ( result ) {
+									cb( result.data );
+								}
+							).catch(
+								function ( error ) {
+									console.error( error );
+								}
+							);
+
+						}
+					}
+
+					// Add to collection.
+					collection.push( trigger );
+				}
+			);
+
+			// Initialize autocompleter.
+			var tribute = new Tribute(
+				{
+					collection: collection
+				}
+			);
+
+			// Store in array.
+			wpzinc_autocompleters.push(
+				{
+					fields: autocompleter.fields,
+					instance: tribute
+				}
+			);
+
+		}
+	);
+
+}
+
+/**
+ * Attaches all tribute.js autocompleters
  *
  * @since 	1.0.0
  */
 function wp_zinc_autocomplete_initialize() {
 
-	( function( $ ) {
+	wpzinc_autocompleters.forEach(
+		function ( autocompleter, i ) {
 
-		$( wpzinc_autocomplete.fields.join( ', ' ) ).each( function( e ) {
-			if ( $( this ).data( 'autocomplete' ) ) {
-				$( this ).autocomplete( 'destroy' );
-				$( this ).removeData( 'autocomplete' );
-			}
+			autocompleter.fields.forEach(
+				function ( field, j ) {
 
-			// Initialize autocomplete
-			wp_zinc_autocomplete_initialize_input( this, wpzinc_autocomplete.terms, true );
-		} );
-		
-	} )( jQuery );
+					document.querySelectorAll(field).forEach(function (el) {
+						// Prevent double binding
+						if (!el.dataset.tributeAttached) {
+							autocompleter.instance.attach(el);
+							el.dataset.tributeAttached = "true"; // Mark as initialized
+						}
+					});
+
+				}
+			);
+
+		}
+	);
 
 }
 
 /**
- * Initializes a single autocomplete input instance for the given input field
+ * Detaches all tribute.js autocompleters
  *
  * @since 	1.0.0
  */
-function wp_zinc_autocomplete_initialize_input( input, values, destroy_if_already_initialized ) {
+function wp_zinc_autocomplete_destroy() {
 
-	( function( $ ) {
+	wpzinc_autocompleters.forEach(
+		function ( autocompleter, i ) {
 
-		// Destroy the autocomplete instance if it's already initialized on this element
-		if ( destroy_if_already_initialized && $( input ).data( 'autocomplete' ) ) {
-			$( input ).autocomplete( 'destroy' );
-			$( input ).removeData( 'autocomplete' );
+			autocompleter.fields.forEach(
+				function ( field, j ) {
+
+					autocompleter.instance.detach( document.querySelectorAll( field ) );
+
+				}
+			);
+
 		}
+	);
 
-		// If the input is already initialized, don't do anything
-		if ( $( input ).data( 'autocomplete' ) ) {
-			return;
-		}
-
-		// Initialize
-		$( input )
-			.on( 'keydown', function( event ) {
-				if ( event.keyCode === $.ui.keyCode.TAB && $( this ).autocomplete( 'instance' ).menu.active ) {
-		          	event.preventDefault();
-		        }
-		    } )
-			.autocomplete( {
-	    		minLength: 0,
-				source: function( request, response ) {
-					response( $.ui.autocomplete.filter( values, request.term.split( /[ ,]+/ ).pop() ) );
-				},
-	    		focus: function() {
-	      			return false;
-		        },
-		        select: function( event, ui ) {
-		        	var terms = this.value.split( /[ ,]+/ );
-		         	terms.pop();
-		          	terms.push( ui.item.value );
-		          	terms.push( "" );
-		          	this.value = terms.join( " " );
-		          	return false;
-		        }
-		    } );
-
-	} )( jQuery );
+	wpzinc_autocompleters = [];
 
 }
 
-/**
- * Initialize autocomplete instances when the page is ready
- *
- * @since 	1.0.0
- */
-jQuery( document ).ready( function( $ ) {
-	
-	wp_zinc_autocomplete_initialize();
+// Setup and initialize.
+wp_zinc_autocomplete_setup();
+wp_zinc_autocomplete_initialize();
 
-} );
+// Re-initialize autocomplete when browser content change.
+const observer = new MutationObserver(function (mutations) {
+    mutations.forEach(function () {
+        wp_zinc_autocomplete_initialize();
+    });
+});
+
+observer.observe(document.body, {
+    childList: true,
+    subtree: true
+});

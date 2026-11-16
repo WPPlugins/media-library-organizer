@@ -1,116 +1,164 @@
 /**
- * Handles the Insert and Cancel events on TinyMCE Modals
+ * Inserts shortcodes into TinyMCE and QuickTag instances when the TinyMCE
+ * modal's Insert or Cancel buttons are clicked.
+ *
+ * For QuickTags, sets up a Backbone modal to look similar to the TinyMCE
+ * modal.
+ *
+ * @package WPZincDashboardWidget
+ * @author WP Zinc
+ */
+
+/**
+ * Handles the Insert and Cancel events on TinyMCE and QuickTag Modals
  *
  * @since   1.0.0
  */
-jQuery( document ).ready( function( $ ) {
-    
-    // Cancel
-    $( 'body' ).on( 'click', 'form.wpzinc-tinymce-popup button.close', function( e ) {
+jQuery( document ).ready(
+	function ( $ ) {
 
-        if ( $( '.mce-container-body' ).length > 0 ) {
-            // Visual Editor
-            tinymce.activeEditor.windowManager.close();
-        } else {
-            // Text Editor
-            parent.tb_remove();
-        }
+		// Cancel.
+		$( 'body' ).on(
+			'click',
+			'#wpzinc-tinymce-modal div.mce-cancel button, .wpzinc-quicktags-modal .media-frame-toolbar .media-toolbar button.cancel',
+			function ( e ) {
 
-    } );
+				// TinyMCE.
+				if ( typeof tinyMCE !== 'undefined' && tinyMCE.activeEditor && ! tinyMCE.activeEditor.isHidden() ) {
+					tinymce.activeEditor.windowManager.close();
+					return;
+				}
 
-    // Insert
-    $( 'body' ).on( 'click', 'form.wpzinc-tinymce-popup div.buttons input[type=button]', function( e ) {
+				// Text Editor.
+				wpZincQuickTagsModal.close();
 
-        // Prevent default action
-        e.preventDefault();
+			}
+		);
 
-        // Get containing form
-        var form = $( this ).closest( 'form.wpzinc-tinymce-popup' );
+		// Insert.
+		$( 'body' ).on(
+			'click',
+			'#wpzinc-tinymce-modal div.mce-insert button, .wpzinc-quicktags-modal .media-frame-toolbar .media-toolbar button.insert',
+			function ( e ) {
 
-        // Build Shortcode
-        var shortcode = '[' + $( 'input[name=shortcode]', $( form ) ).val();
+				// Prevent default action.
+				e.preventDefault();
 
-        $( 'input, select', $( form ) ).each( function( i ) {
-            // Skip if no data-shortcode attribute
-            if ( typeof $( this ).data( 'shortcode' ) === 'undefined' ) {
-                return true;
-            }
+				// Get containing form.
+				var form = $( 'form.wpzinc-tinymce-popup' );
 
-            // Skip if the value is empty
-            if ( ! $( this ).val() ) {
-                return true;
-            }
-            if ( $( this ).val().length == 0 ) {
-                return true;
-            }
+				// Build Shortcode.
+				var shortcode  = '[' + $( 'input[name="shortcode"]', $( form ) ).val(),
+				shortcodeClose = ( $( 'input[name="close_shortcode"]', $( form ) ).val() == '1' ? true : false );
 
-            // Get shortcode attribute
-            var key = $( this ).data( 'shortcode' ),
-                val = $( this ).val();
+				$( 'input, select', $( form ) ).each(
+					function ( i ) {
+						// Skip if no data-shortcode attribute.
+						if ( typeof $( this ).data( 'shortcode' ) === 'undefined' ) {
+							return true;
+						}
 
-            // Skip if the shortcode is empty
-            if ( ! key.length ) {
-                return true;
-            }
+						// Skip if the value is empty.
+						if ( ! $( this ).val() ) {
+							return true;
+						}
+						if ( $( this ).val().length == 0 ) {
+							return true;
+						}
 
-            // If the shortcode attribute is within curly braces, the shortcode attribute
-            // is the value of another field
-            if ( key.search( '}' ) > -1 && key.search( '{' ) > -1 ) {
-                // Remove curly braces
-                key = key.replace( /{|}/gi, function ( x ) {
-                    return '';
-                } );
+						// Get shortcode attribute.
+						var key = $( this ).data( 'shortcode' ),
+						trim    = ( $( this ).data( 'trim' ) == '0' ? false : true ),
+						val     = $( this ).val();
 
-                // Get value of input/select, which will form our attribute
-                key = $( key, $( this ).parent().parent() ).val();
-            }
+						// Skip if the shortcode is empty.
+						if ( ! key.length ) {
+							return true;
+						}
 
-            // If a prepend is specified, prepend the key with it now
-            if ( typeof ( $( this ).data( 'shortcode-prepend' ) ) !== 'undefined' ) {
-                key = $( this ).data( 'shortcode-prepend' ) + key;
-            }
+						// If the shortcode attribute is within curly braces, the shortcode attribute
+						// is the value of another field.
+						if ( key.search( '}' ) > -1 && key.search( '{' ) > -1 ) {
+							// Remove curly braces.
+							key = key.replace(
+								/{|}/gi,
+								function ( x ) {
+									return '';
+								}
+							);
 
-            // If the value is an array (i.e. from selectize), implode it now
-            if ( Array.isArray( val ) ) {
-                val = val.join( ',' );
-            }
+							// Get value of input/select, which will form our attribute.
+							key = $( key, $( this ).parent().parent() ).val();
+						}
 
-            // Append attribute and value to shortcode string
-            shortcode += ' ' + key.trim() + '="' + val.trim() + '"';
-        } );
+						// If a prepend is specified, prepend the key with it now.
+						if ( typeof ( $( this ).data( 'shortcode-prepend' ) ) !== 'undefined' ) {
+							key = $( this ).data( 'shortcode-prepend' ) + key;
+						}
 
-        // Close Shortcode
-        shortcode += ']';
+						// If the value is an array (i.e. from selectize), implode it now.
+						if ( Array.isArray( val ) ) {
+							val = val.join( ',' );
+						}
 
-        /**
-         * Finish building the link, and insert it, depending on whether we were initialized from
-         * the Visual Editor or not.
-         */
-        //if ( $( '.mce-container-body' ).length > 0 ) {
-            // TinyMCE
-            // tinyMCE.activeEditor will give you the TinyMCE editor instance that's being used.
-            
-            // Insert into editor
-            tinyMCE.activeEditor.execCommand( 'mceReplaceContent', false, shortcode );
+						// Trim the value, unless the shortcode attribute disables string trimming.
+						if ( trim ) {
+							val = val.trim();
+						}
 
-            // Close modal
-            tinyMCE.activeEditor.windowManager.close();
+						// Append attribute and value to shortcode string.
+						shortcode += ' ' + key.trim() + '="' + val + '"';
+					}
+				);
 
-            // Done
-            return;
-            /*
-        } else {
-            // Insert into text editor
-            editor.value += shortcode;
+				// Close Shortcode.
+				shortcode += ']';
 
-            // Trigger a change event for scripts that watch for changes to the Text editor content
-            $( editor ).trigger( 'change' ); 
+				// If the shortcode includes a closing element, append it now.
+				if ( shortcodeClose ) {
+					shortcode += '[/' + $( 'input[name="shortcode"]', $( form ) ).val() + ']';
+				}
 
-            // Close popup
-            parent.tb_remove();
-        }
-        */
+				// Depending on the editor type, insert the shortcode.
+				switch ( $( 'input[name="editor_type"]', $( form ) ).val() ) {
+					case 'tinymce':
+						// Sanity check that a Visual editor exists and is active.
+						if ( typeof tinyMCE !== 'undefined' && tinyMCE.activeEditor && ! tinyMCE.activeEditor.isHidden() ) {
+							// Insert into editor.
+							tinyMCE.activeEditor.execCommand( 'mceReplaceContent', false, shortcode );
 
-    } );
+							// Close modal.
+							tinyMCE.activeEditor.windowManager.close();
+						}
+						break;
 
-} );
+					case 'quicktags':
+						// Insert into editor.
+						QTags.insertContent( shortcode );
+
+						// Close modal.
+						wpZincQuickTagsModal.close();
+						break;
+				}
+
+			}
+		);
+
+	}
+);
+
+// QuickTags: Setup Backbone Modal and Template.
+if ( typeof wp !== 'undefined' && typeof wp.media !== 'undefined' ) {
+	var wpZincQuickTagsModal        = new wp.media.view.Modal(
+		{
+			controller: { trigger: function () {} },
+			className: 'wpzinc-quicktags-modal'
+		}
+	);
+	var wpZincQuickTagsModalContent = wp.Backbone.View.extend(
+		{
+			template: wp.template( 'wpzinc-quicktags-modal' )
+		}
+	);
+	wpZincQuickTagsModal.content( new wpZincQuickTagsModalContent() );
+}

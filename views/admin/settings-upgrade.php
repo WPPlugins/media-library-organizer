@@ -1,107 +1,45 @@
-<div id="auto-categorization" class="panel">
-    <div class="postbox">
-        <header>
-            <h3><?php _e( 'Auto Categorization Settings', 'media-library-organizer' ); ?></h3>
-        </header>
+<?php
+/**
+ * Output Settings Panels with short descriptions and upgrade buttons for functionality
+ * available in the Pro version.
+ *
+ * @since   1.0.0
+ *
+ * @package Media_Library_Organizer
+ * @author  Themeisle
+ */
 
-        <div class="wpzinc-option highlight">
-            <div class="full">
-                <p>
-                    <?php echo sprintf( __( 'Automatically categorize images uploaded through WordPress using image recognition with %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
-                </p>
-                
-                <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>
-            </div>
-        </div>
-    </div>
-</div>
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
 
-<div id="defaults" class="panel">
-    <div class="postbox">
-        <header>
-            <h3><?php _e( 'Defaults Settings', 'media-library-organizer' ); ?></h3>
-        </header>
+foreach ( $panels as $setting_name => $panel ) {
+	?>
+	<div id="<?php echo esc_attr( $setting_name ); ?>" class="panel">
+		<div class="postbox">
+			<header>
+				<h3><?php echo esc_html( $panel['title'] ); ?>
+			</header>
 
-        <div class="wpzinc-option highlight">
-            <div class="full">
-                <p>
-                    <?php echo sprintf( __( 'Define Default Titles, Alt Tags, Captions, Descriptions and Categories for newly uploaded files where no data is specified with %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
-                </p>
-                
-                <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="exif" class="panel">
-    <div class="postbox">
-        <header>
-            <h3><?php _e( 'EXIF Settings', 'media-library-organizer' ); ?></h3>
-        </header>
-
-        <div class="wpzinc-option highlight">
-            <div class="full">
-                <p>
-                    <?php echo sprintf( __( 'Read, write and display EXIF image data with %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
-                </p>
-                
-                <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="iptc" class="panel">
-    <div class="postbox">
-        <header>
-            <h3><?php _e( 'IPTC Settings', 'media-library-organizer' ); ?></h3>
-        </header>
-
-        <div class="wpzinc-option highlight">
-            <div class="full">
-                <p>
-                    <?php echo sprintf( __( 'Read, write and display IPTC image data, compatible with Google Image\'s Image Licenses, in %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
-                </p>
-                
-                <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="output" class="panel">
-    <div class="postbox">
-        <header>
-            <h3><?php _e( 'Output', 'media-library-organizer' ); ?></h3>
-        </header>
-
-        <div class="wpzinc-option highlight">
-            <div class="full">
-                <p>
-                    <?php echo sprintf( __( 'Display image previews on hover and determine the thumbnail image size the Media Library with %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
-                </p>
-                
-                <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="zip" class="panel">
-    <div class="postbox">
-        <header>
-            <h3><?php _e( 'ZIP Settings', 'media-library-organizer' ); ?></h3>
-        </header>
-
-        <div class="wpzinc-option highlight">
-            <div class="full">
-                <p>
-                    <?php echo sprintf( __( 'Automatically unzip files when uploaded to the Media Library, and zip multiple Media Library files with %s Pro', $this->base->plugin->name ), $this->base->plugin->displayName ); ?>
-                </p>
-                
-                <a href="<?php echo $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ); ?>" class="button button-primary" target="_blank"><?php _e( 'Upgrade', $this->base->plugin->name ); ?></a>
-            </div>
-        </div>
-    </div>
-</div>
+			<div class="wpzinc-option highlight">
+				<div class="full">
+					<p>
+						<?php
+						echo esc_html( $panel['description'] );
+						?>
+					</p>
+					<?php if ( $setting_name !== 'optimizer' ) : ?>
+						<a href="<?php echo esc_attr( $this->base->dashboard->get_upgrade_url( 'settings_inline_upgrade' ) ); ?>" class="button button-primary" target="_blank">
+							<?php esc_html_e( 'Upgrade', 'media-library-organizer' ); ?>
+						</a>
+					<?php else : ?>
+						<a target="_blank" href="<?php echo esc_url( admin_url( '/plugin-install.php?tab=plugin-information&plugin=robin-image-optimizer&section=description' ) ); ?>" class="button button-primary" target="_blank">
+							<?php esc_html_e( 'Install', 'media-library-organizer' ); ?>
+						</a>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+	</div>
+	<?php
+}
